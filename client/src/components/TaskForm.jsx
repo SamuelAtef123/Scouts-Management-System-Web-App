@@ -72,7 +72,8 @@ export default function TaskForm({ event, task, onClose, onSaved }) {
             </option>
             {options.map((u) => (
               <option key={u._id} value={u._id}>
-                {u.name}
+                {/* Two members with the same name: their username tells them apart. */}
+                {options.some((o) => o._id !== u._id && o.name.trim().toLowerCase() === u.name.trim().toLowerCase()) ? `${u.name} (@${u.username})` : u.name}
               </option>
             ))}
           </select>

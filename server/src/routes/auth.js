@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import { User } from '../models/User.js';
 import { requireAuth, signToken } from '../middleware/auth.js';
 import { asyncHandler, badRequest, HttpError } from '../utils/httpError.js';
-import { normalizePhone } from '../utils/phone.js';
+import { loginFilter, normalizePhone } from '../utils/phone.js';
 import { normalizeEmail } from '../utils/email.js';
 import { inBackground, sendEmailConfirmCode, sendPasswordReset } from '../services/notify.js';
 import { explain } from '../services/mailer.js';
@@ -55,7 +55,8 @@ const accountLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   skipSuccessfulRequests: true,
-  keyGenerator: (req) => `user:${String(req.body?.username || '').trim().toLowerCase()}`,
+  // The same account typed as a mobile number in different ways (+20…, 01…) counts once.
+  keyGenerator: (req) => `user:${JSON.stringify(loginFilter(req.body?.username))}`,
   message: { message: 'Too many wrong passwords for this account. Try again in 15 minutes.' },
 });
 
@@ -67,14 +68,15 @@ router.post(
   loginLimiter,
   accountLimiter,
   asyncHandler(async (req, res) => {
-    const username = String(req.body.username || '').trim().toLowerCase();
+    // The mobile number, the username or a confirmed email: whichever the person remembers.
+    const login = String(req.body.username || '').trim();
     const password = String(req.body.password || '');
-    if (!username || !password) throw badRequest('Enter your username and password');
+    if (!login || !password) throw badRequest('Enter your mobile number and password');
 
-    const user = await User.findOne({ username }).select('+passwordHash');
+    const user = await User.findOne(loginFilter(login)).select('+passwordHash');
     const ok = user ? await user.checkPassword(password) : (await bcrypt.compare(password, DUMMY_HASH), false);
     if (!ok) {
-      throw new HttpError(401, 'Wrong username or password');
+      throw new HttpError(401, 'Wrong mobile number, username or password');
     }
     if (!user.isActive) throw new HttpError(403, 'Your account has been deactivated');
 
@@ -110,7 +112,13 @@ router.put(
   requireAuth,
   asyncHandler(async (req, res) => {
     if (req.body.phone === undefined && req.body.email === undefined && req.body.newPassword === undefined) throw badRequest('Nothing to update');
-    if (req.body.phone !== undefined) req.user.phone = normalizePhone(req.body.phone, { required: true });
+    if (req.body.phone !== undefined) {
+      const phone = normalizePhone(req.body.phone, { required: true });
+      if (phone !== req.user.phone && (await User.exists({ phone, _id: { $ne: req.user._id } }))) {
+        throw badRequest('This mobile number is already used by another member');
+      }
+      req.user.phone = phone;
+    }
     // A new (or not yet confirmed) email is not saved yet: a code is sent to it first.
     let codeFor;
     if (req.body.email !== undefined) {
@@ -244,9 +252,10 @@ router.post(
   '/forgot',
   forgotLimiter,
   asyncHandler(async (req, res) => {
-    const login = String(req.body.login || '').trim().toLowerCase();
-    if (!login) throw badRequest('Enter your username or email');
-    const user = await User.findOne({ $or: [{ username: login }, { email: login }], isActive: true, email: { $type: 'string' }, emailVerified: true });
+    const login = String(req.body.login || '').trim();
+    if (!login) throw badRequest('Enter your mobile number, username or email');
+    // The account the person typed, and only if it has a confirmed email (both conditions must hold).
+    const user = await User.findOne({ $and: [loginFilter(login), { isActive: true, email: { $type: 'string' }, emailVerified: true }] });
     if (user) {
       const token = crypto.randomBytes(32).toString('hex');
       user.resetTokenHash = hashToken(token);

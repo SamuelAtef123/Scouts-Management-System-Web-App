@@ -141,6 +141,7 @@ router.post(
     if (password.length < 8) throw badRequest('The password must be at least 8 characters');
     if (await User.exists({ username: fields.username })) throw badRequest('This username is already taken');
     if (fields.email && (await User.exists({ email: fields.email }))) throw badRequest('This email is already used by another member');
+    if (fields.phone && (await User.exists({ phone: fields.phone }))) throw badRequest('This mobile number is already used by another member');
 
     const user = new User(fields);
     checkRoleTeam(user);
@@ -169,6 +170,9 @@ router.put(
     }
     if (fields.username && fields.username !== user.username) {
       if (await User.exists({ username: fields.username })) throw badRequest('This username is already taken');
+    }
+    if (fields.phone && fields.phone !== user.phone) {
+      if (await User.exists({ phone: fields.phone, _id: { $ne: user._id } })) throw badRequest('This mobile number is already used by another member');
     }
     if (fields.email && fields.email !== user.email) {
       if (await User.exists({ email: fields.email, _id: { $ne: user._id } })) throw badRequest('This email is already used by another member');

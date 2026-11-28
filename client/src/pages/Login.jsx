@@ -55,11 +55,13 @@ export default function Login() {
 
         <form className="form login-form" onSubmit={submit}>
           <label className="field">
-            <span className="field-label">{tr('Username')}</span>
+            <span className="field-label">{tr('Mobile number or username')}</span>
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
+              placeholder="01001234567"
+              dir="ltr"
               autoCapitalize="none"
               autoCorrect="off"
               required
@@ -140,8 +142,8 @@ function ForgotDialog({ initial, onClose }) {
         </p>
       ) : (
         <form id="forgot-form" className="form" onSubmit={submit}>
-          <p className="muted">{tr('Enter your username or email. We will email you a link to choose a new password.')}</p>
-          <Field label={tr('Username or email')}>
+          <p className="muted">{tr('Enter your mobile number, username or email. We will email you a link to choose a new password.')}</p>
+          <Field label={tr('Mobile number, username or email')}>
             <input value={login} onChange={(e) => setLogin(e.target.value)} required dir="ltr" autoCapitalize="none" autoCorrect="off" autoComplete="username" />
           </Field>
           {error && <ErrorBox message={error} />}

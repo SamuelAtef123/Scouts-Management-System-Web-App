@@ -22,3 +22,21 @@ export function normalizePhone(value, { required = false } = {}) {
   }
   return `+20${digits.slice(1)}`;
 }
+
+/**
+ * What someone typed to sign in: a mobile number, an email, or a username.
+ * Returns a MongoDB filter for that account.
+ */
+export function loginFilter(value) {
+  const text = String(value ?? '').trim().toLowerCase();
+  if (text.includes('@')) return { email: text, emailVerified: true };
+  const digits = text.replace(/[\s\-()]/g, '');
+  if (/^(\+?20|0020)?0?1[0125]\d{8}$/.test(digits)) {
+    try {
+      return { phone: normalizePhone(digits) };
+    } catch {
+      /* not a valid mobile: treat it as a username */
+    }
+  }
+  return { username: text };
+}

@@ -144,7 +144,7 @@ async function icon(name, color = 'FFFFFF') {
   s = pres.addSlide({ masterName: 'Content', sectionTitle: 'What has been built' });
   s.addText('Everything planned for version 1 is built', { placeholder: 'title' });
   const feats = [
-    ['LuLockKeyhole', 'Sign-in', 'Username and password; Forgot password? by email', HEX.navy],
+    ['LuLockKeyhole', 'Sign-in', 'Mobile number or username; Forgot password? by email', HEX.navy],
     ['LuSmartphone', 'First sign-in', 'Asks for a mobile number and an email', HEX.teal],
     ['LuCalendarDays', 'Events', 'Upcoming and past, filter by kadr', HEX.navy],
     ['LuShapes', 'Event types', 'Four types, each with its own rules', HEX.gold],
@@ -208,7 +208,7 @@ async function icon(name, color = 'FFFFFF') {
   s = pres.addSlide({ masterName: 'Content', sectionTitle: 'User guide' });
   s.addText('Getting started (everyone)', { placeholder: 'title' });
   steps(s, [
-    'Open the app on your phone and sign in with the username and password from the Database team.',
+    'Open the app on your phone and sign in with your mobile number (or username) and password.',
     'On first sign-in, enter your Egyptian mobile number: 11 digits starting with 010, 011, 012 or 015, your email and your own password, then the code emailed to you.',
     'Prefer Arabic? Tap العربية on the sign-in screen or in your Profile.',
     'Add it to your home screen to open it like an app.',

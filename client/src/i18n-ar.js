@@ -470,6 +470,13 @@ export const AR = {
   'The time for this attendance has passed: it can be taken up to 7 days after the event and corrected up to 14 days after it.': 'انتهى وقت هذا الحضور: يُسجَّل حتى 7 أيام بعد الحدث ويُعدَّل حتى 14 يومًا بعده.',
   'Attendance can only be corrected up to 14 days after the event': 'لا يمكن تعديل الحضور بعد مرور 14 يومًا على الحدث',
   'Attendance can only be taken up to 7 days after the event': 'لا يمكن تسجيل الحضور بعد مرور 7 أيام على الحدث',
+  'Mobile number or username': 'رقم الموبايل أو اسم المستخدم',
+  'Mobile number, username or email': 'رقم الموبايل أو اسم المستخدم أو البريد الإلكتروني',
+  'Enter your mobile number, username or email. We will email you a link to choose a new password.': 'اكتب رقم موبايلك أو اسم المستخدم أو البريد الإلكتروني، وسنرسل لك رابطًا لاختيار كلمة مرور جديدة.',
+  'Enter your mobile number and password': 'اكتب رقم الموبايل وكلمة المرور',
+  'Wrong mobile number, username or password': 'رقم الموبايل أو اسم المستخدم أو كلمة المرور غير صحيح',
+  'Enter your mobile number, username or email': 'اكتب رقم الموبايل أو اسم المستخدم أو البريد الإلكتروني',
+  'This mobile number is already used by another member': 'رقم الموبايل هذا مستخدم لعضو آخر',
   // ---------- Confirming an email ----------
   'Did you mean': 'هل تقصد',
   'A new code was sent.': 'تم إرسال رمز جديد.',
