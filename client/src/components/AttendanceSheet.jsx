@@ -95,9 +95,13 @@ export default function AttendanceSheet({ event, onClose, onSaved }) {
       {sheet && !canRecord && (
         <p className="field-hint attend-note">
           <Lock size={14} />
-          {event.type === 'gawala_session'
-            ? tr('Gawala Session attendance is taken by the Database/Attendance member assigned to Gawala.')
-            : tr("This kadr's attendance is taken by its Database/Attendance member.")}{' '}
+          {sheet.sections.some((s) => s.state === 'not_yet')
+            ? tr('Attendance can be taken from the day of the event.')
+            : sheet.sections.some((s) => s.state === 'closed')
+              ? tr('The time for this attendance has passed: it can be taken up to 7 days after the event and corrected up to 14 days after it.')
+              : event.type === 'gawala_session'
+                ? tr('Gawala Session attendance is taken by the Database/Attendance member assigned to Gawala.')
+                : tr("This kadr's attendance is taken by its Database/Attendance member.")}{' '}
           {tr('You can view it here.')}
         </p>
       )}

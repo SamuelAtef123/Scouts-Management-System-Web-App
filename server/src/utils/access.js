@@ -62,14 +62,49 @@ export function attendanceTeamOf(user) {
  */
 export function recordableTeams(user, event, allTeams) {
   if (!ATTENDANCE_EVENT_TYPES.includes(event.type)) return [];
+  // The 2 privileged Database members can take and correct every kadr's attendance.
+  if (user?.role === ROLES.DATABASE_TEAM && user.isPrivileged && user.isActive) {
+    return event.type === 'gawala_session' ? allTeams : event.team ? [event.team] : [];
+  }
   const team = attendanceTeamOf(user);
   if (!team) return [];
   if (event.type === 'gawala_session') return team === 'Gawala' ? allTeams : [];
   return event.team === team ? [team] : [];
 }
 
+/*
+ * When attendance can be saved, counted from the end of the event (its start if it has no end):
+ * - from the start of the event's day;
+ * - a kadr's section not taken yet: until 7 days after the event;
+ * - a section already taken (corrections): until 14 days after the event.
+ */
+export const TAKE_DAYS = 7;
+export const EDIT_DAYS = 14;
+const DAY = 24 * 60 * 60 * 1000;
+
+export function attendanceWindow(event) {
+  const opensAt = new Date(event.startDate);
+  opensAt.setHours(0, 0, 0, 0); // the server runs in Cairo time (TZ)
+  const end = new Date(event.endDate || event.startDate).getTime();
+  return { opensAt, takeUntil: new Date(end + TAKE_DAYS * DAY), editUntil: new Date(end + EDIT_DAYS * DAY) };
+}
+
+/** 'open', 'not_yet' (before the event's day) or 'closed' (after 7 days to take / 14 days to edit). */
+export function sectionState(event, taken, now = new Date()) {
+  const w = attendanceWindow(event);
+  if (now < w.opensAt) return 'not_yet';
+  return now <= (taken ? w.editUntil : w.takeUntil) ? 'open' : 'closed';
+}
+
+const isTaken = (event, team) => (event.attendanceTeams || []).some((t) => t.team === team);
+
+/** Kadrs whose attendance this user can save right now (their own, and within the time limits). */
+export function openTeams(user, event, allTeams, now = new Date()) {
+  return recordableTeams(user, event, allTeams).filter((team) => sectionState(event, isTaken(event, team), now) === 'open');
+}
+
 export function canRecordAttendance(user, event) {
-  return recordableTeams(user, event, TEAMS).length > 0;
+  return openTeams(user, event, TEAMS).length > 0;
 }
 
 /**

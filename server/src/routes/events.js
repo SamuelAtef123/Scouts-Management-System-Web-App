@@ -7,7 +7,7 @@ import { removeMaterial } from '../services/storage.js';
 import { inBackground, notifyEventCreated } from '../services/notify.js';
 import { User } from '../models/User.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
-import { canManageEvent, canManageTeam, canRecordAttendance, canSeeEvent, canViewAllTeams, hasGlobalAccess, recordableTeams, visibleTeams } from '../utils/access.js';
+import { attendanceWindow, canManageEvent, canManageTeam, canRecordAttendance, canSeeEvent, canViewAllTeams, hasGlobalAccess, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
 import { ATTENDANCE_EVENT_TYPES, ATTENDANCE_STATUSES, EVENT_TYPES, GROUP_EVENT_TYPES, TEAMS } from '../constants.js';
 
 const router = Router();
@@ -180,7 +180,13 @@ router.get(
       .populate('materials.uploadedBy', 'name')
       .populate('materials.reviewedBy', 'name');
     res.json({
-      event: { ...eventForClient(event), canRecordAttendance: canRecordAttendance(req.user, event), canManage: canManageEvent(req.user, event) },
+      event: {
+        ...eventForClient(event),
+        canRecordAttendance: canRecordAttendance(req.user, event),
+        // For whoever records this event's attendance: when it can be taken and corrected.
+        attendanceWindow: recordableTeams(req.user, event, TEAMS).length ? attendanceWindow(event) : null,
+        canManage: canManageEvent(req.user, event),
+      },
       tasks: tasks.map((t) => taskForClient(t, req.user)),
     });
   })
@@ -285,12 +291,14 @@ async function attendanceSheet(event, user) {
       taken: Boolean(log),
       takenAt: log?.takenAt ?? null,
       takenBy: log?.takenBy?.name ? { name: log.takenBy.name } : null,
-      canRecord: mine.includes(team),
+      canRecord: mine.includes(team) && sectionState(event, Boolean(log)) === 'open',
+      // For the person who records it: 'open', 'not_yet' or 'closed'.
+      state: mine.includes(team) ? sectionState(event, Boolean(log)) : null,
       rows,
     });
   }
   sections.sort((a, b) => teamOrder(a.team) - teamOrder(b.team));
-  return { sections };
+  return { sections, window: attendanceWindow(event) };
 }
 
 router.get(
@@ -309,7 +317,17 @@ router.put(
   asyncHandler(async (req, res) => {
     const event = await loadEvent(req.params.id, req.user);
     if (!ATTENDANCE_EVENT_TYPES.includes(event.type)) throw badRequest('Attendance is not taken for this type of event');
-    const teams = recordableTeams(req.user, event, TEAMS);
+    const allowed = recordableTeams(req.user, event, TEAMS);
+    const teams = openTeams(req.user, event, TEAMS);
+    if (allowed.length && !teams.length) {
+      const states = allowed.map((team) => sectionState(event, event.attendanceTeams.some((t) => t.team === team)));
+      if (states.includes('not_yet')) throw badRequest('Attendance can be taken from the day of the event');
+      throw badRequest(
+        event.attendanceTeams.length
+          ? 'Attendance can only be corrected up to 14 days after the event'
+          : 'Attendance can only be taken up to 7 days after the event'
+      );
+    }
     if (!teams.length) {
       throw forbidden(
         event.type === 'gawala_session'

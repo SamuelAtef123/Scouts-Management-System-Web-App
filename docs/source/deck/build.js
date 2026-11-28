@@ -177,7 +177,7 @@ async function icon(name, color = 'FFFFFF') {
     [hd('Role (count)'), hd('Events and tasks'), hd('Preparation Meetings'), hd('Attendance'), hd('Members page')],
     [b('Group Leader (1)'), 'Every kadr and Gawala Sessions', yes('Any kadr'), no('View only'), 'View all'],
     [b('Group Leader Helper (2)'), 'Every kadr and Gawala Sessions', yes('Any kadr'), no('View only'), 'View all'],
-    [b('Database / Attendance, privileged (2)'), 'Every kadr and Gawala Sessions', no('No'), yes('Takes it for one fixed kadr'), 'View, add, edit all'],
+    [b('Database / Attendance, privileged (2)'), 'Every kadr and Gawala Sessions', no('No'), yes('Takes and corrects every kadr’s'), 'View, add, edit all'],
     [b('Database / Attendance, others (3)'), 'Own kadr', no('No'), yes('Takes it for one fixed kadr'), 'View, add, edit their kadr'],
     [b('Kadr Leader (5)'), 'Own kadr', yes('Own kadr'), no('View only'), 'View own kadr, give badges'],
     [b('Kadr Leader Helper (about 47)'), 'Own kadr', no('No'), no('View only'), no('No')],
@@ -272,7 +272,7 @@ async function icon(name, color = 'FFFFFF') {
     'On the Attendance card, tap Take attendance.',
     'Tap P (Present), A (Absent) or E (Excused); Mark the rest present fills the others.',
     'Tap Save attendance; anyone left unmarked is saved as absent.',
-    'To correct it later, tap Edit on the Attendance card.',
+    'Take it until 7 days after the event; correct it (Edit) until 14 days after.',
   ], 0.6, 2.0, 8.6, HEX.red, 0.88);
   phone(s, 'b-sheet.png', 10.0, 1.3, 5.05, 'Attendance sheet');
 

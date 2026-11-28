@@ -1875,3 +1875,11 @@ html[lang='ar'] .done-stamp {
   font-size: 0.8rem;
   font-weight: 600;
 }
+
+/* When attendance can still be taken or corrected (shown to whoever records it) */
+.attend-window {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--khaki-deep);
+}

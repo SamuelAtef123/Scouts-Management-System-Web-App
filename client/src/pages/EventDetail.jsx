@@ -13,6 +13,21 @@ import TaskCard from '../components/TaskCard.jsx';
 import AttendanceSheet from '../components/AttendanceSheet.jsx';
 import { ConfirmDialog, EmptyState, ErrorBox, Spinner, TeamChip, TypeBadge, useToast } from '../components/ui.jsx';
 
+/** For whoever records attendance: when it can be taken (7 days after the event) or corrected (14 days). */
+function attendanceWindowText(w, taken) {
+  const now = new Date();
+  const day = (d) => formatFullDate(d);
+  if (now < new Date(w.opensAt)) return tr('Attendance can be taken from {day}.', { day: day(w.opensAt) });
+  if (taken) {
+    return now <= new Date(w.editUntil)
+      ? tr('You can correct it until {day}.', { day: day(w.editUntil) })
+      : tr('Closed: corrections were possible until {day}.', { day: day(w.editUntil) });
+  }
+  return now <= new Date(w.takeUntil)
+    ? tr('You can take it until {day}.', { day: day(w.takeUntil) })
+    : tr('Closed: attendance could be taken until {day}.', { day: day(w.takeUntil) });
+}
+
 export default function EventDetail() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -124,6 +139,7 @@ export default function EventDetail() {
               </button>
             )}
           </div>
+          {event.attendanceWindow && <p className="attend-window">{attendanceWindowText(event.attendanceWindow, attendance?.taken)}</p>}
           {type.group && attendance && (
             <div className="teams-taken">
               {attendance.teamsExpected.map((t) => (
