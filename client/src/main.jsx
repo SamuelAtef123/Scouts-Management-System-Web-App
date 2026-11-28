@@ -5,6 +5,7 @@ import { AuthProvider } from './auth.jsx';
 import { ToastProvider } from './components/ui.jsx';
 import App from './App.jsx';
 import { LanguageProvider } from './i18n.jsx';
+import { registerServiceWorker } from './pwa.js';
 import './styles.css';
 import './scout.css';
 
@@ -21,3 +22,5 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </StrictMode>
 );
+
+registerServiceWorker();

@@ -6,6 +6,7 @@ import { useAuth } from '../auth.jsx';
 import { t as tr } from '../i18n.jsx';
 import { roleLabel } from '../constants.js';
 import { Avatar, VerseCard } from './ui.jsx';
+import { syncPush } from '../pwa.js';
 
 /** Files waiting for this reviewer, refreshed whenever the page changes. */
 function useReviewCount() {
@@ -43,6 +44,11 @@ export function useNavItems() {
 export default function Layout() {
   const { user, logout } = useAuth();
   const items = useNavItems();
+
+  // Runs again after a language change (the app is redrawn), so notifications follow the language.
+  useEffect(() => {
+    syncPush();
+  }, []);
 
   return (
     <div className="shell">

@@ -152,7 +152,7 @@ async function icon(name, color = 'FFFFFF') {
     ['LuUpload', 'Materials', 'PDF, Word or photo, reviewed, then saved to Google Drive', HEX.red],
     ['LuClipboardCheck', 'Attendance', 'Present, Absent or Excused per member', HEX.green],
     ['LuUsers', 'Members', 'Attendance %, scout badges, account management', HEX.teal],
-    ['LuMail', 'Emails', 'Events, tasks, file reviews, badges: English on top, Arabic below', HEX.gold],
+    ['LuMail', 'Emails and alerts', 'Events, tasks, file reviews, badges: by email and on the phone', HEX.gold],
     ['LuUserRound', 'Profile', 'Mobile, email, badges, attendance, password, language', HEX.navy],
   ];
   feats.forEach(([icn, t, d, c], i) => {
@@ -211,7 +211,7 @@ async function icon(name, color = 'FFFFFF') {
     'Open the app on your phone and sign in with your mobile number (or username) and password.',
     'On first sign-in, enter your Egyptian mobile number: 11 digits starting with 010, 011, 012 or 015, your email and your own password, then the code emailed to you.',
     'Prefer Arabic? Tap العربية on the sign-in screen or in your Profile.',
-    'Add it to your home screen to open it like an app.',
+    'Add it to your home screen (Android: Install on Home; iPhone: Share, then Add to Home Screen), then turn on Phone notifications.',
     'Forgot your password? Tap Forgot your password? on the sign-in screen; a link arrives by email.',
   ], 0.6, 1.5, 8.4, HEX.navy, 0.82);
   phone(s, 'onboard.png', 10.0, 1.3, 5.05, 'First sign-in screen');

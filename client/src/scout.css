@@ -1612,6 +1612,50 @@ html[lang='ar'] .done-stamp {
   color: var(--forest);
 }
 
+/* "Add the app to your home screen" / "Get notifications" tip on the Home page */
+.phone-tip {
+  border-style: solid;
+  border-color: #cfc6ea;
+  background: #f7f3fd;
+}
+
+.phone-tip .review-banner-icon {
+  background: #ece4f9;
+  color: #6d3fb5;
+}
+
+.phone-tip-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.phone-tip .btn {
+  flex: none;
+}
+
+.phone-tip .icon-btn {
+  flex: none;
+  margin-inline-start: -4px;
+}
+
+.phone-tip-error {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: var(--red, #c0392b);
+}
+
+.notify-text {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.notify-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 /* Under the status buttons while a file is not approved yet */
 .status-hint {
   margin: -4px 0 0;

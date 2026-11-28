@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, setUnauthorizedHandler, tokenStore } from './api.js';
+import { turnOffPush } from './pwa.js';
 
 const AuthContext = createContext(null);
 
@@ -11,6 +12,13 @@ export function AuthProvider({ children }) {
     tokenStore.set(null);
     setUser(null);
   }, []);
+
+  // Signing out on purpose also stops this phone's notifications (an expired session does not).
+  const signOut = useCallback(() => {
+    const token = tokenStore.get();
+    logout();
+    turnOffPush(token);
+  }, [logout]);
 
   useEffect(() => {
     setUnauthorizedHandler(logout);
@@ -38,7 +46,7 @@ export function AuthProvider({ children }) {
   // Replace the signed-in user after they edit their own profile (phone, email, email settings).
   const updateUser = useCallback((next) => setUser(next), []);
 
-  const value = useMemo(() => ({ user, loading, login, logout, updateUser, signInWith }), [user, loading, login, logout, updateUser, signInWith]);
+  const value = useMemo(() => ({ user, loading, login, logout: signOut, updateUser, signInWith }), [user, loading, login, signOut, updateUser, signInWith]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

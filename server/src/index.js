@@ -14,10 +14,12 @@ import userRoutes from './routes/users.js';
 import eventRoutes from './routes/events.js';
 import taskRoutes from './routes/tasks.js';
 import badgeRoutes from './routes/badges.js';
+import pushRoutes from './routes/push.js';
 import statsRoutes from './routes/stats.js';
 import { LOCAL_UPLOAD_DIR, isDriveEnabled } from './services/storage.js';
 import { startAutoBackup } from './backup/auto.js';
 import { checkEmailSetup } from './services/mailer.js';
+import { checkPushSetup } from './services/push.js';
 import { TEAMS } from './constants.js';
 import { User } from './models/User.js';
 import { Task } from './models/Task.js';
@@ -67,6 +69,7 @@ app.use('/api/events', requireAuth, eventRoutes);
 app.use('/api/tasks', requireAuth, taskRoutes);
 app.use('/api/stats', requireAuth, statsRoutes);
 app.use('/api/badges', requireAuth, badgeRoutes);
+app.use('/api/push', requireAuth, pushRoutes);
 
 // Local file storage fallback (only used when Google Drive is not configured).
 // Files are stored under random names with a verified extension (PDF, Word or image), and are
@@ -199,6 +202,7 @@ async function start() {
     console.log(isDriveEnabled() ? 'Uploads go to Google Drive' : `Google Drive not configured: uploads saved in ${LOCAL_UPLOAD_DIR}`);
     startAutoBackup();
     checkEmailSetup();
+    checkPushSetup();
   });
 }
 

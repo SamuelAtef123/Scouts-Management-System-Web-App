@@ -53,6 +53,15 @@ export const config = {
     // The site's public address, for the links in emails (in production the same as CLIENT_ORIGIN).
     appUrl: (process.env.APP_URL || process.env.CLIENT_ORIGIN || 'http://localhost:5173').replace(/\/+$/, ''),
   },
+  // Phone notifications (web push) for members who turn them on in the app. The two VAPID keys are made
+  // once with `npm run push-keys` and must stay the same (new keys stop every phone's notifications).
+  // Without them the app works and the "Phone notifications" switch is hidden.
+  push: {
+    publicKey: process.env.VAPID_PUBLIC_KEY || '',
+    privateKey: process.env.VAPID_PRIVATE_KEY || '',
+    // A contact the push services can reach if something goes wrong: a mailto: address or the site's address.
+    subject: process.env.VAPID_SUBJECT || (process.env.APP_URL || process.env.CLIENT_ORIGIN || 'http://localhost:5173').replace(/\/+$/, ''),
+  },
   // Automatic backup: a dated file in Google Drive every `days`, keeping the newest `keep`.
   // On by default on the live site only, so a computer used for testing never adds or removes any.
   autoBackup: {

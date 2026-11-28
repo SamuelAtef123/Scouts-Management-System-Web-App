@@ -23,6 +23,8 @@ The app is designed for phones first and also works on a computer.
 - **Forgot password?** on the sign-in screen emails a link to choose a new password. It works once, for 1 hour, and signs out other devices. Every member needs a unique email: it can be left empty when a Database member adds them, and they are then asked for it on first sign-in. Only Egyptian mobile numbers are accepted: 11 digits starting with 010, 011, 012 or 015, stored as +20.
 
 - **Scout badges**: the Group Leader and Helpers give any member a badge, and a Kadr Leader gives members of their own kadr one: a short word (with suggestions such as Leadership or Teamwork) and an optional reason. Badges appear as shiny pills on the member's Profile ("My badges") and in their member details, with a count in the Members list; the member is emailed. Whoever gave a badge, or the Group Leader and Helpers, can remove it.
+- **On the phone like an app**: members add the site to their home screen (Android: the **Install** button the app shows, or Chrome's menu → *Install app*; iPhone: Safari → Share → *Add to Home Screen*). It opens full screen with the scout logo, and shows a friendly page without internet. A real home-screen *widget* is not possible for a website (only App Store / Play Store apps have them).
+- **Phone notifications**: from the Home tip or **Profile → Phone notifications → Turn on**, each phone can get a notification for a new event of your kadr, a task assigned to you, your file approved or sent back, and a badge (the same news as the emails, in the phone's app language, and also for members without a confirmed email). A welcome notification confirms it works. Android works in Chrome; iPhones need iOS 16.4+ and the app opened from the home screen. Signing out turns that phone's notifications off; private (incognito) windows cannot get them.
 ## Who can do what
 
 | Persona | Events and tasks | Sees |
@@ -189,6 +191,7 @@ The Express server serves the built React app from `client/dist`, so one Node pr
    - Environment: `NODE_ENV=production`, `TZ=Africa/Cairo`, `MONGO_URI` (the live database), a **new** `JWT_SECRET`, `CLIENT_ORIGIN=https://<app-name>.onrender.com`, `TRUST_PROXY=1`, the `GOOGLE_DRIVE_FOLDER_ID` and `GOOGLE_OAUTH_…` values, with a refresh token that also allows Gmail sending (see [Setting up emails](#setting-up-emails-the-groups-gmail)). Not `PORT` (Render sets it) and not `DNS_SERVERS`.
 4. **First accounts:** on your computer, point `server/.env` at the live database, fill in the `SEED_ADMIN_…` and `SEED_DB_…` values (with their `…_EMAIL`, so "Forgot password?" works for them from the start), and run `npm run seed --prefix server`. Then point `.env` back at the test database.
 5. **Check:** `https://<app-name>.onrender.com/api/health` shows `"ok":true,"drive":true`; sign in, add a test member with your own email (an event and a task for them should arrive by email), try "Forgot password?", upload and approve a file, take attendance, and a minute after start-up a `scouts-backup-automatic-…` file appears in Google Drive. Remove the test data, then share the link.
+6. **Phone notifications:** run `npm run push-keys --prefix server` once on your computer and add the two lines it prints (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) to Render's environment; optionally `VAPID_SUBJECT=mailto:<the group's Gmail>`. Keep them: new keys stop every phone's notifications until members turn them on again.
 
 Every push to `main` redeploys automatically. On the free plan the site sleeps after 15 minutes without visitors and takes 30–60 seconds to wake.
 
@@ -269,6 +272,8 @@ All routes except login need an `Authorization: Bearer <token>` header.
 | GET | `/api/users`, `/api/users/:id`, `/api/users/attendance` | Members, one member's details and attendance, everyone's attendance % |
 | POST/PUT | `/api/users[/:id]` | Add or edit members (Database / Attendance team; the 3 non-privileged ones for their assigned kadr only) |
 | GET | `/api/stats/me` | The home screen summary and your attendance |
+| GET | `/api/push/key` | The public key phones need for notifications (`null` when not set up) |
+| POST | `/api/push/subscribe`, `/api/push/unsubscribe` | Turn notifications on (`subscription`, `lang`) or off (`endpoint`) for one phone |
 
 ## Coming later
 

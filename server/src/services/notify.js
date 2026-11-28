@@ -3,10 +3,13 @@ import { User } from '../models/User.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
 import { ATTENDANCE_EVENT_TYPES } from '../constants.js';
 import { explain, sendEmail, sendToMany } from './mailer.js';
+import { sendPush } from './push.js';
 
 /*
  * The automatic emails: short, upbeat, in English with friendly Egyptian Arabic below, and a button
  * that opens the app.
+ * The same news also goes as a short phone notification to members who turned those on (in their
+ * phone's language; see push.js). Emails need a confirmed email, notifications do not.
  * They are sent in the background: saving an event or task never waits for them, and a failed
  * email is only logged.
  */
@@ -64,16 +67,26 @@ const note = (s, dir) => `💬 <i>${dir === 'rtl' ? `«${iso(s)}»` : `“${iso(
 /** People to tell about a new event: its kadr (or everyone for a whole-group event), plus the
  *  Database member who takes that kadr's attendance. Never the person who created it. */
 async function eventRecipients(event, creatorId) {
-  const base = { isActive: true, email: { $type: 'string' }, emailVerified: true, _id: { $ne: creatorId } };
-  if (!event.team) return User.find(base).select('name email');
+  const base = { isActive: true, _id: { $ne: creatorId } };
+  if (!event.team) return User.find(base).select('name email emailVerified');
   const recorders = ATTENDANCE_EVENT_TYPES.includes(event.type)
     ? Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([, team]) => team === event.team).map(([u]) => u)
     : [];
-  return User.find({ ...base, $or: [{ team: event.team }, { username: { $in: recorders } }] }).select('name email');
+  return User.find({ ...base, $or: [{ team: event.team }, { username: { $in: recorders } }] }).select('name email emailVerified');
 }
 
+const canEmail = (p) => Boolean(p.email && p.emailVerified);
+const P = 'name email emailVerified';
+/** The member, if still active and not the person who did the action. */
+async function person(id, actorId) {
+  const p = await User.findOne({ _id: id, isActive: true }).select(P);
+  return p && !(actorId && p._id.equals(actorId)) ? p : null;
+}
+const pushLog = (n, what) => n && console.log(`Sent ${n} phone notification(s) about ${what}`);
+
 export async function notifyEventCreated(event, creator) {
-  const people = await eventRecipients(event, creator._id);
+  const everyone = await eventRecipients(event, creator._id);
+  const people = everyone.filter(canEmail);
   const [typeEn, typeAr] = TYPE[event.type] || TYPE.other;
   const whoEn = event.team ? `${event.team}` : 'everyone';
   const whoAr = event.team ? `كدر ${KADR_AR[event.team] || event.team}` : 'كل المجموعة';
@@ -100,11 +113,30 @@ export async function notifyEventCreated(event, creator) {
     }),
   }));
   if (sent) console.log(`Emailed ${sent} member(s) about the new event "${event.title}"`);
+  const where = event.location ? ` · ${event.location}` : '';
+  pushLog(
+    await sendPush(everyone.map((p) => p._id), (lang) =>
+      lang === 'ar'
+        ? { title: `⛺ حدث جديد: ${event.title}`, body: `${whoAr} · ${when(event.startDate, AR)}${where}`, url: `/events/${event._id}`, tag: `event-${event._id}` }
+        : { title: `⛺ New event: ${event.title}`, body: `${event.team || 'Whole group'} · ${when(event.startDate, 'en-GB')}${where}`, url: `/events/${event._id}`, tag: `event-${event._id}` }
+    ),
+    `the new event "${event.title}"`
+  );
 }
 
 export async function notifyTaskAssigned(task, event, assigner) {
-  const p = await User.findOne({ _id: task.assignee, isActive: true, email: { $type: 'string' }, emailVerified: true }).select('name email');
-  if (!p || p._id.equals(assigner._id)) return;
+  const p = await person(task.assignee, assigner._id);
+  if (!p) return;
+  const due = (lang) => (task.dueDate ? (lang === 'ar' ? ` · التسليم: ${dayOnly(task.dueDate, AR)}` : ` · due ${dayOnly(task.dueDate, 'en-GB')}`) : '');
+  pushLog(
+    await sendPush([p._id], (lang) =>
+      lang === 'ar'
+        ? { title: `🎯 مهمة جديدة: ${task.title}`, body: `لـ ${event.title}${due(lang)}`, url: `/events/${event._id}`, tag: `task-${task._id}` }
+        : { title: `🎯 New mission: ${task.title}`, body: `For ${event.title}${due(lang)}`, url: `/events/${event._id}`, tag: `task-${task._id}` }
+    ),
+    `the task "${task.title}"`
+  );
+  if (!canEmail(p)) return;
   await sendEmail({
     to: p.email,
     subject: `🎯 New mission for you: ${task.title} · مهمة جديدة ليك`,
@@ -130,8 +162,23 @@ export async function notifyTaskAssigned(task, event, assigner) {
 }
 
 export async function notifyFileReviewed(task, material, reviewer, approved) {
-  const p = await User.findOne({ _id: material.uploadedBy, isActive: true, email: { $type: 'string' }, emailVerified: true }).select('name email');
-  if (!p || p._id.equals(reviewer._id)) return;
+  const p = await person(material.uploadedBy, reviewer._id);
+  if (!p) return;
+  const url = `/events/${task.event}`;
+  pushLog(
+    await sendPush([p._id], (lang) => {
+      const tag = `file-${material._id}`;
+      if (approved)
+        return lang === 'ar'
+          ? { title: `✅ تم اعتماد ${material.fileName}`, body: `عاش! ${reviewer.name} اعتمد ملفك لمهمة ${task.title}.`, url, tag }
+          : { title: `✅ ${material.fileName} is approved`, body: `Nailed it! ${reviewer.name} approved your file for ${task.title}.`, url, tag };
+      return lang === 'ar'
+        ? { title: `🔁 تعديل بسيط على ${material.fileName}`, body: `${reviewer.name}: «${material.reviewNote}»`, url, tag }
+        : { title: `🔁 A small change on ${material.fileName}`, body: `${reviewer.name}: “${material.reviewNote}”`, url, tag };
+    }),
+    `the review of "${material.fileName}"`
+  );
+  if (!canEmail(p)) return;
   const name = iso(firstName(p.name));
   const button = { label: 'Open the task → افتح المهمة', href: link(`/events/${task.event}`) };
   if (approved) {
@@ -160,8 +207,17 @@ export async function notifyFileReviewed(task, material, reviewer, approved) {
 }
 
 export async function notifyBadge(badge, member, giver) {
-  const p = await User.findOne({ _id: member._id, isActive: true, email: { $type: 'string' }, emailVerified: true }).select('name email');
+  const p = await person(member._id);
   if (!p) return;
+  pushLog(
+    await sendPush([p._id], (lang) =>
+      lang === 'ar'
+        ? { title: `🏅 حصلت على وسام ${badge.title}!`, body: badge.reason ? `${giver.name}: «${badge.reason}»` : `من ${giver.name}. فخورين بيك!`, url: '/profile', tag: `badge-${badge._id}` }
+        : { title: `🏅 You earned the ${badge.title} badge!`, body: badge.reason ? `${giver.name}: “${badge.reason}”` : `From ${giver.name}. So proud of you!`, url: '/profile', tag: `badge-${badge._id}` }
+    ),
+    `the badge "${badge.title}"`
+  );
+  if (!canEmail(p)) return;
   const name = iso(firstName(p.name));
   await sendEmail({
     to: p.email,
@@ -205,4 +261,4 @@ export async function sendPasswordReset(user, token, minutes) {
 }
 
 /** Runs a notification in the background: never delays or breaks the request that caused it. */
-export const inBackground = (promise) => promise.catch((err) => console.error(`Email failed: ${explain(err)}`));
+export const inBackground = (promise) => promise.catch((err) => console.error(`Notification failed: ${explain(err)}`));

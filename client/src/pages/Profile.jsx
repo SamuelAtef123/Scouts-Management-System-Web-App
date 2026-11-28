@@ -11,6 +11,7 @@ import { Avatar, ErrorBox, Field, Spinner, TeamChip, VerseCard, useToast } from 
 import AttendanceByType from '../components/AttendanceByType.jsx';
 import { Award, BadgeList } from '../components/Badges.jsx';
 import { EmailCodeForm, EmailField } from '../components/EmailConfirm.jsx';
+import { NotificationsCard } from '../components/PhoneApp.jsx';
 
 function PhoneCard() {
   const { user, updateUser } = useAuth();
@@ -217,6 +218,8 @@ export default function Profile() {
       <PhoneCard />
 
       <EmailCard />
+
+      <NotificationsCard />
 
       <section className="card">
         <h2 className="card-title">

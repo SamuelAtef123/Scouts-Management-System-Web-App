@@ -6,6 +6,7 @@ import { roleLabel, TEAM_BY_ID, teamName } from '../constants.js';
 import { t as tr } from '../i18n.jsx';
 import { firstName, greeting } from '../format.js';
 import EventCard from '../components/EventCard.jsx';
+import { PhoneTips } from '../components/PhoneApp.jsx';
 import TaskCard from '../components/TaskCard.jsx';
 import { EmptyState, ErrorBox, Spinner, TeamChip, VerseCard } from '../components/ui.jsx';
 
@@ -60,6 +61,8 @@ export default function Home() {
         <Stat icon={CircleAlert} value={s?.tasks.overdue} label={tr('Overdue')} tone="red" />
         <Stat icon={CalendarDays} value={s?.upcomingEvents} label={tr('Upcoming events')} tone="yellow" />
       </section>
+
+      <PhoneTips />
 
       {s?.reviews > 0 && (
         <Link to="/tasks?tab=review" className="review-banner">

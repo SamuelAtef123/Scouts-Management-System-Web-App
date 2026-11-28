@@ -11,7 +11,8 @@
     "seed:demo": "node src/seed.js --demo",
     "backup": "node src/backup.js",
     "restore": "node src/restore.js",
-    "attendance-report": "node src/attendanceReport.js"
+    "attendance-report": "node src/attendanceReport.js",
+    "push-keys": "node src/pushKeys.js"
   },
   "engines": {
     "node": ">=20"
@@ -28,7 +29,8 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.1",
     "morgan": "^1.12.1",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "web-push": "^3.6.7"
   },
   "overrides": {
     "uuid": "^11.1.1"
