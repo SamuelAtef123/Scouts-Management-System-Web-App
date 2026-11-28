@@ -1,4 +1,6 @@
-import { google } from 'googleapis';
+import { drive } from '@googleapis/drive';
+import { gmail as gmailApi } from '@googleapis/gmail';
+import { OAuth2Client } from 'google-auth-library';
 import { config } from '../config.js';
 
 /*
@@ -21,9 +23,9 @@ function getGmail() {
   const { oauthClientId, oauthClientSecret } = config.drive;
   const { enabled, refreshToken } = config.email;
   if (!enabled || !oauthClientId || !oauthClientSecret || !refreshToken) return (gmail = null);
-  auth = new google.auth.OAuth2(oauthClientId, oauthClientSecret);
+  auth = new OAuth2Client(oauthClientId, oauthClientSecret);
   auth.setCredentials({ refresh_token: refreshToken });
-  return (gmail = google.gmail({ version: 'v1', auth }));
+  return (gmail = gmailApi({ version: 'v1', auth }));
 }
 
 export const isEmailEnabled = () => Boolean(getGmail());
@@ -45,7 +47,7 @@ async function getSender() {
   let address = config.email.from;
   if (!address) {
     try {
-      const { data } = await google.drive({ version: 'v3', auth }).about.get({ fields: 'user(emailAddress)' });
+      const { data } = await drive({ version: 'v3', auth }).about.get({ fields: 'user(emailAddress)' });
       address = data.user?.emailAddress;
     } catch {
       /* no Drive permission on this token: EMAIL_FROM is needed */

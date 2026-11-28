@@ -4,7 +4,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { google } from 'googleapis';
+import { drive } from '@googleapis/drive';
+import { GoogleAuth, OAuth2Client } from 'google-auth-library';
 import { config } from '../config.js';
 import { HttpError } from '../utils/httpError.js';
 
@@ -30,17 +31,17 @@ export function getDrive() {
   let auth = null;
 
   if (d.oauthClientId && d.oauthClientSecret && d.oauthRefreshToken) {
-    auth = new google.auth.OAuth2(d.oauthClientId, d.oauthClientSecret);
+    auth = new OAuth2Client(d.oauthClientId, d.oauthClientSecret);
     auth.setCredentials({ refresh_token: d.oauthRefreshToken });
   } else if (d.serviceAccountKeyFile || d.serviceAccountJson) {
-    auth = new google.auth.GoogleAuth({
+    auth = new GoogleAuth({
       keyFile: d.serviceAccountKeyFile || undefined,
       credentials: d.serviceAccountJson ? JSON.parse(d.serviceAccountJson) : undefined,
       scopes: ['https://www.googleapis.com/auth/drive'],
     });
   }
 
-  driveClient = auth && d.rootFolderId ? google.drive({ version: 'v3', auth }) : null;
+  driveClient = auth && d.rootFolderId ? drive({ version: 'v3', auth }) : null;
   return driveClient;
 }
 

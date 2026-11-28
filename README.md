@@ -87,7 +87,7 @@ Kadrs: Ashbal (أشبال), Zahrat (زهرات), Kashafeen (كشافين), Morsh
 - **Express** REST API, with JWT sign-in and bcrypt-hashed passwords
 - **React** 19 with Vite, React Router and lucide icons, styled with hand-written CSS (no UI framework)
 - **Node.js** 20 or later
-- **Google Drive API** (`googleapis`) for task materials
+- **Google Drive and Gmail APIs** (`@googleapis/drive`, `@googleapis/gmail`) for task materials, backups and emails
 
 ```
 ├── client/          React app (Vite)
@@ -194,6 +194,21 @@ The Express server serves the built React app from `client/dist`, so one Node pr
 6. **Phone notifications:** run `npm run push-keys --prefix server` once on your computer and add the two lines it prints (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) to Render's environment; optionally `VAPID_SUBJECT=mailto:<the group's Gmail>`. Keep them: new keys stop every phone's notifications until members turn them on again.
 
 Every push to `main` redeploys automatically. On the free plan the site sleeps after 15 minutes without visitors and takes 30–60 seconds to wake.
+
+### Deploying on Alwaysdata (free, no credit card)
+
+Alwaysdata's free plan (1 GB disk, 256 MB memory, no card) runs the app all the time, so it never sleeps. The app uses about 150 MB of memory at most.
+
+1. **Database and first accounts:** as steps 1, 2 and 4 of Render above (Atlas `scouts_live`, Network Access `0.0.0.0/0`, `npm run seed --prefix server` from your computer).
+2. **Account:** sign up at alwaysdata.com with the free plan. Your site address is `https://<account>.alwaysdata.net`.
+3. **Code:** Admin → Remote access → SSH: set a password and enable password login, then connect (`ssh <account>@ssh-<account>.alwaysdata.net`) and run:
+   ```bash
+   git clone --depth 1 https://github.com/SamuelAtef123/Scouts-Management-System-Web-App.git scouts
+   cd scouts && npm install --prefix server --omit=dev && npm install --prefix client --include=dev && npm run build && rm -rf client/node_modules
+   ```
+4. **Site:** Admin → Web → Sites → edit the default site (or Add a site): type **Node.js**, command `node server/src/index.js`, working directory `scouts`, Node.js version 22 (or newer). In the environment box put one per line: `NODE_ENV=production`, `TZ=Africa/Cairo`, `NODE_OPTIONS=--max-old-space-size=150`, `TRUST_PROXY=1`, `CLIENT_ORIGIN=https://<account>.alwaysdata.net`, `MONGO_URI`, `JWT_SECRET`, the `GOOGLE_…` values and the two `VAPID_…` keys (the same list as Render). The app listens on the address and port Alwaysdata gives it (`ALWAYSDATA_HTTPD_IP` / `_PORT`). Under SSL, turn on **Force HTTPS**.
+5. **Check:** as step 5 of Render above. Logs are in Admin → Logs (or `~/admin/logs/sites/` over SSH).
+6. **Updates** (not automatic here): over SSH, `cd scouts && npm run update && rm -rf client/node_modules`, then Admin → Web → Sites → **Restart**.
 
 ### Security checklist before going live
 

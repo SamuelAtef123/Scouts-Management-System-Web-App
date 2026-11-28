@@ -197,7 +197,7 @@ async function start() {
   );
   await checkAttendanceAssignments();
   await repairMaterialNames();
-  app.listen(config.port, () => {
+  app.listen(config.port, config.host, () => {
     console.log(`Server running on http://localhost:${config.port}`);
     console.log(isDriveEnabled() ? 'Uploads go to Google Drive' : `Google Drive not configured: uploads saved in ${LOCAL_UPLOAD_DIR}`);
     startAutoBackup();

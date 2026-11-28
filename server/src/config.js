@@ -29,7 +29,9 @@ if (isProduction) {
 
 export const config = {
   isProduction,
-  port: Number(process.env.PORT) || 5000,
+  // Alwaysdata gives each site its own address and port (ALWAYSDATA_HTTPD_IP / _PORT); other hosts set PORT.
+  port: Number(process.env.PORT || process.env.ALWAYSDATA_HTTPD_PORT) || 5000,
+  host: process.env.IP || process.env.ALWAYSDATA_HTTPD_IP || undefined,
   mongoUri: required('MONGO_URI', isProduction ? undefined : 'mongodb://127.0.0.1:27017/scouts'),
   jwtSecret: required('JWT_SECRET', isProduction ? undefined : 'dev-only-secret-change-me'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
