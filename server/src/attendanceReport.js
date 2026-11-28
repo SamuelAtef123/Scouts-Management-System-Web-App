@@ -1,5 +1,5 @@
 /*
- * Makes the attendance Excel file now (the live server also makes one every month by itself).
+ * Updates the attendance Excel file now (the live server also updates it every month by itself).
  *
  *   npm run attendance-report                     -> to Google Drive / Scouts - backups
  *   npm run attendance-report -- --to <folder>    -> to a folder on this computer
@@ -8,24 +8,22 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import mongoose from 'mongoose';
 import { connect } from './backup.js';
-import { buildAttendanceWorkbook, reportName } from './backup/attendanceReport.js';
-import { saveToDrive } from './backup/drive.js';
+import { REPORT_NAME, buildAttendanceWorkbook } from './backup/attendanceReport.js';
+import { saveAttendanceFile } from './backup/auto.js';
 
 async function main() {
   const i = process.argv.indexOf('--to');
   const to = i > -1 ? process.argv[i + 1] : undefined;
   await connect();
-  const { buffer, counts } = await buildAttendanceWorkbook();
-  const name = reportName().replace('.xlsx', `-${new Date().toISOString().slice(8, 10)}.xlsx`); // by hand: with the day
   if (to) {
+    const { buffer, counts } = await buildAttendanceWorkbook();
     await fs.mkdir(to, { recursive: true });
-    await fs.writeFile(path.resolve(to, name), buffer);
-    console.log(`Saved ${path.resolve(to, name)}`);
+    await fs.writeFile(path.resolve(to, REPORT_NAME), buffer);
+    console.log(`Saved ${path.resolve(to, REPORT_NAME)} (${counts.members} members, ${counts.events} events with attendance)`);
   } else {
-    await saveToDrive(name, buffer, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    console.log(`Saved Google Drive / Scouts - backups / ${name}`);
+    const counts = await saveAttendanceFile();
+    console.log(`Updated Google Drive / Scouts - backups / ${REPORT_NAME} (${counts.members} members, ${counts.events} events with attendance)`);
   }
-  console.log(`${counts.members} members, ${counts.events} events with attendance.`);
 }
 
 main()

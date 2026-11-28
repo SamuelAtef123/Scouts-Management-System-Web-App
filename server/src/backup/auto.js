@@ -1,8 +1,8 @@
 import { config } from '../config.js';
 import { isDriveEnabled } from '../services/storage.js';
 import { describeCounts, dumpDatabase } from './data.js';
-import { deleteDriveBackup, listDriveBackups, listDriveFiles, saveToDrive } from './drive.js';
-import { buildAttendanceWorkbook, reportName } from './attendanceReport.js';
+import { deleteDriveBackup, listDriveBackups, listDriveFiles, saveToDrive, updateDriveFile } from './drive.js';
+import { REPORT_NAME, buildAttendanceWorkbook } from './attendanceReport.js';
 
 /*
  * Automatic backup. Every AUTO_BACKUP_DAYS (30) the running server saves a dated file,
@@ -47,28 +47,32 @@ export async function autoBackupIfDue({ now = new Date(), days = config.autoBack
 }
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-const REPORT_PREFIX = 'scouts-attendance-';
-export const REPORTS_KEPT = 12;
 let reporting = false;
 
+/** Saves the attendance file: updates the one file if it exists, otherwise creates it. */
+export async function saveAttendanceFile(now = new Date(), store) {
+  const s = store || { list: () => listDriveFiles(REPORT_NAME), create: (n, b) => saveToDrive(n, b, XLSX), update: (id, b) => updateDriveFile(id, b, XLSX), build: buildAttendanceWorkbook };
+  const existing = (await s.list()).find((f) => f.name === REPORT_NAME);
+  const { buffer, counts } = await s.build(now);
+  if (existing) await s.update(existing.id, buffer);
+  else await s.create(REPORT_NAME, buffer);
+  return counts;
+}
+
 /**
- * The monthly attendance workbook: made once per calendar month (the first check of the month),
- * saved in the backups folder; only the newest 12 are kept.
+ * The attendance file is refreshed once per calendar month (the first check of the month): the same
+ * file each time, with that month's events added next to the earlier months.
  */
 export async function monthlyReportIfDue({ now = new Date(), store } = {}) {
-  const s = store || { list: () => listDriveFiles(REPORT_PREFIX), create: (n, b) => saveToDrive(n, b, XLSX), remove: deleteDriveBackup, build: buildAttendanceWorkbook };
+  const s = store || { list: () => listDriveFiles(REPORT_NAME), create: (n, b) => saveToDrive(n, b, XLSX), update: (id, b) => updateDriveFile(id, b, XLSX), build: buildAttendanceWorkbook };
   if (reporting) return 'already running';
   reporting = true;
   try {
-    const name = reportName(now);
-    if ((await s.list()).some((f) => f.name === name)) return `not due (${name} exists)`;
-    const { buffer, counts } = await s.build(now);
-    await s.create(name, buffer);
-    // Only the monthly files (scouts-attendance-2026-12.xlsx); ones made by hand carry a day and stay.
-    const monthly = (await s.list()).filter((f) => /^scouts-attendance-\d{4}-\d{2}\.xlsx$/.test(f.name));
-    const old = monthly.sort((a, b) => b.name.localeCompare(a.name)).slice(REPORTS_KEPT);
-    for (const f of old) await s.remove(f.id);
-    return `saved ${name} (${counts.members} members, ${counts.events} events with attendance)`;
+    const existing = (await s.list()).find((f) => f.name === REPORT_NAME);
+    const last = existing && new Date(existing.modifiedTime);
+    if (last && last.getFullYear() === now.getFullYear() && last.getMonth() === now.getMonth()) return 'not due (updated this month)';
+    const counts = await saveAttendanceFile(now, s);
+    return `updated ${REPORT_NAME} (${counts.members} members, ${counts.events} events with attendance)`;
   } finally {
     reporting = false;
   }
@@ -86,10 +90,10 @@ export function startAutoBackup() {
       .then((result) => result.startsWith('saved') && console.log(`Automatic backup ${result}`))
       .catch((err) => console.error(`Automatic backup failed: ${err.message}`))
       .then(() => monthlyReportIfDue())
-      .then((result) => result?.startsWith('saved') && console.log(`Monthly attendance file ${result}`))
+      .then((result) => result?.startsWith('updated') && console.log(`Monthly attendance file ${result}`))
       .catch((err) => console.error(`Monthly attendance file failed: ${err.message}`));
   setTimeout(check, 60 * 1000).unref(); // a minute after starting, so waking up stays fast
   setInterval(check, DAY).unref();
   const { days, keep } = config.autoBackup;
-  console.log(`Automatic backup: every ${days} days to Google Drive / Scouts - backups, keeping the newest ${keep}; attendance Excel file every month`);
+  console.log(`Automatic backup: every ${days} days to Google Drive / Scouts - backups, keeping the newest ${keep}; attendance Excel file (${REPORT_NAME}) updated every month`);
 }

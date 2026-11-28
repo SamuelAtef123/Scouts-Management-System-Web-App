@@ -4,7 +4,7 @@ import { User } from '../models/User.js';
 import { TEAMS } from '../constants.js';
 
 /*
- * The attendance workbook (saved every month next to the backups):
+ * The attendance workbook: ONE file next to the backups, updated every month with all attendance so far:
  * - "Summary": every member with their totals and attendance %;
  * - one sheet per kadr: a row per member, a column per event (oldest first), and in each cell
  *   1 = present, 0 = absent, "-" = excused, empty = not on that event's sheet.
@@ -25,6 +25,7 @@ const PRINT = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToH
 const LIGHT = 'FFF1EBFA';
 
 const rate = (c) => (c.present + c.absent ? Math.round((c.present / (c.present + c.absent)) * 100) / 100 : null);
+const monthText = (d) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: process.env.TZ || 'Africa/Cairo' }).format(d);
 const dayText = (d) => new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: process.env.TZ || 'Africa/Cairo' }).format(d);
 
 function headerStyle(row) {
@@ -64,10 +65,23 @@ export async function buildAttendanceWorkbook(now = new Date()) {
     const members = [...ids].map((id) => byId.get(id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
 
     const ws = wb.addWorksheet(`${team} ${KADR_AR[team]}`, {
-      views: [{ state: 'frozen', xSplit: 7, ySplit: 3 }],
+      views: [{ state: 'frozen', xSplit: 7, ySplit: 4 }],
       pageSetup: PRINT, // printed: landscape, as wide as the page
     });
     const fixed = ['Name', 'Username', 'Role', 'Present', 'Absent', 'Excused', 'Attendance %'];
+    // A row of months above the dates: each month's events sit next to the previous month's.
+    const months = teamEvents.map((e) => monthText(new Date(e.startDate)));
+    const r0 = ws.addRow([...fixed.map(() => ''), ...months]);
+    for (let i = 0; i < months.length; ) {
+      let j = i;
+      while (j + 1 < months.length && months[j + 1] === months[i]) j += 1;
+      if (j > i) ws.mergeCells(1, 8 + i, 1, 8 + j);
+      i = j + 1;
+    }
+    headerStyle(r0);
+    r0.eachCell((c, col) => {
+      if (col >= 8) c.border = { left: { style: 'medium', color: { argb: 'FFB9A3E0' } } };
+    });
     const r1 = ws.addRow([...fixed.map(() => ''), ...teamEvents.map((e) => dayText(new Date(e.startDate)))]);
     const r2 = ws.addRow([...fixed.map(() => ''), ...teamEvents.map((e) => e.title)]);
     const r3 = ws.addRow([...fixed, ...teamEvents.map((e) => TYPE[e.type] || e.type)]);
@@ -96,14 +110,11 @@ export async function buildAttendanceWorkbook(now = new Date()) {
     for (let i = 4; i <= 7; i++) ws.getColumn(i).width = 11;
     for (let i = 8; i < 8 + teamEvents.length; i++) ws.getColumn(i).width = 16;
     ws.getColumn(7).eachCell((c, n) => {
-      if (n > 3) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } };
+      if (n > 4) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LIGHT } };
     });
   }
   return { buffer: Buffer.from(await wb.xlsx.writeBuffer()), counts: { members: memberCount, events: events.length } };
 }
 
-/** scouts-attendance-2026-12.xlsx */
-export function reportName(now = new Date()) {
-  const p = (n) => String(n).padStart(2, '0');
-  return `scouts-attendance-${now.getFullYear()}-${p(now.getMonth() + 1)}.xlsx`;
-}
+/** One file, updated every month (all attendance so far, months side by side). */
+export const REPORT_NAME = 'scouts-attendance.xlsx';

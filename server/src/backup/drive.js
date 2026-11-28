@@ -97,3 +97,7 @@ export const listDriveFiles = (prefix) =>
     });
     return data.files.filter((f) => f.name.startsWith(prefix));
   });
+
+/** Replaces the contents of a file in the backups folder (same name, same place, same link). */
+export const updateDriveFile = (fileId, buffer, mimeType) =>
+  withDrive((drive) => drive.files.update({ fileId, media: { mimeType, body: Readable.from(buffer) }, fields: 'id', ...ALL_DRIVES }));
