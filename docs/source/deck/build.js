@@ -152,7 +152,7 @@ async function icon(name, color = 'FFFFFF') {
     ['LuUpload', 'Materials', 'PDF, Word or photo, reviewed, then saved to Google Drive', HEX.red],
     ['LuClipboardCheck', 'Attendance', 'Present, Absent or Excused per member', HEX.green],
     ['LuUsers', 'Members', 'Attendance %, scout badges, account management', HEX.teal],
-    ['LuMail', 'Emails', 'New events, tasks and file reviews, in Arabic and English', HEX.gold],
+    ['LuMail', 'Emails', 'Events, tasks, file reviews, badges: English on top, Arabic below', HEX.gold],
     ['LuUserRound', 'Profile', 'Mobile, email, badges, attendance, password, language', HEX.navy],
   ];
   feats.forEach(([icn, t, d, c], i) => {

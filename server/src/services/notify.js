@@ -5,7 +5,8 @@ import { ATTENDANCE_EVENT_TYPES } from '../constants.js';
 import { explain, sendEmail, sendToMany } from './mailer.js';
 
 /*
- * The automatic emails. Each one is short, in Arabic and English, and links to the app.
+ * The automatic emails: short, upbeat, in English with friendly Egyptian Arabic below, and a button
+ * that opens the app.
  * They are sent in the background: saving an event or task never waits for them, and a failed
  * email is only logged.
  */
@@ -22,29 +23,43 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 // Names, titles, file names and notes keep their own direction inside a sentence in the other
 // language (an English title inside an Arabic sentence), like the app's <bdi>: Unicode isolates.
 const iso = (s) => `\u2068${esc(s)}\u2069`;
+const TZ = process.env.TZ || 'Africa/Cairo';
 const when = (date, locale) =>
-  date
-    ? new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: process.env.TZ || 'Africa/Cairo' }).format(new Date(date))
-    : '';
+  date ? new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: TZ }).format(new Date(date)) : '';
+const dayOnly = (date, locale) => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }).format(new Date(date));
+const AR = 'ar-EG-u-nu-latn';
 const firstName = (name) => String(name || '').trim().split(/\s+/)[0];
 const link = (path) => `${config.email.appUrl}${path}`;
 
-/** One email: an Arabic block (right to left) above an English block, then a button. */
-function layout({ ar, en, button }) {
+/**
+ * One email: a big emoji badge, the English part, a dashed line, the Arabic part (right to left),
+ * a button, and the scout footer. `en` / `ar` are lists of lines; the first line is the greeting.
+ */
+function layout({ icon, en, ar, button }) {
   const block = (lines, dir) =>
-    `<div dir="${dir}" style="text-align:${dir === 'rtl' ? 'right' : 'left'};font-size:15px;line-height:1.6;color:#1a1f36">${lines.map((l) => `<p style="margin:0 0 8px">${l}</p>`).join('')}</div>`;
-  const html = `<!doctype html><html><body style="margin:0;background:#f8f9fc;padding:24px;font-family:Arial,Helvetica,sans-serif">
-<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e1e4ef;border-radius:10px;overflow:hidden">
-<div style="background:#1f2a5e;color:#ffffff;padding:14px 20px;font-weight:bold">Light of the World · نور العالم</div>
-<div style="padding:20px">${block(ar, 'rtl')}<hr style="border:none;border-top:1px dashed #cfc6ea;margin:16px 0">${block(en, 'ltr')}
-<p style="text-align:center;margin:22px 0 4px"><a href="${esc(button.href)}" style="display:inline-block;background:#6d3fb5;color:#ffffff;text-decoration:none;padding:11px 22px;border-radius:8px;font-weight:bold">${esc(button.label)}</a></p>
-</div></div>
-<p style="text-align:center;color:#6b7190;font-size:12px;margin-top:14px">St. Mary Church, Garden City Scouts</p>
-</body></html>`;
-  const strip = (l) => l.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-  const text = [...ar.map(strip), '', ...en.map(strip), '', `${button.label}: ${button.href}`].join('\n');
+    `<div dir="${dir}" style="text-align:${dir === 'rtl' ? 'right' : 'left'};font-size:15px;line-height:1.65;color:#1a1f36">` +
+    lines.map((l, i) => (i === 0 ? `<p style="margin:0 0 10px;font-size:19px;font-weight:bold;color:#1f2a5e">${l}</p>` : `<p style="margin:0 0 8px">${l}</p>`)).join('') +
+    '</div>';
+  const html = `<!doctype html><html><body style="margin:0;background:#f1ebfa;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 4px 18px rgba(31,42,94,0.12)">
+<div style="background:#1f2a5e;color:#ffffff;padding:14px 22px;font-weight:bold;font-size:15px">Light of the World ⚜️ <span style="float:right">نور العالم</span></div>
+<div style="height:5px;background:linear-gradient(90deg,#e3a400,#6d3fb5,#1e9e4a,#d7262e)"></div>
+<div style="padding:24px 24px 8px">
+<div style="text-align:center;margin:0 0 14px"><span style="display:inline-block;width:64px;height:64px;line-height:64px;border-radius:50%;background:#f1ebfa;font-size:32px">${icon}</span></div>
+${block(en, 'ltr')}
+<hr style="border:none;border-top:2px dashed #cfc6ea;margin:18px 0">
+${block(ar, 'rtl')}
+${button ? `<p style="text-align:center;margin:24px 0 10px"><a href="${esc(button.href)}" style="display:inline-block;background:#6d3fb5;color:#ffffff;text-decoration:none;padding:13px 26px;border-radius:999px;font-weight:bold;font-size:15px">${esc(button.label)}</a></p>` : ''}
+</div>
+<div style="background:#f8f9fc;color:#6b7190;font-size:12px;text-align:center;padding:12px 16px">⚜️ Light of the World · St. Mary Church, Garden City Scouts · Be prepared! · كن مستعدًا!</div>
+</div></body></html>`;
+  const strip = (l) => l.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const text = [...en.map(strip), '', ...ar.map(strip), ...(button ? ['', `${button.label}: ${button.href}`] : []), '', '⚜️ Light of the World · Be prepared!'].join('\n');
   return { html, text };
 }
+
+const b = (s) => `<b>${iso(s)}</b>`;
+const note = (s, dir) => `💬 <i>${dir === 'rtl' ? `«${iso(s)}»` : `“${iso(s)}”`}</i>`;
 
 /** People to tell about a new event: its kadr (or everyone for a whole-group event), plus the
  *  Database member who takes that kadr's attendance. Never the person who created it. */
@@ -60,25 +75,28 @@ async function eventRecipients(event, creatorId) {
 export async function notifyEventCreated(event, creator) {
   const people = await eventRecipients(event, creator._id);
   const [typeEn, typeAr] = TYPE[event.type] || TYPE.other;
-  const forEn = event.team ? `${event.team} kadr` : 'the whole group';
-  const forAr = event.team ? `كدر ${KADR_AR[event.team] || event.team}` : 'المجموعة كلها';
-  const place = event.location ? iso(event.location) : '';
+  const whoEn = event.team ? `${event.team}` : 'everyone';
+  const whoAr = event.team ? `كدر ${KADR_AR[event.team] || event.team}` : 'كل المجموعة';
+  const place = event.location ? ` · 📍 ${iso(event.location)}` : '';
   const sent = await sendToMany(people, (p) => ({
-    subject: `New event: ${event.title} · حدث جديد`,
+    subject: `⛺ Heads up, ${whoEn}! ${event.title} is coming · حدث جديد لـ${whoAr}`,
     ...layout({
-      ar: [
-        `أهلًا ${iso(firstName(p.name))}،`,
-        `أضاف ${iso(creator.name)} حدثًا جديدًا (${typeAr}) لـ${forAr}:`,
-        `<b>${iso(event.title)}</b>`,
-        `🗓️ ${iso(when(event.startDate, 'ar-EG-u-nu-latn'))}${place ? `<br>📍 ${place}` : ''}`,
-      ],
+      icon: '⛺',
       en: [
-        `Hi ${iso(firstName(p.name))},`,
-        `${iso(creator.name)} added a new ${typeEn} for ${forEn}:`,
-        `<b>${iso(event.title)}</b>`,
-        `🗓️ ${iso(when(event.startDate, 'en-GB'))}${place ? `<br>📍 ${place}` : ''}`,
+        `Hey ${iso(firstName(p.name))}! 👋`,
+        `Something new just landed on the ${event.team ? `${iso(event.team)} ` : 'group '}calendar:`,
+        `⛺ ${b(event.title)} (${typeEn})`,
+        `🗓️ ${esc(when(event.startDate, 'en-GB'))}${place}`,
+        `Added by ${iso(creator.name)}. See you there, be prepared! 💪`,
       ],
-      button: { label: 'Open the event · افتح الحدث', href: link(`/events/${event._id}`) },
+      ar: [
+        `أهلًا يا ${iso(firstName(p.name))}! 👋`,
+        `فيه حاجة جديدة على جدول ${whoAr}:`,
+        `⛺ ${b(event.title)} (${typeAr})`,
+        `🗓️ ${esc(when(event.startDate, AR))}${place}`,
+        `أضافها ${iso(creator.name)}. مستنيينك، كن مستعدًا! 💪`,
+      ],
+      button: { label: 'See the event → شوف الحدث', href: link(`/events/${event._id}`) },
     }),
   }));
   if (sent) console.log(`Emailed ${sent} member(s) about the new event "${event.title}"`);
@@ -87,25 +105,26 @@ export async function notifyEventCreated(event, creator) {
 export async function notifyTaskAssigned(task, event, assigner) {
   const p = await User.findOne({ _id: task.assignee, isActive: true, email: { $type: 'string' }, emailVerified: true }).select('name email');
   if (!p || p._id.equals(assigner._id)) return;
-  const due = task.dueDate ? new Date(task.dueDate) : null;
-  const dueOpts = { weekday: 'long', day: 'numeric', month: 'long', timeZone: process.env.TZ || 'Africa/Cairo' };
   await sendEmail({
     to: p.email,
-    subject: `New task for you: ${task.title} · مهمة جديدة لك`,
+    subject: `🎯 New mission for you: ${task.title} · مهمة جديدة ليك`,
     ...layout({
-      ar: [
-        `أهلًا ${iso(firstName(p.name))}،`,
-        `أسند إليك ${iso(assigner.name)} مهمة جديدة:`,
-        `<b>${iso(task.title)}</b>`,
-        `الحدث: ${iso(event.title)}${due ? `<br>التسليم: ${iso(new Intl.DateTimeFormat('ar-EG-u-nu-latn', dueOpts).format(due))}` : ''}`,
-      ],
+      icon: '🎯',
       en: [
-        `Hi ${iso(firstName(p.name))},`,
-        `${iso(assigner.name)} assigned you a new task:`,
-        `<b>${iso(task.title)}</b>`,
-        `Event: ${iso(event.title)}${due ? `<br>Due: ${iso(new Intl.DateTimeFormat('en-GB', dueOpts).format(due))}` : ''}`,
+        `Mission incoming, ${iso(firstName(p.name))}! 🎯`,
+        `${iso(assigner.name)} picked you for this one:`,
+        `📝 ${b(task.title)}, for <i>${iso(event.title)}</i>`,
+        ...(task.dueDate ? [`⏰ Due ${esc(dayOnly(task.dueDate, 'en-GB'))}`] : []),
+        "You've got this! Upload your file in the app when it's ready.",
       ],
-      button: { label: 'Open the task · افتح المهمة', href: link(`/events/${event._id}`) },
+      ar: [
+        `مهمة جديدة يا ${iso(firstName(p.name))}! 🎯`,
+        `${iso(assigner.name)} اختارك للمهمة دي:`,
+        `📝 ${b(task.title)}، لـ <i>${iso(event.title)}</i>`,
+        ...(task.dueDate ? [`⏰ التسليم: ${esc(dayOnly(task.dueDate, AR))}`] : []),
+        'قدّها وقدود! ارفع ملفك في التطبيق لما يجهز.',
+      ],
+      button: { label: 'Open my task → افتح المهمة', href: link(`/events/${event._id}`) },
     }),
   });
 }
@@ -113,59 +132,74 @@ export async function notifyTaskAssigned(task, event, assigner) {
 export async function notifyFileReviewed(task, material, reviewer, approved) {
   const p = await User.findOne({ _id: material.uploadedBy, isActive: true, email: { $type: 'string' }, emailVerified: true }).select('name email');
   if (!p || p._id.equals(reviewer._id)) return;
-  const file = iso(material.fileName);
-  const note = iso(material.reviewNote);
-  await sendEmail({
-    to: p.email,
-    subject: approved ? `Your file was approved: ${material.fileName} · تم اعتماد ملفك` : `Your file was sent back: ${material.fileName} · أُعيد ملفك للتعديل`,
-    ...layout({
-      ar: approved
-        ? [`أهلًا ${iso(firstName(p.name))}،`, `اعتمد ${iso(reviewer.name)} ملفك <b>${file}</b> لمهمة «${iso(task.title)}»، وتم حفظه في Google Drive.`]
-        : [`أهلًا ${iso(firstName(p.name))}،`, `أعاد ${iso(reviewer.name)} ملفك <b>${file}</b> لمهمة «${iso(task.title)}» للتعديل:`, `«${note}»`, 'برجاء رفع نسخة جديدة.'],
-      en: approved
-        ? [`Hi ${iso(firstName(p.name))},`, `${iso(reviewer.name)} approved your file <b>${file}</b> for the task "${iso(task.title)}". It is now saved in Google Drive.`]
-        : [`Hi ${iso(firstName(p.name))},`, `${iso(reviewer.name)} sent your file <b>${file}</b> for the task "${iso(task.title)}" back:`, `“${note}”`, 'Please upload a new version.'],
-      button: { label: 'Open the task · افتح المهمة', href: link(`/events/${task.event}`) },
-    }),
-  });
+  const name = iso(firstName(p.name));
+  const button = { label: 'Open the task → افتح المهمة', href: link(`/events/${task.event}`) };
+  if (approved) {
+    await sendEmail({
+      to: p.email,
+      subject: `✅ Nailed it! ${material.fileName} is approved · تم اعتماد ملفك`,
+      ...layout({
+        icon: '✅',
+        en: [`Nailed it, ${name}! 🎉`, `${iso(reviewer.name)} approved ${b(material.fileName)} for <i>${iso(task.title)}</i>.`, "It's now safe in the group's Google Drive. ✨ Great work, keep it up!"],
+        ar: [`عاش يا ${name}! 🎉`, `${iso(reviewer.name)} اعتمد ${b(material.fileName)} لمهمة <i>${iso(task.title)}</i>.`, 'الملف دلوقتي محفوظ في Google Drive بتاع المجموعة. ✨ شغل جميل، كمّل كده!'],
+        button,
+      }),
+    });
+  } else {
+    await sendEmail({
+      to: p.email,
+      subject: `🔁 Almost there! A small change on ${material.fileName} · تعديل بسيط على ملفك`,
+      ...layout({
+        icon: '🔁',
+        en: [`Almost there, ${name}! 🔁`, `${iso(reviewer.name)} looked at ${b(material.fileName)} and left you a note:`, note(material.reviewNote, 'ltr'), "Make the change and upload the new version. You're one step away! 🚀"],
+        ar: [`قربت يا ${name}! 🔁`, `${iso(reviewer.name)} شاف ${b(material.fileName)} وساب لك ملاحظة:`, note(material.reviewNote, 'rtl'), 'عدّل وارفع النسخة الجديدة، فاضلك خطوة! 🚀'],
+        button,
+      }),
+    });
+  }
 }
 
 export async function notifyBadge(badge, member, giver) {
   const p = await User.findOne({ _id: member._id, isActive: true, email: { $type: 'string' }, emailVerified: true }).select('name email');
   if (!p) return;
-  const reasonAr = badge.reason ? `«${iso(badge.reason)}»` : '';
-  const reasonEn = badge.reason ? `“${iso(badge.reason)}”` : '';
+  const name = iso(firstName(p.name));
   await sendEmail({
     to: p.email,
-    subject: `You received a badge: ${badge.title} · حصلت على وسام`,
+    subject: `🏅 You earned a badge: ${badge.title}! · حصلت على وسام!`,
     ...layout({
-      ar: [`أهلًا ${iso(firstName(p.name))}،`, `منحك ${iso(giver.name)} وسامًا:`, `🏅 <b>${iso(badge.title)}</b>`, ...(reasonAr ? [reasonAr] : []), 'مبروك!'],
-      en: [`Hi ${iso(firstName(p.name))},`, `${iso(giver.name)} gave you a badge:`, `🏅 <b>${iso(badge.title)}</b>`, ...(reasonEn ? [reasonEn] : []), 'Congratulations!'],
-      button: { label: 'See your badges · شاهد أوسمتك', href: link('/profile') },
+      icon: '🏅',
+      en: [`Look at you, ${name}! 🏅✨`, `${iso(giver.name)} just gave you the ${b(badge.title)} badge:`, ...(badge.reason ? [note(badge.reason, 'ltr')] : []), "It's shining on your profile now. So proud of you! ⚜️"],
+      ar: [`إيه الجمال ده يا ${name}! 🏅✨`, `${iso(giver.name)} منحك وسام ${b(badge.title)}:`, ...(badge.reason ? [note(badge.reason, 'rtl')] : []), 'الوسام بيلمع في ملفك دلوقتي. فخورين بيك! ⚜️'],
+      button: { label: 'See my badges → شوف أوسمتك', href: link('/profile') },
     }),
   });
 }
 
 export async function sendEmailConfirmCode(person, code, minutes) {
+  const name = iso(firstName(person.name));
+  const big = `<span style="display:inline-block;font-size:30px;font-weight:bold;color:#6d3fb5;background:#f1ebfa;border-radius:10px;padding:6px 16px;letter-spacing:6px" dir="ltr">${code}</span>`;
+  const bigAr = `<span style="display:inline-block;font-size:30px;font-weight:bold;color:#6d3fb5;background:#f1ebfa;border-radius:10px;padding:6px 16px" dir="ltr">${code}</span>`;
   await sendEmail({
     to: person.email,
-    subject: `Your confirmation code: ${code} · رمز التأكيد`,
+    subject: `🔐 Your code: ${code} · رمز التأكيد`,
     ...layout({
-      ar: [`أهلًا ${iso(firstName(person.name))}،`, 'رمز تأكيد بريدك الإلكتروني في تطبيق نور العالم:', `<b style="font-size:24px" dir="ltr">${code}</b>`, `الرمز صالح لمدة ${minutes} دقيقة. إن لم تطلبه فتجاهل هذه الرسالة.`],
-      en: [`Hi ${iso(firstName(person.name))},`, 'Your code to confirm this email in the Light of the World app:', `<b style="font-size:24px;letter-spacing:4px">${code}</b>`, `It works for ${minutes} minutes. If it was not you, ignore this email.`],
-      button: { label: 'Open the app · افتح التطبيق', href: link('/') },
+      icon: '🔐',
+      en: [`One quick step, ${name}! 🔐`, "Here's your code to confirm this email:", big, `It's good for ${minutes} minutes. Not you? Just ignore this.`],
+      ar: [`خطوة صغيرة يا ${name}! 🔐`, 'ده رمز تأكيد بريدك:', bigAr, `صالح لمدة ${minutes} دقيقة. مش إنت؟ تجاهل الرسالة.`],
     }),
   });
 }
 
 export async function sendPasswordReset(user, token, minutes) {
+  const name = iso(firstName(user.name));
   await sendEmail({
     to: user.email,
-    subject: 'Reset your password · إعادة تعيين كلمة المرور',
+    subject: "🗝️ Let's get you back in · استرجع كلمة المرور",
     ...layout({
-      ar: [`أهلًا ${iso(firstName(user.name))}،`, `طلب أحدهم إعادة تعيين كلمة المرور لحسابك (<b>${iso(user.username)}</b>).`, `الرابط صالح لمدة ${minutes} دقيقة ولمرة واحدة فقط. إن لم تطلب ذلك فتجاهل هذه الرسالة.`],
-      en: [`Hi ${iso(firstName(user.name))},`, `Someone asked to reset the password of your account (<b>${iso(user.username)}</b>).`, `The link works once, for ${minutes} minutes. If it was not you, ignore this email.`],
-      button: { label: 'Choose a new password · اختر كلمة مرور جديدة', href: link(`/reset-password?token=${token}`) },
+      icon: '🗝️',
+      en: [`No worries, ${name}! 🗝️`, `Tap below to choose a new password for ${b(user.username)}.`, `The link works once, for ${minutes === 60 ? '1 hour' : `${minutes} minutes`}. Didn't ask for this? Ignore it and nothing changes.`],
+      ar: [`ولا يهمك يا ${name}! 🗝️`, `اضغط تحت عشان تختار كلمة مرور جديدة لحساب ${b(user.username)}.`, `الرابط صالح مرة واحدة ولمدة ${minutes === 60 ? 'ساعة' : `${minutes} دقيقة`}. ما طلبتش ده؟ تجاهل الرسالة ومفيش حاجة هتتغير.`],
+      button: { label: 'Choose a new password → اختار كلمة مرور جديدة', href: link(`/reset-password?token=${token}`) },
     }),
   });
 }
