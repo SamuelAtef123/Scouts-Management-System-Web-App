@@ -41,11 +41,11 @@ async function withDrive(fn) {
   }
 }
 
-export const saveToDrive = (name, buffer) =>
+export const saveToDrive = (name, buffer, mimeType = 'application/gzip') =>
   withDrive(async (drive) => {
     const { data } = await drive.files.create({
       requestBody: { name, parents: [await backupFolder(drive)] },
-      media: { mimeType: 'application/gzip', body: Readable.from(buffer) },
+      media: { mimeType, body: Readable.from(buffer) },
       fields: 'id, webViewLink',
       ...ALL_DRIVES,
     });
@@ -82,3 +82,18 @@ export const downloadFromDrive = (fileId) =>
 
 /** Deletes a backup file. */
 export const deleteDriveBackup = (fileId) => withDrive((drive) => drive.files.delete({ fileId, ...ALL_DRIVES }));
+
+/** Files in the backups folder whose name starts with `prefix`, newest first: [{ id, name, modifiedTime }]. */
+export const listDriveFiles = (prefix) =>
+  withDrive(async (drive) => {
+    const parent = await backupFolder(drive);
+    const { data } = await drive.files.list({
+      q: `'${parent}' in parents and trashed = false and name contains '${prefix.replace(/'/g, "\\'")}'`,
+      fields: 'files(id, name, modifiedTime)',
+      orderBy: 'name desc',
+      pageSize: 100,
+      includeItemsFromAllDrives: true,
+      ...ALL_DRIVES,
+    });
+    return data.files.filter((f) => f.name.startsWith(prefix));
+  });

@@ -10,7 +10,8 @@
     "seed": "node src/seed.js",
     "seed:demo": "node src/seed.js --demo",
     "backup": "node src/backup.js",
-    "restore": "node src/restore.js"
+    "restore": "node src/restore.js",
+    "attendance-report": "node src/attendanceReport.js"
   },
   "engines": {
     "node": ">=20"
@@ -19,6 +20,7 @@
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
     "express": "^4.22.3",
     "express-rate-limit": "^8.7.4",
     "googleapis": "^190.0.0",
@@ -27,5 +29,8 @@
     "mongoose": "^9.12.1",
     "morgan": "^1.12.1",
     "multer": "^2.5.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   }
 }

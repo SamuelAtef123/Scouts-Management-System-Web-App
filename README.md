@@ -234,6 +234,8 @@ The first lists the backups, the second restores the newest, the third restores 
 
 **Automatic monthly backup.** The live server also saves a dated backup, such as `scouts-backup-automatic-2026-12-01.json.gz`, in the same folder every 30 days (`AUTO_BACKUP_DAYS`), and keeps only the newest 3 automatic ones (`AUTO_BACKUP_KEEP`), so damage noticed weeks later can still be undone. It checks soon after starting and then once a day; on the free host the server sleeps when nobody uses the app, but it checks again each time it wakes, so the backup is made within about a day of being due. It is on by default when `NODE_ENV=production` and off on computers used for testing (`AUTO_BACKUP=on` or `off` changes that). Backups made by hand are never deleted. Once a month, check that a recent automatic file is in the folder: if the Google keys stop working, the server log shows `Automatic backup failed` and no new files appear.
 
+**Monthly attendance Excel file.** On the first check of each month the live server also saves `scouts-attendance-2026-12.xlsx` in the same folder (the newest 12 are kept). It has a **Summary** sheet (every member's totals and attendance %) and one sheet per kadr: a row per member, a column per event (date, title, type), and in each cell **1** = present, **0** = absent, **-** = excused (empty = not on that event's sheet). It covers all attendance up to that day. Make one any time with `npm run attendance-report` (or `npm run attendance-report -- --to <folder>` to save it on the computer).
+
 Without Google Drive, use a folder or a file on the computer instead: `npm run backup -- --to <folder>` and `npm run restore -- <path to the file>`.
 
 ## API overview

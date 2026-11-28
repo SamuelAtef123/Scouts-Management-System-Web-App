@@ -11,7 +11,8 @@
     "seed": "npm run seed --prefix server",
     "seed:demo": "npm run seed:demo --prefix server",
     "backup": "npm run backup --prefix server --",
-    "restore": "npm run restore --prefix server --"
+    "restore": "npm run restore --prefix server --",
+    "attendance-report": "npm run attendance-report --prefix server --"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"
