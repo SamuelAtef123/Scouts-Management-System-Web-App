@@ -1,0 +1,41 @@
+# Builds the app on GitHub after every change to main and saves a ready-to-run copy (with the built
+# client/dist) in the "deploy" branch. The live server (Alwaysdata, 256 MB of memory) is too small to
+# run the build itself, so it only downloads this branch: see "npm run update" in the README.
+name: Build for the live site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the client
+        run: |
+          npm ci --prefix client --include=dev --no-audit --no-fund
+          npm run build
+
+      - name: Save it to the deploy branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan deploy
+          git rm -rq --cached docs .github
+          git add -f client/dist
+          git commit -qm "Ready-to-run build of ${GITHUB_SHA::7}"
+          git push -f origin deploy

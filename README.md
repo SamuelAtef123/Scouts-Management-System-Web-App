@@ -201,14 +201,15 @@ Alwaysdata's free plan (1 GB disk, 256 MB memory, no card) runs the app all the 
 
 1. **Database and first accounts:** as steps 1, 2 and 4 of Render above (Atlas `scouts_live`, Network Access `0.0.0.0/0`, `npm run seed --prefix server` from your computer).
 2. **Account:** sign up at alwaysdata.com with the free plan. Your site address is `https://<account>.alwaysdata.net`.
-3. **Code:** Admin → Remote access → SSH: set a password and enable password login, then connect (`ssh <account>@ssh-<account>.alwaysdata.net`) and run:
+3. **Code:** the server is too small to build the app, so GitHub builds it after every push to `main` (`.github/workflows/deploy-build.yml`) and keeps a ready-to-run copy in the `deploy` branch. Admin → Remote access → SSH: set a password and enable password login, then connect (`ssh <account>@ssh-<account>.alwaysdata.net`) and run:
    ```bash
-   git clone --depth 1 https://github.com/SamuelAtef123/Scouts-Management-System-Web-App.git scouts
-   cd scouts && npm ci --prefix server --omit=dev && npm ci --prefix client --include=dev && npm run build && rm -rf client/node_modules
+   git clone --depth 1 -b deploy https://github.com/SamuelAtef123/Scouts-Management-System-Web-App.git scouts
+   cd scouts && NODE_OPTIONS=--max-old-space-size=100 npm ci --prefix server --omit=dev --no-audit --no-fund --maxsockets=1
    ```
+   (The memory flags keep npm under the 256 MB limit.)
 4. **Site:** Admin → Web → Sites → edit the default site (or Add a site): type **Node.js**, command `node server/src/index.js`, working directory `scouts`, Node.js version 22 (or newer). In the environment box put one per line: `NODE_ENV=production`, `TZ=Africa/Cairo`, `NODE_OPTIONS=--max-old-space-size=150`, `TRUST_PROXY=1`, `CLIENT_ORIGIN=https://<account>.alwaysdata.net`, `MONGO_URI`, `JWT_SECRET`, the `GOOGLE_…` values and the two `VAPID_…` keys (the same list as Render). The app listens on the address and port Alwaysdata gives it (`ALWAYSDATA_HTTPD_IP` / `_PORT`). Under SSL, turn on **Force HTTPS**.
 5. **Check:** as step 5 of Render above. Logs are in Admin → Logs (or `~/admin/logs/sites/` over SSH).
-6. **Updates** (not automatic here): over SSH, `cd scouts && npm run update && rm -rf client/node_modules`, then Admin → Web → Sites → **Restart**.
+6. **Updates** (not automatic here): push to `main`, wait for the "Build for the live site" action to finish on GitHub (about a minute), then over SSH run `cd scouts && npm run update` and Admin → Web → Sites → **Restart**.
 
 ### Security checklist before going live
 
