@@ -300,7 +300,7 @@ async function icon(name, color = 'FFFFFF') {
   s.addText('How it runs', { placeholder: 'title' });
   const tech = [
     ['LuDatabase', 'Database', 'MongoDB Atlas, free cluster', 'Connected', HEX.ok],
-    ['LuServer', 'Server and API', 'Node.js and Express', 'Not online yet', HEX.wait],
+    ['LuServer', 'Server and API', 'Node.js and Express on Alwaysdata (free)', 'Online', HEX.ok],
     ['LuLayoutDashboard', 'Website', 'React, served by the same server', 'Built', HEX.ok],
     ['LuFolderOpen', 'Materials', 'Google Drive through a Google Cloud OAuth client', 'Uploading', HEX.ok],
   ];
@@ -329,9 +329,9 @@ async function icon(name, color = 'FFFFFF') {
   s.addText('Five steps to go live', { placeholder: 'title' });
   const next = [
     ['Set the real attendance assignments', 'Done: the 5 real usernames are set'],
-    ['Clean out the demo data', 'Remove demo accounts and events'],
+    ['Start with clean data', 'Done: a new live database, no demo data'],
     ['Create the 60 accounts', 'Setup makes the first two; the rest from the Members page'],
-    ['Put the app online', 'Over HTTPS, reachable from anywhere'],
+    ['Put the app online', 'Done: live on Alwaysdata, over HTTPS'],
     ['Pilot, then launch', 'One kadr for a week, then everyone'],
   ];
   s.addShape(pres.shapes.LINE, { x: 1.1, y: 2.35, w: 11.1, h: 0, line: { color: HEX.border, width: 3 }, objectName: 'timeline line' });
