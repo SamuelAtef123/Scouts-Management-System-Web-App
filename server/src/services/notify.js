@@ -159,6 +159,7 @@ export async function notifyTaskAssigned(task, event, assigner) {
       button: { label: 'Open my task → افتح المهمة', href: link(`/events/${event._id}`) },
     }),
   });
+  console.log(`Emailed the assignee about the task "${task.title}"`);
 }
 
 export async function notifyFileReviewed(task, material, reviewer, approved) {
@@ -192,6 +193,7 @@ export async function notifyFileReviewed(task, material, reviewer, approved) {
         button,
       }),
     });
+    console.log(`Emailed the uploader that "${material.fileName}" is approved`);
   } else {
     await sendEmail({
       to: p.email,
@@ -203,6 +205,7 @@ export async function notifyFileReviewed(task, material, reviewer, approved) {
         button,
       }),
     });
+    console.log(`Emailed the uploader that "${material.fileName}" was sent back`);
   }
 }
 
@@ -229,6 +232,7 @@ export async function notifyBadge(badge, member, giver) {
       button: { label: 'See my badges → شوف أوسمتك', href: link('/profile') },
     }),
   });
+  console.log(`Emailed ${p.name} about the badge "${badge.title}"`);
 }
 
 export async function sendEmailConfirmCode(person, code, minutes) {
