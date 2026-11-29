@@ -256,12 +256,12 @@ function MaterialItem({ m, canRemove, canReview, onOpen, onRemove, onApprove, on
         <span className="material-icon">{icon}</span>
         {status === 'approved' ? (
           <a href={m.url} target="_blank" rel="noreferrer" className="material-name">
-            {m.fileName}
+            <span className="material-name-text">{m.fileName}</span>
             <ExternalLink size={13} />
           </a>
         ) : m.canOpen ? (
           <button type="button" className="material-name material-open" onClick={onOpen}>
-            {m.fileName}
+            <span className="material-name-text">{m.fileName}</span>
             <ExternalLink size={13} />
           </button>
         ) : (
