@@ -275,25 +275,25 @@
   <div class="sec-head"><div class="sec-num" style="background:var(--red)">3</div><h2>Roles and permissions</h2></div>
   <p class="lead">A member’s role decides what they can do; their kadr decides which events they work on and whose attendance sheet they appear on. Every rule is checked by the server, so it cannot be bypassed from outside the app.</p>
   <table>
-    <tr><th style="width:24%">Role (count)</th><th>Events and tasks</th><th>Preparation Meetings</th><th>Attendance</th><th>Members page</th></tr>
-    <tr><td>Group Leader (1)</td><td>Every kadr and Gawala Sessions</td><td class="yes">Any kadr</td><td class="no">View only</td><td>View all</td></tr>
-    <tr><td>Group Leader Helper (2)</td><td>Every kadr and Gawala Sessions</td><td class="yes">Any kadr</td><td class="no">View only</td><td>View all</td></tr>
-    <tr><td>Database / Attendance, privileged (2)</td><td>Every kadr and Gawala Sessions</td><td class="no">No</td><td class="yes">Takes and corrects every kadr’s</td><td>View, add, edit, deactivate all</td></tr>
-    <tr><td>Database / Attendance, others (3)</td><td>Own kadr</td><td class="no">No</td><td class="yes">Takes it for one assigned kadr</td><td>View, add, edit, deactivate their assigned kadr</td></tr>
-    <tr><td>Kadr Leader (5)</td><td>Own kadr</td><td class="yes">Own kadr</td><td class="no">View only</td><td>View own kadr; give badges</td></tr>
-    <tr><td>Kadr Leader Helper (about 47)</td><td>Own kadr</td><td class="no">No</td><td class="no">View only</td><td class="no">No</td></tr>
+    <tr><th style="width:24%">Role (count)</th><th>Edit events and tasks</th><th>Preparation Meetings</th><th>Attendance</th><th>Members page</th></tr>
+    <tr><td>Group Leader (1)</td><td>Every event</td><td class="yes">Any kadr</td><td class="no">View only</td><td>View all</td></tr>
+    <tr><td>Group Leader Helper (2)</td><td>Every event</td><td class="yes">Any kadr</td><td class="no">View only</td><td>View all</td></tr>
+    <tr><td>Database / Attendance, privileged (2)</td><td>Creates for every kadr; edits own events</td><td class="no">No</td><td class="yes">Takes and corrects every kadr’s</td><td>View, add, edit, deactivate all</td></tr>
+    <tr><td>Database / Attendance, others (3)</td><td>Own events</td><td class="no">No</td><td class="yes">Takes it for one assigned kadr</td><td>View, add, edit, deactivate their assigned kadr</td></tr>
+    <tr><td>Kadr Leader (5)</td><td>Every event of own kadr</td><td class="yes">Own kadr</td><td class="no">View only</td><td>View own kadr; give badges</td></tr>
+    <tr><td>Kadr Leader Helper (about 47)</td><td>Own events</td><td class="no">No</td><td class="no">View only</td><td class="no">No</td></tr>
   </table>
   <div class="rules">
-    <div class="rule"><i data-lucide="upload"></i>Only the person a task is assigned to uploads its material and changes its status. Each file is reviewed before it goes to Google Drive.</div>
-    <div class="rule"><i data-lucide="ban"></i>Preparation Meetings have no tasks. Tasks go only to members of the event’s kadr, and events cannot start in the past.</div>
+    <div class="rule"><i data-lucide="upload"></i>Only an event’s creator, its Kadr Leader, the Group Leader and Helpers edit or delete it and add its tasks. The assignee uploads files (reviewed before Drive) and sets the status.</div>
+    <div class="rule"><i data-lucide="ban"></i>Preparation Meetings have no tasks. Tasks go to the event’s kadr and its Database member; events cannot start in the past.</div>
     <div class="rule"><i data-lucide="users"></i>A Kadr Session or Preparation Meeting lists only its kadr; its attendance is taken by that kadr’s Database member.</div>
-    <div class="rule"><i data-lucide="globe"></i>A Gawala Session lists every kadr; only the Database member assigned to Gawala takes it. For Gawala members it also counts as their Kadr Session.</div>
+    <div class="rule"><i data-lucide="globe"></i>A Gawala Session lists every kadr and is the Gawala Kadr Session. Any Gawala member creates one; only Gawala sees and works on its tasks.</div>
   </div>
 
   <h3 style="margin-top:7mm"><span class="ic" style="background:var(--navy)"><i data-lucide="shapes"></i></span>The four event types</h3>
   <table>
     <tr><th style="width:24%">Type</th><th>Belongs to</th><th>Attendance sheet</th><th>Tasks</th></tr>
-    <tr><td>Kadr Session</td><td>One kadr</td><td>That kadr’s members</td><td class="yes">Yes</td></tr>
+    <tr><td>Kadr Session</td><td>One kadr (not Gawala)</td><td>That kadr’s members</td><td class="yes">Yes</td></tr>
     <tr><td>Preparation Meeting</td><td>One kadr</td><td>That kadr’s members</td><td class="no">No</td></tr>
     <tr><td>Gawala Session</td><td>The whole group</td><td>All kadrs, grouped by kadr</td><td class="yes">Yes</td></tr>
     <tr><td>Others</td><td>One kadr or the whole group</td><td class="no">No attendance</td><td class="yes">Yes</td></tr>
@@ -348,7 +348,7 @@
     <div class="role-tags"><span>All kadrs</span><span>Gawala Sessions</span><span>Preparation Meetings for any kadr</span><span>Members: view only</span></div>
     <ol class="steps">
       <li><b>Create an event:</b> Events → <b>+ New event</b>. Enter the title, choose the type and the kadr (none for a Gawala Session), set the dates (today or later) and place, then <b>Create event</b>.</li>
-      <li><b>Add tasks:</b> open the event → <b>Add task</b>. Choose a member of the event’s kadr (any member for a Gawala Session) and an optional due date. Preparation Meetings have no tasks.</li>
+      <li><b>Add tasks:</b> open the event → <b>Add task</b>. Choose a member of the event’s kadr or its Database member (Gawala members for a Gawala Session) and an optional due date. Preparation Meetings have no tasks.</li>
       <li><b>Edit or delete</b> an event or task with the pencil and bin buttons. Uploaded files stay in Google Drive.</li>
       <li><b>Follow all kadrs:</b> on Events, use the kadr chips (All kadrs, Whole group, one kadr) and the Upcoming / Past tabs.</li>
       <li><b>See attendance:</b> open an event and tap <b>View</b> on the Attendance card. You cannot take or change it.</li>
@@ -374,8 +374,8 @@
       <h3><span class="ic" style="background:var(--green)"><i data-lucide="hand-helping"></i></span>Kadr Leader Helper</h3>
       <div class="role-tags"><span>Own kadr</span><span>No Preparation Meetings</span></div>
       <ol class="steps" style="--c:var(--green)">
-        <li>Create, edit and delete your kadr’s Kadr Sessions and Others events, and their tasks.</li>
-        <li>Assign tasks to members of your kadr.</li>
+        <li>Create your kadr’s Kadr Sessions and Others events (Gawala: Gawala Sessions); edit or delete the ones you created, and their tasks.</li>
+        <li>Assign tasks to your kadr’s members and its Database member.</li>
         <li>You can see Preparation Meetings but cannot create, edit or delete them.</li>
         <li>See your kadr’s attendance (view only).</li>
       </ol>
@@ -413,7 +413,7 @@
         <li><b>Deactivate a member:</b> tap the member → <b>Edit</b> → untick <b>Active</b> → <b>Save changes</b>. They can no longer sign in; their past records stay.</li>
       </ol>
       <div class="note"><b>Who manages whom:</b> the 2 privileged members manage every member. The other 3 manage only members of their assigned kadr, and only as Kadr Leaders or Kadr Leader Helpers.</div>
-      <div class="note"><b>Events and tasks:</b> the 2 privileged members manage every kadr’s events and tasks, like the Group Leader. The other 3 manage Gawala events and can see their assigned kadr’s events.</div>
+      <div class="note"><b>Events and tasks:</b> you edit the events you created; the 2 privileged members create events for every kadr. Your assigned kadr’s tasks can be given to you. <b>Attendance this year</b> (Members page) saves this year’s attendance file to Google Drive.</div>
     </div>
     <div><div class="phone"><img src="m2-detail.png" alt="" /></div><div class="phone-cap">Member details</div></div>
   </div>

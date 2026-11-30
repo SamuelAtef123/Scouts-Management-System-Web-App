@@ -116,11 +116,71 @@ export function canManagePreparation(user, team) {
   return user?.role === ROLES.TEAM_LEADER && Boolean(team) && user.team === team;
 }
 
-/** Can create, edit or delete this event (an object with `type` and `team`). */
-export function canManageEvent(user, event) {
-  if (event.type === 'preparation_meeting') return canManagePreparation(user, event.team);
-  return canManageTeam(user, event.team);
+const isGroupLeader = (user) => user?.role === ROLES.SCOUT_LEADER || user?.role === ROLES.SCOUT_LEADER_HELPER;
+const idOf = (ref) => String(ref?._id ?? ref ?? '');
+
+/**
+ * The kadr an event's tasks belong to: its own kadr, or Gawala for a Gawala Session (only Gawala members
+ * work on its tasks). null for a whole-group "Others" event.
+ */
+export function eventKadr(event) {
+  if (event?.team) return event.team;
+  return event?.type === 'gawala_session' ? 'Gawala' : null;
 }
+
+/**
+ * Can create an event of this type for this kadr:
+ * - a Gawala Session: group-wide leaders and any member of the Gawala kadr;
+ * - a Preparation Meeting: see canManagePreparation;
+ * - anything else: members of that kadr (group-wide leaders: any kadr or the whole group).
+ * A Gawala kadr session is a Gawala Session, so "Kadr Session" is not offered for Gawala.
+ */
+export function canCreateEvent(user, type, team) {
+  if (!user?.isActive) return false;
+  if (type === 'gawala_session') return hasGlobalAccess(user) || user.team === 'Gawala';
+  if (type === 'preparation_meeting') return canManagePreparation(user, team);
+  return canManageTeam(user, team);
+}
+
+/**
+ * Can edit or delete this event, and add, edit or delete its tasks: the person who created it, the
+ * Kadr Leader of its kadr (Gawala for a Gawala Session), the Group Leader and Group Leader Helpers.
+ */
+export function canManageEvent(user, event) {
+  if (!user?.isActive || !event) return false;
+  if (isGroupLeader(user)) return true;
+  if (event.createdBy && idOf(event.createdBy) === idOf(user._id)) return true;
+  const kadr = eventKadr(event);
+  return user.role === ROLES.TEAM_LEADER && Boolean(kadr) && user.team === kadr;
+}
+
+/** A Gawala Session's tasks are only for the Gawala kadr: other kadrs do not see them. */
+export function canSeeTasks(user, event) {
+  if (event?.type !== 'gawala_session') return true;
+  return isGroupLeader(user) || user?.team === 'Gawala';
+}
+
+/**
+ * Who a task of this event can be assigned to: members of the event's kadr, and the Database/Attendance
+ * member who takes that kadr's attendance. Any active member for a whole-group "Others" event.
+ */
+export function canBeAssigned(member, event) {
+  if (!member?.isActive) return false;
+  const kadr = eventKadr(event);
+  if (!kadr) return true;
+  return member.team === kadr || attendanceTeamOf(member) === kadr;
+}
+
+/** MongoDB filter for the members a task of this event can be assigned to (see canBeAssigned). */
+export function assigneeFilter(event) {
+  const kadr = eventKadr(event);
+  if (!kadr) return { isActive: true };
+  const recorders = Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([, t]) => t === kadr).map(([u]) => u);
+  return { isActive: true, $or: [{ team: kadr }, { role: ROLES.DATABASE_TEAM, username: { $in: recorders } }] };
+}
+
+/** Database/Attendance members can save the attendance of this year so far to Google Drive. */
+export const canExportAttendance = (user) => Boolean(user?.isActive) && user.role === ROLES.DATABASE_TEAM;
 
 /**
  * Who can add, edit and deactivate member accounts: all 5 Database/Attendance members.

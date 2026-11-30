@@ -59,8 +59,8 @@ export default function EventDetail() {
   const myPartDone = Boolean(event.canRecordAttendance && attendance?.taken);
   // Edit/delete the event (server decides: Preparation Meetings have their own rule).
   const canManage = Boolean(event.canManage);
-  // Add or change tasks: the team's leaders and helpers, or group-wide leaders.
-  const canManageTasks = user.permissions.allTeams || (Boolean(event.team) && user.team === event.team);
+  // Add or change tasks: whoever created the event, its kadr's Kadr Leader, the Group Leader and Helpers.
+  const canManageTasks = Boolean(event.canManageTasks);
   const done = tasks.filter((t) => t.status === 'done').length;
   const progress = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
 
@@ -169,8 +169,8 @@ export default function EventDetail() {
         </section>
       )}
 
-      {/* Preparation Meetings have no tasks. */}
-      {!type.noTasks && (
+      {/* Preparation Meetings have no tasks; a Gawala Session's tasks are only for the Gawala kadr. */}
+      {!type.noTasks && event.canSeeTasks !== false && (
         <>
         <div className="section-head">
           <h2>{tr('Tasks')}</h2>

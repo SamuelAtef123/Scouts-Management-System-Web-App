@@ -17,7 +17,7 @@ The app is designed for phones first and also works on a computer.
 - **Home**: a personal summary showing open, done and overdue tasks, your next tasks and upcoming events.
 - **Members**: every member's details and attendance percentage. The Group Leader and Helpers view everyone; all 5 Database / Attendance members can add accounts (email and password optional: an empty password means `scouts123`, or `DEFAULT_MEMBER_PASSWORD`), edit them, reset passwords and deactivate members (the 3 non-privileged ones only for their assigned kadr).
 - **Profile**: your mobile number and email (both editable), your badges, your attendance, and changing your password. Members are shown by their initials on their kadr's colour (there are no profile photos). On first sign-in, anyone without a mobile number or email must add them before using the app, and anyone whose password was set by someone else (a new account, including the default `scouts123`, or a reset by a Database member) must choose their own.
-- **Emails** (sent from the group's Gmail, in a colourful card with emoji: English on top, Arabic below, and one button to open the app): a new event for your kadr (whole-group events: everyone, plus the Database member who takes that kadr's attendance), a task assigned to you, and your uploaded file approved or sent back (with the note). The person who did the action is not emailed; everyone else concerned always gets them.
+- **Emails** (sent from the group's Gmail, in a colourful card with emoji: English on top, Arabic below, and one button to open the app): a new event for your kadr (whole-group events: everyone; the Group Leader and the Database member who takes that kadr's attendance get every kadr's events too), a task assigned to you, and your uploaded file approved or sent back (with the note). The person who did the action is not emailed; everyone else concerned always gets them.
 - **Sign-in**: with the **mobile number** (any way it is typed: 01…, +20…, with spaces), the username, or a confirmed email, plus the password. Each mobile number belongs to one account only, so two members with the same name are never confused; where their names appear together (the task "Assign to" list) their usernames are added.
 - **Confirmed emails**: an email only counts once its owner enters the 6-digit code emailed to it (on first sign-in, or when changing it on the Profile page, where the old address stays until the new one is confirmed). The code works for 15 minutes, allows 5 tries and can be resent after a minute; "Wrong email? Change it" fixes a typo. Common misspellings (`@gmial.com`, `@gmail.con` …) get a "Did you mean …?" hint while typing. Only confirmed emails receive notifications and password-reset links, and an email typed or changed by a Database member is confirmed by the person at their next sign-in.
 - **Forgot password?** on the sign-in screen emails a link to choose a new password. It works once, for 1 hour, and signs out other devices. Every member needs a unique email: it can be left empty when a Database member adds them, and they are then asked for it on first sign-in. Only Egyptian mobile numbers are accepted: 11 digits starting with 010, 011, 012 or 015, stored as +20.
@@ -27,14 +27,17 @@ The app is designed for phones first and also works on a computer.
 - **Phone notifications**: from the Home tip or **Profile → Phone notifications → Turn on**, each phone can get a notification for a new event of your kadr, a task assigned to you, your file approved or sent back, and a badge (the same news as the emails, in the phone's app language, and also for members without a confirmed email). A welcome notification confirms it works. Android works in Chrome; iPhones need iOS 16.4+ and the app opened from the home screen. Signing out turns that phone's notifications off; private (incognito) windows cannot get them.
 ## Who can do what
 
-| Persona | Events and tasks | Sees |
-| --- | --- | --- |
-| Group Leader (1) | Every kadr | Every kadr (or a selected kadr) |
-| Group Leader Helper (2) | Every kadr | Every kadr (or a selected kadr) |
-| Database / Attendance team, **privileged** (2 of 5) | Every kadr | Every kadr (or a selected kadr) |
-| Database / Attendance team, others (3 of 5) | Their own kadr | Their own kadr |
-| Kadr Leader (5, one per kadr) | Their own kadr | Their own kadr |
-| Kadr Leader Helper (the rest) | Their own kadr | Their own kadr |
+| Persona | Creates events for | Edits and deletes events and their tasks | Sees |
+| --- | --- | --- | --- |
+| Group Leader (1) | Every kadr | **Every** event | Every kadr (or a selected kadr) |
+| Group Leader Helper (2) | Every kadr | **Every** event | Every kadr (or a selected kadr) |
+| Database / Attendance team, **privileged** (2 of 5) | Every kadr | Only the events they created | Every kadr (or a selected kadr) |
+| Database / Attendance team, others (3 of 5) | Their own kadr | Only the events they created | Their own kadr |
+| Kadr Leader (5, one per kadr) | Their own kadr | **Every** event of their kadr | Their own kadr |
+| Kadr Leader Helper (the rest) | Their own kadr | Only the events they created | Their own kadr |
+
+- **Editing and deleting an event, and adding, editing and deleting its tasks**, is only for the person who created the event, the Kadr Leader of its kadr (the Gawala Kadr Leader for a Gawala Session), the Group Leader and the Group Leader Helpers. Everyone else sees the event and its tasks without the edit buttons. The person a task is assigned to still changes its status and uploads its files.
+- The Group Leader, Group Leader Helpers and the 5 Database / Attendance members belong to the Gawala kadr.
 
 The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group Leader Helpers, 5 Database / Attendance members and 5 Kadr Leaders (one per kadr); Kadr Leader Helpers have no limit. Adding a member, changing a role or kadr, or re-activating an account beyond that is refused (deactivate the old account first); full roles show "(full)" in the member form.
 
@@ -44,7 +47,7 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
   - the Kadr Leader of the event's kadr (the Gawala Kadr Leader for whole-group events).
 
   Reviewers find these files under **My tasks → To review**, with a count on Home and in the menu. **Approve** moves the file into the event's Drive folder. **Send back** deletes it and shows the uploader a note, so they can upload a new version. A reviewer's own upload is approved straight away. Until then, only the uploader and the reviewers can open the file, and the task cannot be marked Done.
-- A task can only be assigned to a member of its event's kadr, whoever creates it. Whole-group events (Gawala Sessions, and whole-group Others events) can be assigned to any member.
+- A task can only be assigned to a member of its event's kadr, or to the Database / Attendance member who takes that kadr's attendance (the "Assign to" list shows exactly these people). A Gawala Session's tasks go to members of the Gawala kadr only; whole-group Others events can be assigned to any member.
 - An event can move to another kadr only if none of its tasks are assigned to members of a different kadr (reassign or delete them first).
 - Events cannot start in the past. Past events can still be edited, as long as their date is not moved.
 - **Members page** (details and attendance percentage):
@@ -54,14 +57,14 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
   - Kadr Leaders: **view** the members of their own kadr (details, attendance and badges), to give them badges. No editing.
   - Kadr Leader Helpers: no Members page.
 - **Preparation Meetings** belong to one kadr. Only the Group Leader, the Group Leader Helpers, and a Kadr Leader (for their own kadr) can create, edit or delete them. Preparation Meetings have **no tasks**.
-- **Gawala Sessions** (whole-group events) are created and managed by the leaders who have access to every kadr.
+- **Gawala Sessions** (for all people) can be created by any member of the Gawala kadr and by the leaders who have access to every kadr. The Gawala kadr's session *is* the Gawala Session, so "Kadr Session" is not offered for Gawala. Only Gawala members work on a Gawala Session's tasks: other kadrs see the event and take its attendance, but not its tasks.
 - The rules live in one place: `server/src/utils/access.js`.
 
 ## Attendance
 
 | Event type | Whose attendance is taken |
 | --- | --- |
-| Kadr Session | Members of that event's kadr only (the Gawala kadr can have Kadr Sessions too) |
+| Kadr Session | Members of that event's kadr only (not offered for Gawala: its session is the Gawala Session) |
 | Preparation Meeting | Members of that event's kadr only |
 | Gawala Session | Members of all kadrs, grouped by kadr |
 | Others | No attendance |
@@ -257,6 +260,8 @@ The first lists the backups, the second restores the newest, the third restores 
 
 Without Google Drive, use a folder or a file on the computer instead: `npm run backup -- --to <folder>` and `npm run restore -- <path to the file>`.
 
+
+**Attendance this year (Database / Attendance team):** on the **Members** page, *Attendance this year → Save to Google Drive* saves this year's attendance so far (1 January to today) as `scouts-attendance-<year>-year-to-date-<date>.xlsx` in the same **Scouts - backups** folder, in the same layout as the monthly attendance file. Saving again on the same day replaces that day's file.
 ## API overview
 
 All routes except login need an `Authorization: Bearer <token>` header.
@@ -274,11 +279,11 @@ All routes except login need an `Authorization: Bearer <token>` header.
 | GET | `/api/badges/mine`, `/api/badges/user/:id`, `/api/badges/counts` | Your badges, a member's badges (and whether you can give one), badge counts for the Members list |
 | POST/DELETE | `/api/badges[/:id]` | Give a badge (`user`, `title`, optional `reason`) or remove one |
 | GET | `/api/events?when=upcoming\|past\|all&team=` | List events you can see (`team=group` for whole-group events) |
-| POST/PUT/DELETE | `/api/events[/:id]` | Manage events |
+| POST/PUT/DELETE | `/api/events[/:id]` | Create events; edit or delete them (creator, its Kadr Leader, Group Leader and Helpers) |
 | GET | `/api/events/:id` | An event with its tasks |
 | GET/PUT | `/api/events/:id/attendance` | The attendance sheet, and saving it (`{ records: [{ user, status }] }`) |
 | GET | `/api/tasks/mine?status=open\|done\|all` | Tasks assigned to you |
-| POST/PUT/DELETE | `/api/tasks[/:id]` | Manage tasks (the assignee can only change the status) |
+| POST/PUT/DELETE | `/api/tasks[/:id]` | Manage tasks (the same people as the event; the assignee can only change the status) |
 | POST | `/api/tasks/:id/materials` | Upload material (`multipart/form-data`, field `file`) |
 | DELETE | `/api/tasks/:id/materials/:materialId` | Remove an uploaded file |
 | GET | `/api/tasks/reviews`, `/api/tasks/reviews/count` | Tasks with files waiting for your review, and how many files |
@@ -288,6 +293,8 @@ All routes except login need an `Authorization: Bearer <token>` header.
 | GET | `/api/users`, `/api/users/:id`, `/api/users/attendance` | Members, one member's details and attendance, everyone's attendance % |
 | POST/PUT | `/api/users[/:id]` | Add or edit members (Database / Attendance team; the 3 non-privileged ones for their assigned kadr only) |
 | GET | `/api/stats/me` | The home screen summary and your attendance |
+| POST | `/api/reports/attendance-year-to-date` | Save this year's attendance so far to Google Drive (Database / Attendance team) |
+| GET | `/api/users?forEvent=<id>` | The members a task of that event can be assigned to (for those who manage it) |
 | GET | `/api/push/key` | The public key phones need for notifications (`null` when not set up) |
 | POST | `/api/push/subscribe`, `/api/push/unsubscribe` | Turn notifications on (`subscription`, `lang`) or off (`endpoint`) for one phone |
 

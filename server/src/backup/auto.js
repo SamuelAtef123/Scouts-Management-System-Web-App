@@ -2,7 +2,7 @@ import { config } from '../config.js';
 import { isDriveEnabled } from '../services/storage.js';
 import { describeCounts, dumpDatabase } from './data.js';
 import { deleteDriveBackup, listDriveBackups, listDriveFiles, saveToDrive, updateDriveFile } from './drive.js';
-import { REPORT_NAME, buildAttendanceWorkbook } from './attendanceReport.js';
+import { REPORT_NAME, buildAttendanceWorkbook, yearToDate } from './attendanceReport.js';
 
 /*
  * Automatic backup. Every AUTO_BACKUP_DAYS (30) the running server saves a dated file,
@@ -75,6 +75,28 @@ export async function monthlyReportIfDue({ now = new Date(), store } = {}) {
     return `updated ${REPORT_NAME} (${counts.members} members, ${counts.events} events with attendance)`;
   } finally {
     reporting = false;
+  }
+}
+
+let exporting = false;
+
+/**
+ * Saves this year's attendance so far (1 January to today) as its own dated file in the backups folder,
+ * in the same layout as the monthly file. Made again on the same day, it replaces that day's file.
+ */
+export async function saveYearToDateFile(now = new Date(), store) {
+  const { from, name } = yearToDate(now);
+  const s = store || { list: () => listDriveFiles(name), create: (n, b) => saveToDrive(n, b, XLSX), update: (id, b) => updateDriveFile(id, b, XLSX), build: buildAttendanceWorkbook };
+  if (exporting) throw Object.assign(new Error('The file is already being made, try again in a minute'), { status: 409 });
+  exporting = true;
+  try {
+    const existing = (await s.list()).find((f) => f.name === name);
+    const { buffer, counts } = await s.build(now, { from });
+    if (existing) await s.update(existing.id, buffer);
+    else await s.create(name, buffer);
+    return { name, counts };
+  } finally {
+    exporting = false;
   }
 }
 

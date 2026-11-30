@@ -36,9 +36,12 @@ function headerStyle(row) {
   });
 }
 
-/** Builds the workbook. Returns { buffer, counts: { members, events } }. */
-export async function buildAttendanceWorkbook(now = new Date()) {
-  const events = await Event.find({ 'attendanceTeams.0': { $exists: true }, startDate: { $lte: now } })
+/**
+ * Builds the workbook. Returns { buffer, counts: { members, events } }.
+ * `from`: only events from that day (the year-to-date file); all events otherwise.
+ */
+export async function buildAttendanceWorkbook(now = new Date(), { from } = {}) {
+  const events = await Event.find({ 'attendanceTeams.0': { $exists: true }, startDate: { $lte: now, ...(from ? { $gte: from } : {}) } })
     .select('title type team startDate attendance attendanceTeams')
     .sort({ startDate: 1 })
     .lean();
@@ -49,7 +52,8 @@ export async function buildAttendanceWorkbook(now = new Date()) {
   wb.creator = 'Light of the World Scouts';
   wb.created = now;
   const summary = wb.addWorksheet('Summary', { views: [{ state: 'frozen', ySplit: 2 }], pageSetup: PRINT });
-  summary.addRow([`Attendance up to ${dayText(now)}  ·  1 = present, 0 = absent, - = excused  ·  % = present ÷ (present + absent)`]);
+  const period = from ? `Attendance from ${dayText(from)} to ${dayText(now)}` : `Attendance up to ${dayText(now)}`;
+  summary.addRow([`${period}  ·  1 = present, 0 = absent, - = excused  ·  % = present ÷ (present + absent)`]);
   summary.mergeCells(1, 1, 1, 8);
   summary.getRow(1).font = { italic: true, color: { argb: 'FF6B7190' } };
   const sumHead = summary.addRow(['Kadr', 'Name', 'Username', 'Role', 'Present', 'Absent', 'Excused', 'Attendance %']);
@@ -118,3 +122,10 @@ export async function buildAttendanceWorkbook(now = new Date()) {
 
 /** One file, updated every month (all attendance so far, months side by side). */
 export const REPORT_NAME = 'scouts-attendance.xlsx';
+
+/** The start of this year (1 January, local time) and the year-to-date file's name for `now`. */
+export function yearToDate(now = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  const from = new Date(now.getFullYear(), 0, 1);
+  return { from, name: `scouts-attendance-${now.getFullYear()}-year-to-date-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.xlsx` };
+}

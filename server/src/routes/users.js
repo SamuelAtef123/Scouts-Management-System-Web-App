@@ -4,7 +4,8 @@ import { User } from '../models/User.js';
 import { requireMemberViewer, requireUserAdmin } from '../middleware/auth.js';
 import { attendanceRates, attendanceStats } from './stats.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
-import { TEAM_LEVEL_ROLES, canViewMembers, hasGlobalAccess, memberTeams } from '../utils/access.js';
+import { TEAM_LEVEL_ROLES, assigneeFilter, canManageEvent, canSeeEvent, canViewMembers, hasGlobalAccess, memberTeams } from '../utils/access.js';
+import { Event } from '../models/Event.js';
 import { ROLES, ROLE_LIMITS, ROLE_VALUES, TEAMS } from '../constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
 import { normalizePhone } from '../utils/phone.js';
@@ -79,10 +80,18 @@ function checkRoleTeam(user) {
 /**
  * List members. Everyone can list the members they could assign a task to:
  * group-wide users see everyone, others see their own team.
+ * forEvent=<id>: exactly the members a task of that event can be assigned to (for people who manage it).
  */
 router.get(
   '/',
   asyncHandler(async (req, res) => {
+    if (req.query.forEvent) {
+      const id = String(req.query.forEvent);
+      const event = mongoose.isValidObjectId(id) ? await Event.findById(id) : null;
+      if (!event || !canSeeEvent(req.user, event)) throw notFound('Event not found');
+      if (!canManageEvent(req.user, event)) throw forbidden('You cannot assign tasks for this event');
+      return res.json({ users: await User.find(assigneeFilter(event), 'name username team role').sort({ name: 1 }) });
+    }
     const filter = {};
     // scope=members: the Members page (only teams this user may view there).
     const membersPage = req.query.scope === 'members';

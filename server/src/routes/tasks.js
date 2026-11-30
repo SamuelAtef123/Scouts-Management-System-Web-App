@@ -6,7 +6,7 @@ import { Event } from '../models/Event.js';
 import { User } from '../models/User.js';
 import { loadEvent } from './events.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
-import { canManageTeam, canReviewMaterials, reviewTaskFilter } from '../utils/access.js';
+import { canBeAssigned, canManageEvent, canReviewMaterials, reviewTaskFilter } from '../utils/access.js';
 import { approveMaterial, readMaterial, storeMaterial, removeMaterial } from '../services/storage.js';
 import { inBackground, notifyFileReviewed, notifyTaskAssigned } from '../services/notify.js';
 import { ALLOWED_MATERIAL_TYPES, TASK_STATUSES } from '../constants.js';
@@ -32,7 +32,7 @@ const populateTask = (query) =>
     .populate('createdBy', 'name')
     .populate('materials.uploadedBy', 'name')
     .populate('materials.reviewedBy', 'name')
-    .populate('event', 'title type team startDate endDate location');
+    .populate('event', 'title type team startDate endDate location createdBy');
 
 const idOf = (ref) => String(ref?._id ?? ref ?? '');
 
@@ -40,10 +40,13 @@ const idOf = (ref) => String(ref?._id ?? ref ?? '');
  * A task as `user` may see it. Files that are not approved yet are private: only their uploader and
  * the reviewers can open them (through /materials/:id/file), and nobody gets their storage link.
  */
-export function taskForClient(task, user) {
+export function taskForClient(task, user, event) {
   const json = task.toJSON ? task.toJSON() : task;
   const canReview = canReviewMaterials(user, json.team ?? null);
   json.canReview = canReview;
+  // Edit or delete it: whoever manages its event (the event comes populated, or is passed in).
+  const ev = event || (task.event?.type ? task.event : null);
+  json.canManage = ev ? canManageEvent(user, ev) : false;
   json.materials = (json.materials || []).map((m) => {
     const status = m.reviewStatus || 'approved';
     if (status === 'approved') return { ...m, reviewStatus: status, fileId: undefined, canOpen: true };
@@ -64,16 +67,25 @@ async function loadTask(id) {
 
 const isAssignee = (task, user) => task.assignee.equals(user._id);
 
+/** The task's event, for permission checks (it may be in a kadr the user does not otherwise see). */
+async function eventOf(task) {
+  const event = await Event.findById(task.event);
+  if (!event) throw notFound('Event not found');
+  return event;
+}
+
+const NOT_YOURS = "Only the person who created this event, its kadr's Kadr Leader, the Group Leader and Group Leader Helpers can change its tasks";
+
 /**
- * Checks the person a task is assigned to: an active member of the event's team, for everyone
- * including group-wide leaders. Whole-group events (no team) can be assigned to any active member.
+ * Checks the person a task is assigned to: an active member of the event's kadr or the Database member
+ * who takes its attendance (Gawala for a Gawala Session); anyone for a whole-group "Others" event.
  */
 async function checkAssignee(assigneeId, event) {
   if (!mongoose.isValidObjectId(assigneeId)) throw badRequest('Choose who the task is assigned to');
   const assignee = await User.findOne({ _id: assigneeId, isActive: true });
   if (!assignee) throw badRequest('This member was not found or is not active');
-  if (event.team && assignee.team !== event.team) {
-    throw badRequest('Tasks of this event can only be assigned to members of its kadr');
+  if (!canBeAssigned(assignee, event)) {
+    throw badRequest(event.type === 'gawala_session' ? 'Tasks of a Gawala Session can only be assigned to members of the Gawala kadr' : 'Tasks of this event can only be assigned to members of its kadr');
   }
   return assignee;
 }
@@ -135,7 +147,7 @@ router.get(
   '/:id',
   asyncHandler(async (req, res) => {
     const task = await loadTask(req.params.id);
-    if (!isAssignee(task, req.user) && !canManageTeam(req.user, task.team)) throw notFound('Task not found');
+    if (!isAssignee(task, req.user) && !canManageEvent(req.user, await eventOf(task))) throw notFound('Task not found');
     await sendTask(res, task._id, req.user);
   })
 );
@@ -143,7 +155,7 @@ router.get(
 router.post(
   '/',
   asyncHandler(async (req, res) => {
-    const event = await loadEvent(req.body.event, req.user, { manage: 'tasks' });
+    const event = await loadEvent(req.body.event, req.user, { manage: true });
     if (event.type === 'preparation_meeting') throw badRequest('Preparation Meetings do not have tasks');
     const title = String(req.body.title || '').trim();
     if (!title) throw badRequest('Task title is required');
@@ -167,7 +179,8 @@ router.put(
   '/:id',
   asyncHandler(async (req, res) => {
     const task = await loadTask(req.params.id);
-    const manager = canManageTeam(req.user, task.team);
+    const event = await eventOf(task);
+    const manager = canManageEvent(req.user, event);
     let assignedTo = null; // the event, when the task gets a new assignee
     if (!manager && !isAssignee(task, req.user)) throw forbidden('You cannot edit this task');
 
@@ -185,7 +198,7 @@ router.put(
     // Everything except the status is only editable by people who manage the team.
     const managedFields = ['title', 'description', 'assignee', 'dueDate'];
     if (managedFields.some((f) => req.body[f] !== undefined)) {
-      if (!manager) throw forbidden('You can only change the status of a task assigned to you');
+      if (!manager) throw forbidden(isAssignee(task, req.user) ? 'You can only change the status of a task assigned to you' : NOT_YOURS);
       if (req.body.title !== undefined) {
         task.title = String(req.body.title || '').trim();
         if (!task.title) throw badRequest('Task title is required');
@@ -193,8 +206,8 @@ router.put(
       if (req.body.description !== undefined) task.description = String(req.body.description || '').trim();
       if (req.body.dueDate !== undefined) task.dueDate = parseDueDate(req.body.dueDate);
       if (req.body.assignee !== undefined && String(req.body.assignee) !== task.assignee.toString()) {
-        assignedTo = await loadEvent(task.event, req.user, { manage: 'tasks' });
-        task.assignee = (await checkAssignee(req.body.assignee, assignedTo))._id;
+        assignedTo = event;
+        task.assignee = (await checkAssignee(req.body.assignee, event))._id;
       }
     }
 
@@ -209,7 +222,7 @@ router.delete(
   '/:id',
   asyncHandler(async (req, res) => {
     const task = await loadTask(req.params.id);
-    if (!canManageTeam(req.user, task.team)) throw forbidden('You can only delete tasks of your own kadr');
+    if (!canManageEvent(req.user, await eventOf(task))) throw forbidden(NOT_YOURS);
     // Approved materials stay in Google Drive as an archive; files still waiting for review are deleted.
     await Promise.all(task.materials.filter((m) => m.reviewStatus === 'pending').map(removeMaterial));
     await task.deleteOne();
@@ -290,7 +303,7 @@ router.get(
     const material = task.materials.id(req.params.materialId);
     if (!material || !material.fileId) throw notFound('File not found');
     const own = material.uploadedBy.equals(req.user._id);
-    const allowed = own || canReviewMaterials(req.user, task.team) || (material.reviewStatus === 'approved' && canManageTeam(req.user, task.team));
+    const allowed = own || canReviewMaterials(req.user, task.team) || (material.reviewStatus === 'approved' && canManageEvent(req.user, await eventOf(task)));
     if (!allowed) throw notFound('File not found');
 
     const stream = await readMaterial(material);

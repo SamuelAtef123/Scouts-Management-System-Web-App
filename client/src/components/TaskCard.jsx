@@ -14,11 +14,6 @@ function dueLabel(date) {
   return Math.abs(daysUntil(date)) < 7 ? label.charAt(0).toLowerCase() + label.slice(1) : label;
 }
 
-function canManage(user, team) {
-  // team null = a whole-group event, managed by group-wide leaders only.
-  return user.permissions.allTeams || (Boolean(team) && user.team === team);
-}
-
 /**
  * One task. Shows the assignee's controls (status, upload) to the assignee,
  * and edit/delete to people who manage the team.
@@ -32,7 +27,8 @@ export default function TaskCard({ task, onChange, onEdit, onDelete, showEvent, 
   const [sendBack, setSendBack] = useState(null);
 
   const mine = task.assignee?._id === user._id;
-  const manager = canManage(user, task.team);
+  // Edit or delete: whoever manages the task's event (worked out by the server).
+  const manager = Boolean(task.canManage);
   const overdue = task.dueDate && task.status !== 'done' && daysUntil(task.dueDate) < 0;
   // Files waiting for review or sent back: the task cannot be Done yet.
   const notApproved = task.materials?.some((m) => m.reviewStatus === 'pending' || m.reviewStatus === 'changes');

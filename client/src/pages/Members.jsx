@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ClipboardCheck, Pencil, Plus, Search, Shield, Users } from 'lucide-react';
+import { ClipboardCheck, FileSpreadsheet, Pencil, Plus, Search, Shield, Users } from 'lucide-react';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { useApi } from '../hooks.js';
@@ -281,6 +281,49 @@ function RateBadge({ rate }) {
   );
 }
 
+/** Database / Attendance team: save this year's attendance so far to the Google Drive backups folder. */
+function AttendanceFileCard() {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState('');
+
+  const save = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const data = await api.post('/reports/attendance-year-to-date');
+      setSaved(data.name);
+      toast(tr('Saved to Google Drive'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="card export-card">
+      <span className="export-icon">
+        <FileSpreadsheet size={22} />
+      </span>
+      <div className="export-text">
+        <strong>{tr('Attendance this year')}</strong>
+        <span className="muted">{tr("Save this year's attendance so far (1 January to today) as an Excel file in the Google Drive backups folder.")}</span>
+        {saved && (
+          <span className="export-done">
+            {tr('Saved:')} <bdi dir="ltr">{saved}</bdi>
+          </span>
+        )}
+        {error && <ErrorBox message={error} />}
+      </div>
+      <button type="button" className="btn btn-primary" disabled={busy} onClick={save}>
+        {busy ? tr('Saving…') : tr('Save to Google Drive')}
+      </button>
+    </section>
+  );
+}
+
 export default function Members() {
   const toast = useToast();
   const { user } = useAuth();
@@ -321,6 +364,8 @@ export default function Members() {
           </button>
         )}
       </header>
+
+      {user.permissions.exportAttendance && <AttendanceFileCard />}
 
       <div className="search">
         <Search size={18} />

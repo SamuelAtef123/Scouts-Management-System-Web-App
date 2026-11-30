@@ -174,22 +174,22 @@ async function icon(name, color = 'FFFFFF') {
   const no = (t) => ({ text: t, options: { color: HEX.muted } });
   const b = (t) => ({ text: t, options: { bold: true } });
   const rows = [
-    [hd('Role (count)'), hd('Events and tasks'), hd('Preparation Meetings'), hd('Attendance'), hd('Members page')],
-    [b('Group Leader (1)'), 'Every kadr and Gawala Sessions', yes('Any kadr'), no('View only'), 'View all'],
-    [b('Group Leader Helper (2)'), 'Every kadr and Gawala Sessions', yes('Any kadr'), no('View only'), 'View all'],
-    [b('Database / Attendance, privileged (2)'), 'Every kadr and Gawala Sessions', no('No'), yes('Takes and corrects every kadr’s'), 'View, add, edit all'],
-    [b('Database / Attendance, others (3)'), 'Own kadr', no('No'), yes('Takes it for one fixed kadr'), 'View, add, edit their kadr'],
-    [b('Kadr Leader (5)'), 'Own kadr', yes('Own kadr'), no('View only'), 'View own kadr, give badges'],
-    [b('Kadr Leader Helper (about 47)'), 'Own kadr', no('No'), no('View only'), no('No')],
+    [hd('Role (count)'), hd('Edit events and tasks'), hd('Preparation Meetings'), hd('Attendance'), hd('Members page')],
+    [b('Group Leader (1)'), 'Every event', yes('Any kadr'), no('View only'), 'View all'],
+    [b('Group Leader Helper (2)'), 'Every event', yes('Any kadr'), no('View only'), 'View all'],
+    [b('Database / Attendance, privileged (2)'), 'Own events (creates for any kadr)', no('No'), yes('Takes and corrects every kadr’s'), 'View, add, edit all'],
+    [b('Database / Attendance, others (3)'), 'Own events', no('No'), yes('Takes it for one fixed kadr'), 'View, add, edit their kadr'],
+    [b('Kadr Leader (5)'), 'Every event of own kadr', yes('Own kadr'), no('View only'), 'View own kadr, give badges'],
+    [b('Kadr Leader Helper (about 47)'), 'Own events', no('No'), no('View only'), no('No')],
   ];
   s.addTable(rows, { x: 0.6, y: 1.4, w: 12.1, colW: [3.0, 2.7, 2.0, 2.4, 2.0], fontSize: 13, color: HEX.ink, border: { type: 'solid', pt: 0.75, color: HEX.border }, fill: { color: 'FFFFFF' }, rowH: 0.56, valign: 'middle', margin: [0.04, 0.1, 0.04, 0.1], objectName: 'roles table' });
-  s.addText([R('Only the person a task is assigned to uploads its material and changes its status; a leader reviews each file before it goes to Google Drive.', { bullet: true, breakLine: true }), R('Which kadr each Database member covers is fixed in the system, not chosen in the app.', { bullet: true })], { x: 0.6, y: 5.55, w: 12.1, h: 0.9, fontSize: 14, color: HEX.ink, paraSpaceAfter: 4, isTextBox: true, margin: 0 });
+  s.addText([R('Only an event’s creator, its Kadr Leader, the Group Leader and Helpers edit or delete it and add tasks; the assignee uploads files and sets the status.', { bullet: true, breakLine: true }), R('Which kadr each Database member covers is fixed in the system, not chosen in the app.', { bullet: true })], { x: 0.6, y: 5.55, w: 12.1, h: 0.9, fontSize: 14, color: HEX.ink, paraSpaceAfter: 4, isTextBox: true, margin: 0 });
 
   // ===== 5. Event types =====
   s = pres.addSlide({ masterName: 'Content', sectionTitle: 'Roles and permissions' });
   s.addText('Four event types', { placeholder: 'title' });
   const types = [
-    ['LuUsers', 'Kadr Session', 'One kadr', "That kadr's members", 'Tasks: yes', HEX.green],
+    ['LuUsers', 'Kadr Session', 'One kadr (not Gawala)', "That kadr's members", 'Tasks: yes', HEX.green],
     ['LuClipboardCheck', 'Preparation Meeting', 'One kadr', "That kadr's members", 'Tasks: no', HEX.gold],
     ['LuGlobe', 'Gawala Session', 'The whole group', 'All kadrs, grouped by kadr', 'Tasks: yes', HEX.teal],
     ['LuShapes', 'Others', 'One kadr or the whole group', 'No attendance', 'Tasks: yes', HEX.navy],
@@ -201,7 +201,7 @@ async function icon(name, color = 'FFFFFF') {
     s.addText(t, { x: x + 0.3, y: 2.8, w: 2.4, h: 0.5, fontSize: 19, bold: true, color: HEX.ink, isTextBox: true, margin: 0 });
     s.addText([R('Belongs to', { fontSize: 11, color: HEX.muted, breakLine: true }), R(belongs, { fontSize: 14, bold: true, breakLine: true }), R(' ', { fontSize: 6, breakLine: true }), R('Attendance sheet', { fontSize: 11, color: HEX.muted, breakLine: true }), R(sheet, { fontSize: 14, bold: true, breakLine: true }), R(' ', { fontSize: 6, breakLine: true }), R(tasks, { fontSize: 14, color: c, bold: true })], { x: x + 0.3, y: 3.4, w: 2.4, h: 2.0, color: HEX.ink, valign: 'top', isTextBox: true, margin: 0 });
   });
-  s.addText('A Kadr Session or Preparation Meeting is taken by the Database member of that kadr; a Gawala Session only by the one assigned to Gawala, and for Gawala members it also counts as their Kadr Session.', { x: 0.6, y: 5.85, w: 12.1, h: 0.6, fontSize: 14, color: HEX.ink, isTextBox: true, margin: 0 });
+  s.addText('A Kadr Session or Preparation Meeting is taken by the Database member of that kadr; a Gawala Session only by the one assigned to Gawala. Any Gawala member creates Gawala Sessions, and only Gawala sees their tasks.', { x: 0.6, y: 5.85, w: 12.1, h: 0.6, fontSize: 14, color: HEX.ink, isTextBox: true, margin: 0 });
 
   // ===== 6. Getting started =====
   pres.addSection({ title: 'User guide' });
@@ -252,8 +252,8 @@ async function icon(name, color = 'FFFFFF') {
   s = pres.addSlide({ masterName: 'Content', sectionTitle: 'User guide' });
   s.addText('Kadr Leader and Kadr Leader Helper', { placeholder: 'title' });
   const cols = [
-    ['LuFlag', 'Kadr Leader', HEX.gold, ['Create your kadr’s Kadr Sessions, Preparation Meetings and Others events', 'Add tasks and assign them to members of your kadr', 'Edit or delete your kadr’s events and tasks, including Preparation Meetings', 'See your kadr’s attendance and members; give them badges', 'Review files sent for your kadr’s tasks (Gawala: whole-group events too)']],
-    ['LuHandHelping', 'Kadr Leader Helper', HEX.green, ['Create, edit and delete your kadr’s Kadr Sessions and Others events', 'Add tasks and assign them to members of your kadr', 'See Preparation Meetings, but not create, edit or delete them', 'See your kadr’s attendance (view only)']],
+    ['LuFlag', 'Kadr Leader', HEX.gold, ['Create your kadr’s Kadr Sessions, Preparation Meetings and Others events', 'Add tasks for your kadr’s members and its Database member', 'Edit or delete any of your kadr’s events and tasks, including Preparation Meetings', 'See your kadr’s attendance and members; give them badges', 'Review files sent for your kadr’s tasks (Gawala: whole-group events too)']],
+    ['LuHandHelping', 'Kadr Leader Helper', HEX.green, ['Create your kadr’s Kadr Sessions and Others events (Gawala: Gawala Sessions)', 'Edit or delete the events you created, and add their tasks', 'See Preparation Meetings, but not create, edit or delete them', 'See your kadr’s attendance (view only)']],
   ];
   cols.forEach(([icn, t, c, items], i) => {
     const x = 0.6 + i * 6.15;
@@ -316,7 +316,7 @@ async function icon(name, color = 'FFFFFF') {
     ['LuFileCode', 'Attendance assignments are set by username in attendanceAssignments.js; change them there and restart.'],
     ['LuHardDrive', 'Google Drive keeps working while the Google app stays published and its token is in use.'],
     ['LuShieldCheck', 'Security reviewed (SECURITY.md); secrets stay in server/.env; serve over HTTPS and follow the security checklist.'],
-    ['LuDatabaseBackup', 'Monthly, the server saves a backup and an attendance Excel file to a private Drive folder.'],
+    ['LuDatabaseBackup', 'Monthly backup and attendance Excel file to a private Drive folder; Database team: “Attendance this year” any time.'],
   ];
   notes.forEach(([icn, t], i) => {
     const y = 4.25 + i * 0.64;

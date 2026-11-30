@@ -203,9 +203,13 @@ export default function Profile() {
           {user.team && <TeamChip team={user.team} />}
         </div>
         <p className="profile-access">
-          {user.permissions.allTeams
-            ? tr('You can manage events and tasks of every kadr and of the whole group.')
-            : tr('You can manage events and tasks of the {team} kadr.', { team: teamName(user.team) })}
+          {['scout_leader', 'scout_leader_helper'].includes(user.role)
+            ? tr('You can create, change and delete events and tasks of every kadr and of the whole group.')
+            : user.role === 'team_leader'
+              ? tr('You can create events for the {team} kadr, and change any of its events and their tasks.', { team: teamName(user.team) })
+              : user.permissions.allTeams
+                ? tr('You can create events for every kadr, and change the ones you created and their tasks.')
+                : tr('You can create events for the {team} kadr, and change the ones you created and their tasks.', { team: teamName(user.team) })}
           {user.permissions.attendanceTeam &&
             ` ${tr('You take attendance for the {team} kadr.', { team: teamName(user.permissions.attendanceTeam) })}`}
         </p>

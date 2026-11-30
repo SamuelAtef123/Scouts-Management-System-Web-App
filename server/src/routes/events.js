@@ -7,7 +7,7 @@ import { removeMaterial } from '../services/storage.js';
 import { inBackground, notifyEventCreated } from '../services/notify.js';
 import { User } from '../models/User.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
-import { attendanceWindow, canManageEvent, canManageTeam, canRecordAttendance, canSeeEvent, canViewAllTeams, hasGlobalAccess, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
+import { attendanceWindow, canBeAssigned, canCreateEvent, canManageEvent, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
 import { ATTENDANCE_EVENT_TYPES, ATTENDANCE_STATUSES, EVENT_TYPES, GROUP_EVENT_TYPES, TEAMS } from '../constants.js';
 
 const router = Router();
@@ -53,11 +53,13 @@ function checkNotInPast(startDate) {
 /** Checks that `user` may give an event this type and team; returns the team to store. */
 function checkTypeAndTeam(user, type, team) {
   if (GROUP_EVENT_TYPES.includes(type)) {
-    if (!hasGlobalAccess(user)) throw forbidden('Only group leaders can create Gawala Sessions');
+    if (!canCreateEvent(user, type, null)) throw forbidden('Only group leaders and members of the Gawala kadr can create Gawala Sessions');
     return null;
   }
   if ((type === 'team_session' || type === 'preparation_meeting') && !team) throw badRequest('Choose the kadr this event is for');
-  if (!canManageEvent(user, { type, team })) {
+  // For the Gawala kadr, its session is the Gawala Session (for everyone).
+  if (type === 'team_session' && team === 'Gawala') throw badRequest('For the Gawala kadr, choose Gawala Session');
+  if (!canCreateEvent(user, type, team)) {
     if (type === 'preparation_meeting') {
       throw forbidden('Preparation Meetings are created only by the Group Leader, Group Leader Helpers, and a Kadr Leader for their own kadr');
     }
@@ -66,28 +68,18 @@ function checkTypeAndTeam(user, type, team) {
   return team;
 }
 
+const NOT_YOURS = "Only the person who created this event, its kadr's Kadr Leader, the Group Leader and Group Leader Helpers can change it";
+
 /**
- * Loads an event and checks the user may see it, and optionally manage it:
- * `manage: true` = edit or delete the event itself; `manage: 'tasks'` = add or change its tasks
- * (team rules: the team's leaders and helpers, or group-wide leaders).
+ * Loads an event and checks the user may see it, and optionally manage it (`manage: true`: edit or
+ * delete it, or add, edit and delete its tasks; see canManageEvent).
  */
 export async function loadEvent(id, user, { manage = false } = {}) {
   if (!mongoose.isValidObjectId(id)) throw notFound('Event not found');
   const event = await Event.findById(id);
   if (!event) throw notFound('Event not found');
   if (!canSeeEvent(user, event)) throw notFound('Event not found');
-  if (manage === 'tasks' && !canManageTeam(user, event.team)) {
-    throw forbidden(event.team ? 'You can only manage tasks of your own kadr' : 'Only group leaders can manage tasks of whole-group events');
-  }
-  if (manage === true && !canManageEvent(user, event)) {
-    throw forbidden(
-      event.type === 'preparation_meeting'
-        ? "Only the Group Leader, Group Leader Helpers and this kadr's Kadr Leader can change this Preparation Meeting"
-        : event.team
-          ? 'You can only manage events of your own kadr'
-          : 'Only group leaders can manage whole-group events'
-    );
-  }
+  if (manage && !canManageEvent(user, event)) throw forbidden(NOT_YOURS);
   return event;
 }
 
@@ -160,7 +152,7 @@ router.get(
     ]);
     const byEvent = new Map(counts.map((c) => [c._id.toString(), c]));
     const out = events.map((e) => {
-      const c = byEvent.get(e._id.toString());
+      const c = canSeeTasks(req.user, e) ? byEvent.get(e._id.toString()) : null;
       return { ...eventForClient(e), taskCount: c?.total ?? 0, doneCount: c?.done ?? 0 };
     });
 
@@ -172,8 +164,10 @@ router.get(
   '/:id',
   asyncHandler(async (req, res) => {
     const event = await loadEvent(req.params.id, req.user);
+    const manage = canManageEvent(req.user, event);
+    const seeTasks = canSeeTasks(req.user, event);
     await event.populate('createdBy', 'name');
-    const tasks = await Task.find({ event: event._id })
+    const tasks = !seeTasks ? [] : await Task.find({ event: event._id })
       .sort({ createdAt: 1 })
       .populate('assignee', 'name username team')
       .populate('createdBy', 'name')
@@ -185,9 +179,13 @@ router.get(
         canRecordAttendance: canRecordAttendance(req.user, event),
         // For whoever records this event's attendance: when it can be taken and corrected.
         attendanceWindow: recordableTeams(req.user, event, TEAMS).length ? attendanceWindow(event) : null,
-        canManage: canManageEvent(req.user, event),
+        canManage: manage,
+        // Add tasks: the same people (never for Preparation Meetings).
+        canManageTasks: manage && event.type !== 'preparation_meeting',
+        // A Gawala Session's tasks are only shown to the Gawala kadr.
+        canSeeTasks: seeTasks,
       },
-      tasks: tasks.map((t) => taskForClient(t, req.user)),
+      tasks: tasks.map((t) => taskForClient(t, req.user, event)),
     });
   })
 );
@@ -212,20 +210,23 @@ router.put(
     const type = fields.type ?? event.type;
     const team = fields.team !== undefined ? fields.team : event.team;
 
-    if (event.attendanceTeams.length && (type !== event.type || (team || null) !== (event.team || null))) {
+    const typeOrTeamChanged = type !== event.type || (team || null) !== (event.team || null);
+    if (event.attendanceTeams.length && typeOrTeamChanged) {
       throw badRequest('Attendance was already taken for this event, so its type and kadr cannot change');
     }
-    fields.team = checkTypeAndTeam(req.user, type, team);
+    // A new type or kadr must be one this person could create; otherwise they stay as they are.
+    fields.team = typeOrTeamChanged ? checkTypeAndTeam(req.user, type, team) : event.team;
 
     if (type === 'preparation_meeting' && event.type !== 'preparation_meeting' && (await Task.exists({ event: event._id }))) {
       throw badRequest('Preparation Meetings do not have tasks. Delete this event\'s tasks first, or keep its type.');
     }
 
-    const teamChanged = fields.team !== event.team;
+    const teamChanged = (fields.team || null) !== (event.team || null);
     // Tasks only go to members of the event's kadr, so a move must not leave them with another kadr.
-    if (teamChanged && fields.team) {
-      const tasks = await Task.find({ event: event._id }).populate('assignee', 'team');
-      if (tasks.some((t) => t.assignee?.team !== fields.team)) {
+    if (typeOrTeamChanged) {
+      const moved = { type, team: fields.team };
+      const tasks = await Task.find({ event: event._id }).populate('assignee', 'team role username isActive');
+      if (tasks.some((t) => t.assignee && !canBeAssigned(t.assignee, moved))) {
         throw badRequest('This event has tasks assigned to members of another kadr. Reassign or delete those tasks first, then change the kadr.');
       }
     }
@@ -236,7 +237,16 @@ router.put(
     Object.assign(event, fields);
     await event.save();
     if (teamChanged) await Task.updateMany({ event: event._id }, { team: event.team });
-    res.json({ event: { ...eventForClient(event), canRecordAttendance: canRecordAttendance(req.user, event), canManage: canManageEvent(req.user, event) } });
+    const manage = canManageEvent(req.user, event);
+    res.json({
+      event: {
+        ...eventForClient(event),
+        canRecordAttendance: canRecordAttendance(req.user, event),
+        canManage: manage,
+        canManageTasks: manage && event.type !== 'preparation_meeting',
+        canSeeTasks: canSeeTasks(req.user, event),
+      },
+    });
   })
 );
 

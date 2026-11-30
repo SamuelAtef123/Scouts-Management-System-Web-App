@@ -13,18 +13,36 @@ export default function EventForm({ event, defaultTeam, onClose, onSaved }) {
   // Preparation Meetings: Scouts Leader and Helpers for any team, a Team Leader for their own team.
   const groupLeader = ['scout_leader', 'scout_leader_helper'].includes(user.role);
   const canPrep = groupLeader || user.role === 'team_leader';
-  // Gawala Sessions (whole group) are for group-wide leaders only.
-  const types = EVENT_TYPES.filter((t) => (t.group ? allTeams : t.id !== 'preparation_meeting' || canPrep));
+  // Gawala Sessions (for all people) are created by group-wide leaders and any member of the Gawala kadr.
+  const canGawala = allTeams || user.team === 'Gawala';
   const teamsFor = (type) => {
-    if (type === 'preparation_meeting') return groupLeader ? TEAMS.map((t) => t.id) : [user.team];
-    return allTeams ? TEAMS.map((t) => t.id) : [user.team];
+    let list;
+    if (type === 'preparation_meeting') list = groupLeader ? TEAMS.map((t) => t.id) : [user.team];
+    else list = allTeams ? TEAMS.map((t) => t.id) : [user.team];
+    // The Gawala kadr's session is the Gawala Session, so there is no Gawala "Kadr Session".
+    if (type === 'team_session') list = list.filter((id) => id !== 'Gawala');
+    // An older event keeps its own kadr when edited.
+    if (event?.type === type && event.team && !list.includes(event.team)) list = [...list, event.team];
+    return list;
   };
+  const types = EVENT_TYPES.filter((t) => {
+    if (t.group) return canGawala;
+    if (t.id === 'preparation_meeting' && !canPrep) return false;
+    return teamsFor(t.id).length > 0;
+  });
+  const firstType = types[0]?.id || 'other';
   const locked = Boolean(event?.attendanceSummary?.taken); // type and team are fixed once attendance is taken
 
   const [form, setForm] = useState({
     title: event?.title || '',
-    type: event?.type || 'team_session',
-    team: event ? event.team || '' : defaultTeam && defaultTeam !== 'group' ? defaultTeam : teamsFor('team_session')[0],
+    type: event?.type || firstType,
+    team: event
+      ? event.team || ''
+      : EVENT_TYPES.find((t) => t.id === firstType)?.group
+        ? ''
+        : defaultTeam && defaultTeam !== 'group' && teamsFor(firstType).includes(defaultTeam)
+          ? defaultTeam
+          : teamsFor(firstType)[0],
     startDate: toLocalInput(event?.startDate),
     endDate: toLocalInput(event?.endDate),
     location: event?.location || '',

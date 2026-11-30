@@ -1612,6 +1612,49 @@ html[lang='ar'] .done-stamp {
   color: var(--forest);
 }
 
+/* Members page: the Database team's "Attendance this year" card */
+.export-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+
+.export-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 12px;
+  background: #e3f6ea;
+  color: #157a39;
+}
+
+.export-text {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.export-text .muted {
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.export-done {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #157a39;
+}
+
+.export-card .btn {
+  flex: none;
+  margin-inline-start: auto;
+}
+
 /* "Add the app to your home screen" / "Get notifications" tip on the Home page */
 .phone-tip {
   border-style: solid;

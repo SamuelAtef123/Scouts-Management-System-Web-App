@@ -9,7 +9,7 @@ import { normalizeEmail } from '../utils/email.js';
 import { inBackground, sendEmailConfirmCode, sendPasswordReset } from '../services/notify.js';
 import { explain } from '../services/mailer.js';
 import crypto from 'node:crypto';
-import { hasGlobalAccess, isReviewer, canManageUsers, canViewAllTeams, canViewMembers, memberTeams, attendanceTeamOf, visibleTeams } from '../utils/access.js';
+import { hasGlobalAccess, isReviewer, canManageUsers, canViewAllTeams, canViewMembers, memberTeams, attendanceTeamOf, visibleTeams, canExportAttendance } from '../utils/access.js';
 import { TEAMS } from '../constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
 import { config } from '../config.js';
@@ -43,6 +43,7 @@ export function publicUser(user) {
       // username -> kadr from attendanceAssignments.js, so the member form can show it while typing
       attendanceAssignments: canManageUsers(user) ? ATTENDANCE_ASSIGNMENTS : undefined,
       reviewMaterials: isReviewer(user), // reviews uploaded files before they go to Google Drive
+      exportAttendance: canExportAttendance(user), // saves this year's attendance file to Google Drive
     },
   };
 }

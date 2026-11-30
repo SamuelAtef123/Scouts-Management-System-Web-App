@@ -8,7 +8,10 @@ import { ErrorBox, Field, Modal } from './ui.jsx';
 
 /** Create or edit a task of an event. `task` is undefined when creating. */
 export default function TaskForm({ event, task, onClose, onSaved }) {
-  const { data, loading } = useApi('/users');
+  // Exactly the members this task can go to: the event's kadr and its Database / Attendance member
+  // (the Gawala kadr for a Gawala Session; anyone for a whole-group event).
+  const { data, loading } = useApi(`/users?forEvent=${event._id}`);
+  const kadr = event.team || (event.type === 'gawala_session' ? 'Gawala' : null);
   const [form, setForm] = useState({
     title: task?.title || '',
     description: task?.description || '',
@@ -19,11 +22,7 @@ export default function TaskForm({ event, task, onClose, onSaved }) {
   const [error, setError] = useState('');
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
-  // Only members of the event's team can be assigned (any member for a whole-group event).
-  const options = useMemo(() => {
-    const users = data?.users || [];
-    return event.team ? users.filter((u) => u.team === event.team) : users;
-  }, [data, event.team]);
+  const options = useMemo(() => data?.users || [], [data]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -65,7 +64,7 @@ export default function TaskForm({ event, task, onClose, onSaved }) {
         <Field label={tr('Task')}>
           <input value={form.title} onChange={set('title')} placeholder={tr('e.g. Prepare the hymns booklet')} required maxLength={120} />
         </Field>
-        <Field label={tr('Assign to')} hint={event.team ? tr('Members of the {team} kadr', { team: teamName(event.team) }) : tr('Any member of the group')}>
+        <Field label={tr('Assign to')} hint={kadr ? tr('Members of the {team} kadr and its Database / Attendance member', { team: teamName(kadr) }) : tr('Any member of the group')}>
           <select value={form.assignee} onChange={set('assignee')} required disabled={loading}>
             <option value="" disabled>
               {loading ? tr('Loading members…') : options.length ? tr('Choose a member') : tr('No members in this kadr yet')}
