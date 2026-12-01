@@ -7,7 +7,7 @@ import { removeMaterial } from '../services/storage.js';
 import { inBackground, notifyEventCreated } from '../services/notify.js';
 import { User } from '../models/User.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
-import { attendanceWindow, canBeAssigned, canCreateEvent, canManageEvent, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
+import { attendanceWindow, canAddTasks, canBeAssigned, canCreateEvent, canManageEvent, canViewAttendance, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
 import { ATTENDANCE_EVENT_TYPES, ATTENDANCE_STATUSES, EVENT_TYPES, GROUP_EVENT_TYPES, TEAMS } from '../constants.js';
 
 const router = Router();
@@ -72,14 +72,18 @@ const NOT_YOURS = "Only the person who created this event, its kadr's Kadr Leade
 
 /**
  * Loads an event and checks the user may see it, and optionally manage it (`manage: true`: edit or
- * delete it, or add, edit and delete its tasks; see canManageEvent).
+ * delete it, see canManageEvent; `manage: 'tasks'`: add tasks to it, see canAddTasks).
  */
 export async function loadEvent(id, user, { manage = false } = {}) {
   if (!mongoose.isValidObjectId(id)) throw notFound('Event not found');
   const event = await Event.findById(id);
   if (!event) throw notFound('Event not found');
   if (!canSeeEvent(user, event)) throw notFound('Event not found');
-  if (manage && !canManageEvent(user, event)) throw forbidden(NOT_YOURS);
+  if (manage === 'tasks' && !canAddTasks(user, event)) {
+    if (event.type === 'preparation_meeting') throw badRequest('Preparation Meetings do not have tasks');
+    throw forbidden("Only the person who created this event, its kadr's Kadr Leader, the Group Leader and Group Leader Helpers can change its tasks");
+  }
+  if (manage === true && !canManageEvent(user, event)) throw forbidden(NOT_YOURS);
   return event;
 }
 
@@ -103,10 +107,15 @@ function attendanceSummary(event) {
   };
 }
 
-/** Lean event as the client sees it: no raw attendance list, just its summary. */
-function eventForClient(event) {
+/**
+ * Lean event as the client sees it: no raw attendance list, just its summary (none for Kadr Leader
+ * Helpers, who do not see attendance; they only learn whether it was taken).
+ */
+function eventForClient(event, user) {
   const e = typeof event.toObject === 'function' ? event.toObject() : { ...event };
   e.attendanceSummary = attendanceSummary(e);
+  e.attendanceTaken = Boolean(e.attendanceSummary?.taken);
+  if (!canViewAttendance(user)) e.attendanceSummary = null;
   delete e.attendance;
   delete e.attendanceTeams;
   return e;
@@ -153,7 +162,7 @@ router.get(
     const byEvent = new Map(counts.map((c) => [c._id.toString(), c]));
     const out = events.map((e) => {
       const c = canSeeTasks(req.user, e) ? byEvent.get(e._id.toString()) : null;
-      return { ...eventForClient(e), taskCount: c?.total ?? 0, doneCount: c?.done ?? 0 };
+      return { ...eventForClient(e, req.user), taskCount: c?.total ?? 0, doneCount: c?.done ?? 0 };
     });
 
     res.json({ events: out });
@@ -175,13 +184,14 @@ router.get(
       .populate('materials.reviewedBy', 'name');
     res.json({
       event: {
-        ...eventForClient(event),
+        ...eventForClient(event, req.user),
+        canViewAttendance: canViewAttendance(req.user),
         canRecordAttendance: canRecordAttendance(req.user, event),
         // For whoever records this event's attendance: when it can be taken and corrected.
         attendanceWindow: recordableTeams(req.user, event, TEAMS).length ? attendanceWindow(event) : null,
         canManage: manage,
-        // Add tasks: the same people (never for Preparation Meetings).
-        canManageTasks: manage && event.type !== 'preparation_meeting',
+        // Add tasks: the same people, and any Gawala member for Gawala events (never Preparation Meetings).
+        canManageTasks: canAddTasks(req.user, event),
         // A Gawala Session's tasks are only shown to the Gawala kadr.
         canSeeTasks: seeTasks,
       },
@@ -197,7 +207,7 @@ router.post(
     fields.team = checkTypeAndTeam(req.user, fields.type, fields.team);
     checkNotInPast(fields.startDate);
     const event = await Event.create({ ...fields, createdBy: req.user._id });
-    res.status(201).json({ event: eventForClient(event) });
+    res.status(201).json({ event: eventForClient(event, req.user) });
     inBackground(notifyEventCreated(event, req.user));
   })
 );
@@ -240,10 +250,11 @@ router.put(
     const manage = canManageEvent(req.user, event);
     res.json({
       event: {
-        ...eventForClient(event),
+        ...eventForClient(event, req.user),
+        canViewAttendance: canViewAttendance(req.user),
         canRecordAttendance: canRecordAttendance(req.user, event),
         canManage: manage,
-        canManageTasks: manage && event.type !== 'preparation_meeting',
+        canManageTasks: canAddTasks(req.user, event),
         canSeeTasks: canSeeTasks(req.user, event),
       },
     });
@@ -314,6 +325,7 @@ async function attendanceSheet(event, user) {
 router.get(
   '/:id/attendance',
   asyncHandler(async (req, res) => {
+    if (!canViewAttendance(req.user)) throw forbidden('Kadr Leader Helpers cannot view attendance');
     const event = await loadEvent(req.params.id, req.user);
     if (!ATTENDANCE_EVENT_TYPES.includes(event.type)) throw badRequest('Attendance is not taken for this type of event');
     res.json(await attendanceSheet(event, req.user));

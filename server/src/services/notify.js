@@ -65,14 +65,15 @@ const b = (s) => `<b>${iso(s)}</b>`;
 const note = (s, dir) => `💬 <i>${dir === 'rtl' ? `«${iso(s)}»` : `“${iso(s)}”`}</i>`;
 
 /** People to tell about a new event: its kadr (or everyone for a whole-group event), plus the
- *  Database member who takes that kadr's attendance and the Group Leader. Never the person who created it. */
+ *  Database member who takes that kadr's attendance, the Group Leader and the Group Leader Helpers.
+ *  Never the person who created it. */
 async function eventRecipients(event, creatorId) {
   const base = { isActive: true, _id: { $ne: creatorId } };
   if (!event.team) return User.find(base).select('name email emailVerified');
   const recorders = ATTENDANCE_EVENT_TYPES.includes(event.type)
     ? Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([, team]) => team === event.team).map(([u]) => u)
     : [];
-  return User.find({ ...base, $or: [{ team: event.team }, { username: { $in: recorders } }, { role: 'scout_leader' }] }).select('name email emailVerified');
+  return User.find({ ...base, $or: [{ team: event.team }, { username: { $in: recorders } }, { role: { $in: ['scout_leader', 'scout_leader_helper'] } }] }).select('name email emailVerified');
 }
 
 const canEmail = (p) => Boolean(p.email && p.emailVerified);

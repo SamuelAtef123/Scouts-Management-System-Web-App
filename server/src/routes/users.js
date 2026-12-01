@@ -4,7 +4,7 @@ import { User } from '../models/User.js';
 import { requireMemberViewer, requireUserAdmin } from '../middleware/auth.js';
 import { attendanceRates, attendanceStats } from './stats.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
-import { TEAM_LEVEL_ROLES, assigneeFilter, canManageEvent, canSeeEvent, canViewMembers, hasGlobalAccess, memberTeams } from '../utils/access.js';
+import { TEAM_LEVEL_ROLES, assigneeFilter, canAddTasks, canSeeEvent, canViewMembers, hasGlobalAccess, memberTeams } from '../utils/access.js';
 import { Event } from '../models/Event.js';
 import { ROLES, ROLE_LIMITS, ROLE_VALUES, TEAMS } from '../constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
@@ -89,7 +89,7 @@ router.get(
       const id = String(req.query.forEvent);
       const event = mongoose.isValidObjectId(id) ? await Event.findById(id) : null;
       if (!event || !canSeeEvent(req.user, event)) throw notFound('Event not found');
-      if (!canManageEvent(req.user, event)) throw forbidden('You cannot assign tasks for this event');
+      if (!canAddTasks(req.user, event)) throw forbidden('You cannot assign tasks for this event');
       return res.json({ users: await User.find(assigneeFilter(event), 'name username team role').sort({ name: 1 }) });
     }
     const filter = {};

@@ -154,6 +154,19 @@ export function canManageEvent(user, event) {
   return user.role === ROLES.TEAM_LEADER && Boolean(kadr) && user.team === kadr;
 }
 
+/**
+ * Can add tasks to this event: whoever manages it (see canManageEvent), and also any member of the Gawala
+ * kadr for the Gawala kadr's events and Gawala Sessions. Preparation Meetings have no tasks.
+ */
+export function canAddTasks(user, event) {
+  if (!user?.isActive || !event || event.type === 'preparation_meeting') return false;
+  if (canManageEvent(user, event)) return true;
+  return user.team === 'Gawala' && eventKadr(event) === 'Gawala';
+}
+
+/** Kadr Leader Helpers do not see the attendance of events (their own attendance stays on their Profile). */
+export const canViewAttendance = (user) => Boolean(user?.isActive) && user.role !== ROLES.TEAM_LEADER_HELPER;
+
 /** A Gawala Session's tasks are only for the Gawala kadr: other kadrs do not see them. */
 export function canSeeTasks(user, event) {
   if (event?.type !== 'gawala_session') return true;

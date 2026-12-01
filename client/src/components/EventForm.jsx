@@ -31,7 +31,7 @@ export default function EventForm({ event, defaultTeam, onClose, onSaved }) {
     return teamsFor(t.id).length > 0;
   });
   const firstType = types[0]?.id || 'other';
-  const locked = Boolean(event?.attendanceSummary?.taken); // type and team are fixed once attendance is taken
+  const locked = Boolean(event?.attendanceTaken ?? event?.attendanceSummary?.taken); // type and team are fixed once attendance is taken
 
   const [form, setForm] = useState({
     title: event?.title || '',

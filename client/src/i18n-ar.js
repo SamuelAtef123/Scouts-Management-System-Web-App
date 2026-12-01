@@ -540,4 +540,5 @@ export const AR = {
   'Only the Database / Attendance team can save the attendance file': 'فريق البيانات / الحضور فقط يمكنه حفظ ملف الحضور',
   'Google Drive is not set up, so the file cannot be saved': 'لم يتم إعداد Google Drive، لذلك لا يمكن حفظ الملف',
   'The file is already being made, try again in a minute': 'جارٍ إنشاء الملف بالفعل، حاول مرة أخرى بعد دقيقة',
+  'Kadr Leader Helpers cannot view attendance': 'مساعدو قادة الكدر لا يمكنهم الاطلاع على الحضور',
 };
