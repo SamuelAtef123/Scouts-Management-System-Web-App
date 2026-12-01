@@ -37,7 +37,7 @@ The app is designed for phones first and also works on a computer.
 | Kadr Leader Helper (the rest) | Their own kadr | Only the events they created | Their own kadr |
 
 - **Editing and deleting an event, and adding, editing and deleting its tasks**, is only for the person who created the event, the Kadr Leader of its kadr (the Gawala Kadr Leader for a Gawala Session), the Group Leader and the Group Leader Helpers. Everyone else sees the event and its tasks without the edit buttons. The person a task is assigned to still changes its status and uploads its files.
-- **Gawala events:** any member of the Gawala kadr can also **add** tasks to the Gawala kadr's events and to Gawala Sessions, even ones they didn't create (editing and deleting those tasks stays with the people above).
+- **Gawala events:** any member of the Gawala kadr can also **add** tasks to the Gawala kadr's events and to Gawala Sessions, even ones they didn't create. They can edit or delete the tasks **they added**, but never other people's events or tasks.
 - The Group Leader, Group Leader Helpers and the 5 Database / Attendance members belong to the Gawala kadr.
 
 The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group Leader Helpers, 5 Database / Attendance members and 5 Kadr Leaders (one per kadr); Kadr Leader Helpers have no limit. Adding a member, changing a role or kadr, or re-activating an account beyond that is refused (deactivate the old account first); full roles show "(full)" in the member form.
@@ -65,13 +65,13 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
 
 | Event type | Whose attendance is taken |
 | --- | --- |
-| Kadr Session | Members of that event's kadr only (not offered for Gawala: its session is the Gawala Session) |
-| Preparation Meeting | Members of that event's kadr only |
-| Gawala Session | Members of all kadrs, grouped by kadr |
+| Kadr Session | Members of that event's kadr, plus the Database / Attendance member who takes its attendance (not offered for Gawala: its session is the Gawala Session) |
+| Preparation Meeting | Members of that event's kadr, plus its Database / Attendance member |
+| Gawala Session | Members of all kadrs, grouped by kadr (the Database / Attendance members are listed once, under Gawala, where they belong) |
 | Others | No attendance |
 
 - Roles only decide permissions. Kadr membership decides who is on an attendance sheet, so every member belongs to a kadr. The Group Leader, Helpers and the Database team belong to the Gawala kadr; on its first start, the server moves anyone without a kadr into Gawala.
-- Before a kadr's section is first saved, it lists the kadr's current members. On that first save the list is fixed, so later kadr changes don't alter past sheets. After attendance is taken, the event's type and kadr can't be changed.
+- Before a kadr's section is first saved, it lists the kadr's current members (and its Database / Attendance member). On that first save the list is fixed, so later kadr changes don't alter past sheets. After attendance is taken, the event's type and kadr can't be changed.
 - Who records attendance: **only the 5 Database / Attendance team members, each for one assigned kadr**. Nobody else can record it, including the Group Leader.
 - Who sees an event's attendance (the sheet and the counts): everyone except **Kadr Leader Helpers**. They only see their own attendance %, on their Profile.
   - The 2 privileged Database members (`michael.gamil`, `ramez.samy`) can also take and correct **every** kadr's attendance, on any event.

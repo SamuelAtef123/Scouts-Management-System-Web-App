@@ -7,7 +7,7 @@ import { removeMaterial } from '../services/storage.js';
 import { inBackground, notifyEventCreated } from '../services/notify.js';
 import { User } from '../models/User.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
-import { attendanceWindow, canAddTasks, canBeAssigned, canCreateEvent, canManageEvent, canViewAttendance, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
+import { assignedRecorders, attendanceWindow, canAddTasks, canBeAssigned, canCreateEvent, canManageEvent, canViewAttendance, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
 import { ATTENDANCE_EVENT_TYPES, ATTENDANCE_STATUSES, EVENT_TYPES, GROUP_EVENT_TYPES, TEAMS } from '../constants.js';
 
 const router = Router();
@@ -283,9 +283,16 @@ router.delete(
 
 const teamOrder = (team) => TEAMS.indexOf(team);
 
-/** Current active members of a team, for a section that has not been taken yet. */
-function currentMembers(team) {
-  return User.find({ isActive: true, team }).select('name username team').sort({ name: 1 }).lean();
+/**
+ * Current active members of a team, for a section that has not been taken yet. On a kadr's own events
+ * the Database/Attendance member who takes its attendance is listed too. On a Gawala Session (every kadr)
+ * they stay only in the Gawala part, where they belong, so nobody is listed twice.
+ */
+function currentMembers(team, event) {
+  const filter = event.type === 'gawala_session'
+    ? { isActive: true, team }
+    : { isActive: true, $or: [{ team }, { role: 'database_team', username: { $in: assignedRecorders(team) } }] };
+  return User.find(filter).select('name username team role').sort({ name: 1 }).lean();
 }
 
 async function attendanceSheet(event, user) {
@@ -304,7 +311,7 @@ async function attendanceSheet(event, user) {
         .filter((a) => a.team === team && a.user) // a.user is null if the account was deleted
         .map((a) => ({ user: a.user.toJSON(), team, status: a.status }));
     } else {
-      rows = (await currentMembers(team)).map((u) => ({ user: u, team, status: null }));
+      rows = (await currentMembers(team, event)).map((u) => ({ user: u, team, status: null }));
     }
     rows.sort((a, b) => a.user.name.localeCompare(b.user.name));
     sections.push({
@@ -369,7 +376,7 @@ router.put(
       const log = event.attendanceTeams.find((t) => t.team === team);
       if (!log) {
         // First time for this team: its member list is fixed from team membership right now.
-        const members = await currentMembers(team);
+        const members = await currentMembers(team, event);
         for (const u of members) {
           event.attendance.push({ user: u._id, team, status: statusByUser.get(u._id.toString()) || 'absent' });
         }

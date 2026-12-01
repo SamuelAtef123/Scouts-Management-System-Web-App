@@ -183,7 +183,7 @@ async function icon(name, color = 'FFFFFF') {
     [b('Kadr Leader Helper (about 47)'), 'Own events', no('No'), no('Own % only'), no('No')],
   ];
   s.addTable(rows, { x: 0.6, y: 1.4, w: 12.1, colW: [3.0, 2.7, 2.0, 2.4, 2.0], fontSize: 13, color: HEX.ink, border: { type: 'solid', pt: 0.75, color: HEX.border }, fill: { color: 'FFFFFF' }, rowH: 0.56, valign: 'middle', margin: [0.04, 0.1, 0.04, 0.1], objectName: 'roles table' });
-  s.addText([R('Only an event’s creator, its Kadr Leader, the Group Leader and Helpers edit or delete it and add tasks; the assignee uploads files and sets the status.', { bullet: true, breakLine: true }), R('Which kadr each Database member covers is fixed in the system, not chosen in the app.', { bullet: true })], { x: 0.6, y: 5.55, w: 12.1, h: 0.9, fontSize: 14, color: HEX.ink, paraSpaceAfter: 4, isTextBox: true, margin: 0 });
+  s.addText([R('Only an event’s creator, its Kadr Leader, the Group Leader and Helpers edit or delete it; whoever adds a task can edit it; the assignee uploads files and sets the status.', { bullet: true, breakLine: true }), R('Which kadr each Database member covers is fixed in the system, not chosen in the app.', { bullet: true })], { x: 0.6, y: 5.55, w: 12.1, h: 0.9, fontSize: 14, color: HEX.ink, paraSpaceAfter: 4, isTextBox: true, margin: 0 });
 
   // ===== 5. Event types =====
   s = pres.addSlide({ masterName: 'Content', sectionTitle: 'Roles and permissions' });
@@ -201,7 +201,7 @@ async function icon(name, color = 'FFFFFF') {
     s.addText(t, { x: x + 0.3, y: 2.8, w: 2.4, h: 0.5, fontSize: 19, bold: true, color: HEX.ink, isTextBox: true, margin: 0 });
     s.addText([R('Belongs to', { fontSize: 11, color: HEX.muted, breakLine: true }), R(belongs, { fontSize: 14, bold: true, breakLine: true }), R(' ', { fontSize: 6, breakLine: true }), R('Attendance sheet', { fontSize: 11, color: HEX.muted, breakLine: true }), R(sheet, { fontSize: 14, bold: true, breakLine: true }), R(' ', { fontSize: 6, breakLine: true }), R(tasks, { fontSize: 14, color: c, bold: true })], { x: x + 0.3, y: 3.4, w: 2.4, h: 2.0, color: HEX.ink, valign: 'top', isTextBox: true, margin: 0 });
   });
-  s.addText('A Kadr Session or Preparation Meeting is taken by the Database member of that kadr; a Gawala Session only by the one assigned to Gawala. Any Gawala member creates Gawala Sessions and adds tasks to Gawala events; only Gawala sees their tasks.', { x: 0.6, y: 5.85, w: 12.1, h: 0.6, fontSize: 14, color: HEX.ink, isTextBox: true, margin: 0 });
+  s.addText('A Kadr Session or Preparation Meeting lists its kadr and that kadr’s Database member, who takes it; a Gawala Session only by the one assigned to Gawala. Any Gawala member creates Gawala Sessions and adds tasks to Gawala events; only Gawala sees their tasks.', { x: 0.6, y: 5.85, w: 12.1, h: 0.6, fontSize: 14, color: HEX.ink, isTextBox: true, margin: 0 });
 
   // ===== 6. Getting started =====
   pres.addSection({ title: 'User guide' });

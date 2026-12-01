@@ -164,6 +164,22 @@ export function canAddTasks(user, event) {
   return user.team === 'Gawala' && eventKadr(event) === 'Gawala';
 }
 
+/**
+ * Can edit or delete this task: whoever manages its event (see canManageEvent), and the person who added
+ * the task (for example a Gawala member who added it to someone else's Gawala event). Nobody else, Gawala
+ * members included, changes other people's events or tasks.
+ */
+export function canManageTask(user, task, event) {
+  if (canManageEvent(user, event)) return true;
+  return Boolean(task?.createdBy) && idOf(task.createdBy) === idOf(user?._id) && canAddTasks(user, event);
+}
+
+/**
+ * The Database/Attendance members listed on a kadr's attendance sheet besides its own members: the one who
+ * takes that kadr's attendance. (They belong to Gawala, so they are on Gawala's part of Gawala Sessions.)
+ */
+export const assignedRecorders = (team) => Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([, t]) => t === team).map(([u]) => u);
+
 /** Kadr Leader Helpers do not see the attendance of events (their own attendance stays on their Profile). */
 export const canViewAttendance = (user) => Boolean(user?.isActive) && user.role !== ROLES.TEAM_LEADER_HELPER;
 

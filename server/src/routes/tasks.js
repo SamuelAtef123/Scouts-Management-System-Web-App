@@ -6,7 +6,7 @@ import { Event } from '../models/Event.js';
 import { User } from '../models/User.js';
 import { loadEvent } from './events.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
-import { canBeAssigned, canManageEvent, canReviewMaterials, reviewTaskFilter } from '../utils/access.js';
+import { canBeAssigned, canManageEvent, canManageTask, canReviewMaterials, reviewTaskFilter } from '../utils/access.js';
 import { approveMaterial, readMaterial, storeMaterial, removeMaterial } from '../services/storage.js';
 import { inBackground, notifyFileReviewed, notifyTaskAssigned } from '../services/notify.js';
 import { ALLOWED_MATERIAL_TYPES, TASK_STATUSES } from '../constants.js';
@@ -46,7 +46,7 @@ export function taskForClient(task, user, event) {
   json.canReview = canReview;
   // Edit or delete it: whoever manages its event (the event comes populated, or is passed in).
   const ev = event || (task.event?.type ? task.event : null);
-  json.canManage = ev ? canManageEvent(user, ev) : false;
+  json.canManage = ev ? canManageTask(user, json, ev) : false;
   json.materials = (json.materials || []).map((m) => {
     const status = m.reviewStatus || 'approved';
     if (status === 'approved') return { ...m, reviewStatus: status, fileId: undefined, canOpen: true };
@@ -147,7 +147,7 @@ router.get(
   '/:id',
   asyncHandler(async (req, res) => {
     const task = await loadTask(req.params.id);
-    if (!isAssignee(task, req.user) && !canManageEvent(req.user, await eventOf(task))) throw notFound('Task not found');
+    if (!isAssignee(task, req.user) && !canManageTask(req.user, task, await eventOf(task))) throw notFound('Task not found');
     await sendTask(res, task._id, req.user);
   })
 );
@@ -179,7 +179,7 @@ router.put(
   asyncHandler(async (req, res) => {
     const task = await loadTask(req.params.id);
     const event = await eventOf(task);
-    const manager = canManageEvent(req.user, event);
+    const manager = canManageTask(req.user, task, event);
     let assignedTo = null; // the event, when the task gets a new assignee
     if (!manager && !isAssignee(task, req.user)) throw forbidden('You cannot edit this task');
 
@@ -221,7 +221,7 @@ router.delete(
   '/:id',
   asyncHandler(async (req, res) => {
     const task = await loadTask(req.params.id);
-    if (!canManageEvent(req.user, await eventOf(task))) throw forbidden(NOT_YOURS);
+    if (!canManageTask(req.user, task, await eventOf(task))) throw forbidden(NOT_YOURS);
     // Approved materials stay in Google Drive as an archive; files still waiting for review are deleted.
     await Promise.all(task.materials.filter((m) => m.reviewStatus === 'pending').map(removeMaterial));
     await task.deleteOne();

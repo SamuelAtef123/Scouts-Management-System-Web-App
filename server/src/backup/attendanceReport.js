@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs';
 import { Event } from '../models/Event.js';
 import { User } from '../models/User.js';
 import { TEAMS } from '../constants.js';
+import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
 
 /*
  * The attendance workbook: ONE sheet with the kadrs one under another. For each kadr:
@@ -10,6 +11,8 @@ import { TEAMS } from '../constants.js';
  * In each cell 1 = present, 0 = absent, "-" = excused, empty = not on that event's sheet.
  * The percentages are worked out as in the app: present ÷ (present + absent), overall and for each
  * event type; for Gawala members a Gawala Session also counts as their Kadr Session (once overall).
+ * A Database/Attendance member is listed under the kadr they take attendance for too; a member listed
+ * under two kadrs shows the same percentages in both (all their attendance in the file, as in the app).
  * Used for the monthly file (all attendance so far) and the year-to-date file (`from` 1 January).
  */
 const KADR_AR = { Ashbal: 'أشبال', Zahrat: 'زهرات', Kashafeen: 'كشافين', Morshedat: 'مرشدات', Gawala: 'جوالة' };
@@ -51,7 +54,7 @@ export async function buildAttendanceWorkbook(now = new Date(), { from } = {}) {
     .select('title type team startDate attendance attendanceTeams')
     .sort({ startDate: 1 })
     .lean();
-  const users = await User.find({}).select('name team isActive').lean();
+  const users = await User.find({}).select('name username role team isActive').lean();
   const byId = new Map(users.map((u) => [String(u._id), u]));
 
   const wb = new ExcelJS.Workbook();
@@ -62,12 +65,32 @@ export async function buildAttendanceWorkbook(now = new Date(), { from } = {}) {
   ws.addRow([`${period}  ·  1 = present, 0 = absent, - = excused  ·  % = present ÷ (present + absent)`]).font = { italic: true, color: { argb: 'FF6B7190' } };
   ws.addRow([]);
 
+  // Each member's 4 percentages, from all their attendance in the file (any kadr's part of any event).
+  const ratesOf = new Map();
+  for (const e of events) {
+    for (const a of e.attendance) {
+      const key = String(a.user);
+      const c = ratesOf.get(key) || {};
+      const add = (k) => {
+        c[k] ??= { present: 0, absent: 0 };
+        if (a.status !== 'excused') c[k][a.status] += 1;
+      };
+      add('all');
+      add(e.type);
+      // A Gawala Session is also the Gawala kadr's own meeting.
+      if (e.type === 'gawala_session' && a.team === 'Gawala') add('team_session');
+      ratesOf.set(key, c);
+    }
+  }
+
   let memberCount = 0;
   let widest = 1;
   for (const team of TEAMS) {
     const teamEvents = events.filter((e) => e.attendanceTeams.some((t) => t.team === team));
     // Everyone on this kadr's sheets, plus today's active members of the kadr (they may have none yet).
-    const ids = new Set(users.filter((u) => u.isActive && u.team === team).map((u) => String(u._id)));
+    // ... and the Database/Attendance member who takes this kadr's attendance.
+    const recorder = (u) => u.role === 'database_team' && ATTENDANCE_ASSIGNMENTS[u.username] === team;
+    const ids = new Set(users.filter((u) => u.isActive && (u.team === team || recorder(u))).map((u) => String(u._id)));
     for (const e of teamEvents) for (const a of e.attendance) if (a.team === team) ids.add(String(a.user));
     const members = [...ids].map((id) => byId.get(id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
     const nEv = teamEvents.length;
@@ -102,19 +125,10 @@ export async function buildAttendanceWorkbook(now = new Date(), { from } = {}) {
     second.height = 60;
 
     for (const m of members) {
-      const counts = { all: { present: 0, absent: 0 } };
-      const add = (key, status) => {
-        counts[key] ??= { present: 0, absent: 0 };
-        if (status !== 'excused') counts[key][status] += 1;
-      };
+      const counts = ratesOf.get(String(m._id)) || {};
       const cells = teamEvents.map((e) => {
         const row = e.attendance.find((a) => a.team === team && String(a.user) === String(m._id));
-        if (!row) return '';
-        add('all', row.status);
-        add(e.type, row.status);
-        // A Gawala Session is also the Gawala kadr's own meeting.
-        if (e.type === 'gawala_session' && team === 'Gawala') add('team_session', row.status);
-        return MARK[row.status];
+        return row ? MARK[row.status] : '';
       });
       const line = ws.addRow([m.name + (m.isActive ? '' : ' (inactive)'), ...cells, ...RATES.map(([key]) => rate(counts[key]))]);
       line.eachCell({ includeEmpty: true }, (c, col) => {
