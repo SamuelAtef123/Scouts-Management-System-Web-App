@@ -36,6 +36,13 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Nothing may make the page wider than the phone (zooming out would show it, especially on iPhone).
+     On html this stays the page's own scrolling, so the sticky top bar keeps working. */
+  overflow-x: hidden;
+}
+
+body {
+  overflow-x: clip;
 }
 
 body {

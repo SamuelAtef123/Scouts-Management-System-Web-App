@@ -25,6 +25,31 @@ if (typeof window !== 'undefined') {
   });
 }
 
+/**
+ * A phone keeps the app from its home screen open in the background for days, so after an update it
+ * would go on showing the old version. When the app comes back to the screen, it checks (at most every
+ * few minutes) whether the site has a newer version and reloads, unless a form is open.
+ */
+export function watchForNewVersion() {
+  const current = document.querySelector('script[type="module"][src*="/assets/"]')?.getAttribute('src');
+  if (!current) return; // the development server
+  let lastCheck = Date.now();
+  const check = async () => {
+    if (document.visibilityState !== 'visible' || Date.now() - lastCheck < 5 * 60 * 1000) return;
+    lastCheck = Date.now();
+    try {
+      const html = await (await fetch('/', { cache: 'no-store' })).text();
+      const latest = html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)?.[1] || html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
+      const busy = document.querySelector('.modal') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if (latest && latest !== current && !busy) window.location.reload();
+    } catch {
+      /* offline: try again next time */
+    }
+  };
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('focus', check);
+}
+
 export function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
