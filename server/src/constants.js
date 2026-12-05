@@ -17,8 +17,8 @@ export const ROLES = {
   DATABASE_TEAM: 'database_team',
   TEAM_LEADER: 'team_leader',
   TEAM_LEADER_HELPER: 'team_leader_helper',
-  // A member who is neither Kadr Leader nor Helper (Morsha7een): sees their kadr's events and does the
-  // tasks assigned to them; creates no events.
+  // A member who is neither Kadr Leader nor Helper (Morsha7een): like a Kadr Leader Helper, creates
+  // Kadr Sessions for their kadr and manages the ones they created; does the tasks assigned to them.
   TEAM_MEMBER: 'team_member',
 };
 

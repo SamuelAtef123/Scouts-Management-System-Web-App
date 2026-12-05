@@ -546,7 +546,6 @@ export const AR = {
   'e.g. Great work, thank you!': 'مثلًا: شغل ممتاز، شكرًا!',
   'Kadr Member': 'عضو كدر',
   '{team} Kadr Member': 'عضو كدر {team}',
-  "You see the {team} kadr's events and do the tasks assigned to you.": 'ترى أحداث كدر {team} وتنفّذ المهام المسندة إليك.',
   'Morsha7een events can only be Kadr Sessions or Preparation Meetings': 'أحداث المرشحين تكون جلسات كدر أو اجتماعات تحضيرية فقط',
   'Kadr Members belong to the Morsha7een kadr': 'أعضاء الكدر ينتمون إلى كدر المرشحين',
 };

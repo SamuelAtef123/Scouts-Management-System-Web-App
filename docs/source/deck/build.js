@@ -181,7 +181,7 @@ async function icon(name, color = 'FFFFFF') {
     [b('Database / Attendance, others (3)'), 'Own events', no('No'), yes('Takes it for one fixed kadr'), 'View, add, edit their kadr'],
     [b('Kadr Leader (6)'), 'Every event of own kadr', yes('Own kadr'), no('View only'), 'View own kadr, give badges'],
     [b('Kadr Leader Helper (about 47)'), 'Own events', no('No'), no('Own % only'), no('No')],
-    [b('Kadr Member (Morsha7een)'), 'None; does assigned tasks', no('No'), no('Own % only'), no('No')],
+    [b('Kadr Member (Morsha7een)'), 'Own events', no('No'), no('Own % only'), no('No')],
   ];
   s.addTable(rows, { x: 0.6, y: 1.4, w: 12.1, colW: [3.0, 2.7, 2.0, 2.4, 2.0], fontSize: 13, color: HEX.ink, border: { type: 'solid', pt: 0.75, color: HEX.border }, fill: { color: 'FFFFFF' }, rowH: 0.49, valign: 'middle', margin: [0.04, 0.1, 0.04, 0.1], objectName: 'roles table' });
   s.addText([R('Only an event’s creator, its Kadr Leader, the Group Leader and Helpers edit or delete it; whoever adds a task can edit it; the assignee uploads files and sets the status.', { bullet: true, breakLine: true }), R('Which kadr each Database member covers is fixed in the system, not chosen in the app.', { bullet: true })], { x: 0.6, y: 5.55, w: 12.1, h: 0.9, fontSize: 14, color: HEX.ink, paraSpaceAfter: 4, isTextBox: true, margin: 0 });

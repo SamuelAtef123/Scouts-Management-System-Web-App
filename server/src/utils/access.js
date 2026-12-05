@@ -141,8 +141,7 @@ export function eventKadr(event) {
  * A Gawala kadr session is a Gawala Session, so "Kadr Session" is not offered for Gawala.
  */
 export function canCreateEvent(user, type, team) {
-  // Kadr Members (Morsha7een) create no events.
-  if (!user?.isActive || user.role === ROLES.TEAM_MEMBER) return false;
+  if (!user?.isActive) return false;
   if (type === 'gawala_session') return hasGlobalAccess(user) || user.team === 'Gawala';
   if (type === 'preparation_meeting') return canManagePreparation(user, team);
   return canManageTeam(user, team);

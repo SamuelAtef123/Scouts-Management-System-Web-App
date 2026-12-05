@@ -205,9 +205,7 @@ export default function Profile() {
         <p className="profile-access">
           {['scout_leader', 'scout_leader_helper'].includes(user.role)
             ? tr('You can create, change and delete events and tasks of every kadr and of the whole group.')
-            : user.role === 'team_member'
-              ? tr("You see the {team} kadr's events and do the tasks assigned to you.", { team: teamName(user.team) })
-              : user.role === 'team_leader'
+            : user.role === 'team_leader'
               ? tr('You can create events for the {team} kadr, and change any of its events and their tasks.', { team: teamName(user.team) })
               : user.permissions.allTeams
                 ? tr('You can create events for every kadr, and change the ones you created and their tasks.')

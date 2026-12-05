@@ -35,7 +35,7 @@ The app is designed for phones first and also works on a computer.
 | Database / Attendance team, others (3 of 5) | Their own kadr | Only the events they created | Their own kadr |
 | Kadr Leader (6, one per kadr) | Their own kadr | **Every** event of their kadr | Their own kadr |
 | Kadr Leader Helper | Their own kadr | Only the events they created | Their own kadr |
-| Kadr Member (Morsha7een only) | No events | None (they do the tasks assigned to them) | Their own kadr |
+| Kadr Member (Morsha7een only) | Their own kadr (Kadr Sessions) | Only the events they created | Their own kadr |
 
 - **Editing and deleting an event, and adding, editing and deleting its tasks**, is only for the person who created the event, the Kadr Leader of its kadr (the Gawala Kadr Leader for a Gawala Session), the Group Leader and the Group Leader Helpers. Everyone else sees the event and its tasks without the edit buttons. The person a task is assigned to still changes its status and uploads its files.
 - **Gawala events:** any member of the Gawala kadr can also **add** tasks to the Gawala kadr's events and to Gawala Sessions, even ones they didn't create. They can edit or delete the tasks **they added**, but never other people's events or tasks.
@@ -88,7 +88,7 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
 Kadrs: Ashbal (أشبال), Zahrat (زهرات), Kashafeen (كشافين), Morshedat (مرشدات), Gawala (جوالة) and Morsha7een (مرشحين). Each kadr has its own colour.
 
 **Morsha7een (candidates)** stand apart from the rest of the group:
-- Members: a Kadr Leader, Kadr Leader Helpers and **Kadr Members** (a role only this kadr has). Kadr Members see their kadr's events, are assigned tasks and upload their files, and see their own attendance; they create no events and do not see events' attendance.
+- Members: a Kadr Leader, Kadr Leader Helpers and **Kadr Members** (a role only this kadr has). Like Kadr Leader Helpers, Kadr Members create their kadr's Kadr Sessions and edit the ones they created (and their tasks), are assigned tasks and upload their files, and see their own attendance; they do not see events' attendance.
 - Events: only **Kadr Sessions** and **Preparation Meetings**. They are seen only by Morsha7een, the Group Leader and Helpers and the 2 privileged Database members (Ramez and Michael), who also take their attendance and are notified of their new events.
 - They are not part of Gawala Sessions or whole-group events: they don't see them, aren't on their attendance sheets, aren't notified, and can't be assigned their tasks.
 

@@ -21,8 +21,6 @@ export default function Events() {
   // Teams whose events this user sees (a Database/Attendance member also sees the team they take attendance for).
   const myTeams = user.permissions.teams || [user.team];
   const filterTeams = TEAMS.filter((t) => myTeams.includes(t.id));
-  // Kadr Members (Morsha7een) see their kadr's events but create none.
-  const canCreate = user.role !== 'team_member';
 
   const query = `/events?when=${when}${team ? `&team=${team}` : ''}`;
   const { data, error, loading, reload } = useApi(query);
@@ -58,11 +56,9 @@ export default function Events() {
                   ? tr('{teams} kadrs, and whole-group events', { teams: myTeams.map(teamName).join(tr(' and ')) })
                   : tr('{team} kadr, and whole-group events', { team: teamName(myTeams[0]) })}</p>
         </div>
-        {canCreate && (
-          <button className="btn btn-primary desktop-only" onClick={() => setCreating(true)}>
-            <Plus size={18} /> {tr('New event')}
-          </button>
-        )}
+        <button className="btn btn-primary desktop-only" onClick={() => setCreating(true)}>
+          <Plus size={18} /> {tr('New event')}
+        </button>
       </header>
 
       <div className="segmented segmented-lg" role="tablist">
@@ -130,11 +126,9 @@ export default function Events() {
         ))
       )}
 
-      {canCreate && (
       <button className="fab" onClick={() => setCreating(true)} aria-label={tr('New event')}>
         <Plus size={26} />
       </button>
-      )}
 
       {creating && (
         <EventForm
