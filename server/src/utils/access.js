@@ -159,14 +159,19 @@ export function canManageEvent(user, event) {
   return user.role === ROLES.TEAM_LEADER && Boolean(kadr) && user.team === kadr;
 }
 
+// Kadrs where any member adds tasks to any of the kadr's events (not only the event's creator).
+const OPEN_TASK_TEAMS = ['Gawala', ...SEPARATE_TEAMS];
+
 /**
- * Can add tasks to this event: whoever manages it (see canManageEvent), and also any member of the Gawala
- * kadr for the Gawala kadr's events and Gawala Sessions. Preparation Meetings have no tasks.
+ * Can add tasks to this event: whoever manages it (see canManageEvent), and also any member of the kadr
+ * for the Gawala kadr's events and Gawala Sessions, and for Morsha7een's events. Preparation Meetings
+ * have no tasks.
  */
 export function canAddTasks(user, event) {
   if (!user?.isActive || !event || event.type === 'preparation_meeting') return false;
   if (canManageEvent(user, event)) return true;
-  return user.team === 'Gawala' && eventKadr(event) === 'Gawala';
+  const kadr = eventKadr(event);
+  return OPEN_TASK_TEAMS.includes(kadr) && user.team === kadr;
 }
 
 /**
