@@ -88,7 +88,7 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
 Kadrs: Ashbal (أشبال), Zahrat (زهرات), Kashafeen (كشافين), Morshedat (مرشدات), Gawala (جوالة) and Morsha7een (مرشحين). Each kadr has its own colour.
 
 **Morsha7een (candidates)** stand apart from the rest of the group:
-- Members: a Kadr Leader, Kadr Leader Helpers and **Kadr Members** (a role only this kadr has). Like Kadr Leader Helpers, Kadr Members create their kadr's Kadr Sessions and edit the ones they created (and their tasks), are assigned tasks and upload their files, and see their own attendance; they do not see events' attendance.
+- Members: a Kadr Leader, Kadr Leader Helpers and **Kadr Members** (a role only this kadr has: in **Add member** it appears once the kadr is Morsha7een). Like Kadr Leader Helpers, Kadr Members create their kadr's Kadr Sessions and edit the ones they created (and their tasks), are assigned tasks and upload their files, and see their own attendance; they do not see events' attendance.
 - Events: **Kadr Sessions** (created by anyone in the kadr), **Preparation Meetings** (their Kadr Leader) and **Others** (their Kadr Leader and Helpers); no Gawala Sessions. They are seen only by Morsha7een, the Group Leader and Helpers and the 2 privileged Database members (Ramez and Michael), who also take their attendance and are notified of their new events.
 - They are not part of Gawala Sessions or whole-group events: they don't see them, aren't on their attendance sheets, aren't notified, and can't be assigned their tasks.
 

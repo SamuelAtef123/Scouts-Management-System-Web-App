@@ -20,9 +20,7 @@ function MemberForm({ member, members = [], onClose, onSaved }) {
   // The 3 non-privileged Database members manage only their assigned team, and only these roles.
   const limited = !user.permissions.allTeams;
   const allTeamOptions = TEAMS.filter((t) => (user.permissions.memberTeams || []).includes(t.id));
-  // Kadr Members (plain members) exist only in Morsha7een, and only privileged managers add them.
-  const memberRoleOk = allTeamOptions.some((t) => MEMBER_ROLE_TEAMS.includes(t.id));
-  const roleOptions = (limited ? ROLES.filter((r) => ['team_leader', 'team_leader_helper'].includes(r.id)) : ROLES).filter((r) => r.id !== 'team_member' || memberRoleOk || member?.role === 'team_member');
+  const baseRoles = limited ? ROLES.filter((r) => ['team_leader', 'team_leader_helper'].includes(r.id)) : ROLES;
   const [form, setForm] = useState({
     name: member?.name || '',
     username: member?.username || '',
@@ -37,7 +35,13 @@ function MemberForm({ member, members = [], onClose, onSaved }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
-  const teamOptions = form.role === 'team_member' ? allTeamOptions.filter((t) => MEMBER_ROLE_TEAMS.includes(t.id)) : allTeamOptions;
+  const teamOptions = allTeamOptions;
+  // "Kadr Member" is only offered once the kadr is Morsha7een: the other kadrs have no plain members.
+  const roleOptions = baseRoles.filter((r) => r.id !== 'team_member' || MEMBER_ROLE_TEAMS.includes(form.team));
+  const pickTeam = (e) => {
+    const team = e.target.value;
+    setForm((f) => ({ ...f, team, role: f.role === 'team_member' && !MEMBER_ROLE_TEAMS.includes(team) ? 'team_leader_helper' : f.role }));
+  };
   // Other active accounts, to show which roles are full.
   const others = members.filter((m) => m.isActive && m._id !== member?._id);
   const isFull = (role) => ROLE_LIMITS[role] !== undefined && others.filter((m) => m.role === role).length >= ROLE_LIMITS[role];
@@ -92,6 +96,16 @@ function MemberForm({ member, members = [], onClose, onSaved }) {
           <input type="email" dir="ltr" value={form.email} onChange={set('email')} maxLength={120} autoCapitalize="none" autoComplete="off" />
         </Field>
         <div className="form-row">
+          <Field label={tr('Kadr')} hint={tr('Decides whose attendance sheet they appear on')}>
+            <select value={form.team} onChange={pickTeam} required>
+              <option value="">{tr('Choose a kadr')}</option>
+              {teamOptions.map((t) => (
+                <option key={t.id} value={t.id} lang="ar">
+                  {t.arabic}
+                </option>
+              ))}
+            </select>
+          </Field>
           <Field label={tr('Role')}>
             <select
               value={form.role}
@@ -99,8 +113,7 @@ function MemberForm({ member, members = [], onClose, onSaved }) {
                 const role = e.target.value;
                 // Scouts Leader, Helpers and the Database team belong to the Gawala team.
                 const gawala = ['scout_leader', 'scout_leader_helper', 'database_team'].includes(role);
-                // Kadr Members belong to Morsha7een.
-                setForm((f) => ({ ...f, role, team: role === 'team_member' ? MEMBER_ROLE_TEAMS[0] : gawala && !f.team ? 'Gawala' : f.team }));
+                setForm((f) => ({ ...f, role, team: gawala && !f.team ? 'Gawala' : f.team }));
               }}
               disabled={isSelf}
             >
@@ -112,16 +125,6 @@ function MemberForm({ member, members = [], onClose, onSaved }) {
                   </option>
                 );
               })}
-            </select>
-          </Field>
-          <Field label={tr('Kadr')} hint={tr('Decides whose attendance sheet they appear on')}>
-            <select value={form.team} onChange={set('team')} required>
-              <option value="">{tr('Choose a kadr')}</option>
-              {teamOptions.map((t) => (
-                <option key={t.id} value={t.id} lang="ar">
-                  {t.arabic}
-                </option>
-              ))}
             </select>
           </Field>
         </div>
