@@ -6,7 +6,7 @@ import { attendanceRates, attendanceStats } from './stats.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
 import { TEAM_LEVEL_ROLES, assigneeFilter, canAddTasks, canSeeEvent, canViewMembers, hasGlobalAccess, memberTeams } from '../utils/access.js';
 import { Event } from '../models/Event.js';
-import { ROLES, ROLE_LIMITS, ROLE_VALUES, TEAMS } from '../constants.js';
+import { MEMBER_ROLE_TEAMS, ROLES, ROLE_LIMITS, ROLE_VALUES, TEAMS } from '../constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
 import { normalizePhone } from '../utils/phone.js';
 import { normalizeEmail } from '../utils/email.js';
@@ -56,7 +56,7 @@ const LIMIT_MESSAGES = {
   scout_leader: 'There can only be 1 active Group Leader. Deactivate the current one first.',
   scout_leader_helper: 'There can only be 2 active Group Leader Helpers. Deactivate one first.',
   database_team: 'There can only be 5 active Database / Attendance members. Deactivate one first.',
-  team_leader: 'There can only be 5 active Kadr Leaders. Deactivate one first.',
+  team_leader: 'There can only be 6 active Kadr Leaders. Deactivate one first.',
 };
 
 /** Keeps the number of active accounts per role within ROLE_LIMITS (and one Kadr Leader per kadr). */
@@ -75,6 +75,8 @@ function checkRoleTeam(user) {
   // Everyone belongs to a team: it decides whose attendance sheet they appear on.
   // Scouts Leader, Helpers and the Database team are normally in the Gawala team.
   if (!user.team) throw badRequest('Choose the kadr this member belongs to');
+  // Plain Kadr Members exist only in Morsha7een.
+  if (user.role === ROLES.TEAM_MEMBER && !MEMBER_ROLE_TEAMS.includes(user.team)) throw badRequest('Kadr Members belong to the Morsha7een kadr');
 }
 
 /**

@@ -21,7 +21,7 @@ import { LOCAL_UPLOAD_DIR, isDriveEnabled } from './services/storage.js';
 import { startAutoBackup } from './backup/auto.js';
 import { checkEmailSetup } from './services/mailer.js';
 import { checkPushSetup } from './services/push.js';
-import { TEAMS } from './constants.js';
+import { GROUP_TEAMS, TEAMS } from './constants.js';
 import { User } from './models/User.js';
 import { Task } from './models/Task.js';
 import { fixFileName } from './utils/fileName.js';
@@ -117,7 +117,8 @@ async function checkAttendanceAssignments() {
   if (bad.length) throw new Error(`attendanceAssignments.js: unknown team(s) ${bad.join(', ')}`);
   const dupes = teams.filter((t, i) => teams.indexOf(t) !== i);
   if (dupes.length) throw new Error(`attendanceAssignments.js: ${dupes.join(', ')} assigned to more than one member`);
-  const missingTeams = TEAMS.filter((t) => !teams.includes(t));
+  // Morsha7een's attendance is taken by the 2 privileged members, so it has no assigned member.
+  const missingTeams = GROUP_TEAMS.filter((t) => !teams.includes(t));
   if (missingTeams.length) console.warn(`Warning: nobody takes attendance for ${missingTeams.join(', ')} (see attendanceAssignments.js)`);
 
   const found = await User.find({ username: { $in: entries.map(([u]) => u) } }).select('username role isActive').lean();

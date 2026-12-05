@@ -1,7 +1,7 @@
 import { config } from '../config.js';
 import { User } from '../models/User.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
-import { ATTENDANCE_EVENT_TYPES } from '../constants.js';
+import { ATTENDANCE_EVENT_TYPES, SEPARATE_TEAMS } from '../constants.js';
 import { explain, sendEmail, sendToMany } from './mailer.js';
 import { sendPush } from './push.js';
 
@@ -14,7 +14,7 @@ import { sendPush } from './push.js';
  * email is only logged.
  */
 
-const KADR_AR = { Ashbal: 'أشبال', Zahrat: 'زهرات', Kashafeen: 'كشافين', Morshedat: 'مرشدات', Gawala: 'جوالة' };
+const KADR_AR = { Ashbal: 'أشبال', Zahrat: 'زهرات', Kashafeen: 'كشافين', Morshedat: 'مرشدات', Gawala: 'جوالة', Morsha7een: 'مرشحين' };
 const TYPE = {
   team_session: ['Kadr Session', 'جلسة كدر'],
   preparation_meeting: ['Preparation Meeting', 'اجتماع تحضيري'],
@@ -69,11 +69,14 @@ const note = (s, dir) => `💬 <i>${dir === 'rtl' ? `«${iso(s)}»` : `“${iso(
  *  Never the person who created it. */
 async function eventRecipients(event, creatorId) {
   const base = { isActive: true, _id: { $ne: creatorId } };
-  if (!event.team) return User.find(base).select('name email emailVerified');
+  // Whole-group events: everyone except Morsha7een, who do not see them.
+  if (!event.team) return User.find({ ...base, team: { $nin: SEPARATE_TEAMS } }).select('name email emailVerified');
+  // Morsha7een's attendance is taken by the 2 privileged Database members: they hear about its events.
+  const extra = SEPARATE_TEAMS.includes(event.team) ? [{ role: 'database_team', isPrivileged: true }] : [];
   const recorders = ATTENDANCE_EVENT_TYPES.includes(event.type)
     ? Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([, team]) => team === event.team).map(([u]) => u)
     : [];
-  return User.find({ ...base, $or: [{ team: event.team }, { username: { $in: recorders } }, { role: { $in: ['scout_leader', 'scout_leader_helper'] } }] }).select('name email emailVerified');
+  return User.find({ ...base, $or: [{ team: event.team }, { username: { $in: recorders } }, { role: { $in: ['scout_leader', 'scout_leader_helper'] } }, ...extra] }).select('name email emailVerified');
 }
 
 const canEmail = (p) => Boolean(p.email && p.emailVerified);
@@ -172,8 +175,8 @@ export async function notifyFileReviewed(task, material, reviewer, approved) {
       const tag = `file-${material._id}`;
       if (approved)
         return lang === 'ar'
-          ? { title: `✅ تم اعتماد ${material.fileName}`, body: `عاش! ${reviewer.name} اعتمد ملفك لمهمة ${task.title}.`, url, tag }
-          : { title: `✅ ${material.fileName} is approved`, body: `Nailed it! ${reviewer.name} approved your file for ${task.title}.`, url, tag };
+          ? { title: `✅ تم اعتماد ${material.fileName}`, body: material.reviewNote ? `${reviewer.name}: «${material.reviewNote}»` : `عاش! ${reviewer.name} اعتمد ملفك لمهمة ${task.title}.`, url, tag }
+          : { title: `✅ ${material.fileName} is approved`, body: material.reviewNote ? `${reviewer.name}: “${material.reviewNote}”` : `Nailed it! ${reviewer.name} approved your file for ${task.title}.`, url, tag };
       return lang === 'ar'
         ? { title: `🔁 تعديل بسيط على ${material.fileName}`, body: `${reviewer.name}: «${material.reviewNote}»`, url, tag }
         : { title: `🔁 A small change on ${material.fileName}`, body: `${reviewer.name}: “${material.reviewNote}”`, url, tag };
@@ -189,8 +192,8 @@ export async function notifyFileReviewed(task, material, reviewer, approved) {
       subject: `✅ Nailed it! ${material.fileName} is approved · تم اعتماد ملفك`,
       ...layout({
         icon: '✅',
-        en: [`Nailed it, ${name}! 🎉`, `${iso(reviewer.name)} approved ${b(material.fileName)} for <i>${iso(task.title)}</i>.`, "It's now safe in the group's Google Drive. ✨ Great work, keep it up!"],
-        ar: [`عاش يا ${name}! 🎉`, `${iso(reviewer.name)} اعتمد ${b(material.fileName)} لمهمة <i>${iso(task.title)}</i>.`, 'الملف دلوقتي محفوظ في Google Drive بتاع المجموعة. ✨ شغل جميل، كمّل كده!'],
+        en: [`Nailed it, ${name}! 🎉`, `${iso(reviewer.name)} approved ${b(material.fileName)} for <i>${iso(task.title)}</i>.`, ...(material.reviewNote ? [note(material.reviewNote, 'ltr')] : []), "It's now safe in the group's Google Drive. ✨ Great work, keep it up!"],
+        ar: [`عاش يا ${name}! 🎉`, `${iso(reviewer.name)} اعتمد ${b(material.fileName)} لمهمة <i>${iso(task.title)}</i>.`, ...(material.reviewNote ? [note(material.reviewNote, 'rtl')] : []), 'الملف دلوقتي محفوظ في Google Drive بتاع المجموعة. ✨ شغل جميل، كمّل كده!'],
         button,
       }),
     });

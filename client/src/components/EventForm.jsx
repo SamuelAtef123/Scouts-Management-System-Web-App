@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { EVENT_TYPES, TEAMS } from '../constants.js';
+import { EVENT_TYPES, TEAMS, isSeparateTeam } from '../constants.js';
 import { t as tr } from '../i18n.jsx';
 import { toLocalInput } from '../format.js';
 import { ErrorBox, Field, Modal } from './ui.jsx';
@@ -21,6 +21,8 @@ export default function EventForm({ event, defaultTeam, onClose, onSaved }) {
     else list = allTeams ? TEAMS.map((t) => t.id) : [user.team];
     // The Gawala kadr's session is the Gawala Session, so there is no Gawala "Kadr Session".
     if (type === 'team_session') list = list.filter((id) => id !== 'Gawala');
+    // Morsha7een only have Kadr Sessions and Preparation Meetings.
+    if (type === 'other') list = list.filter((id) => !isSeparateTeam(id));
     // An older event keeps its own kadr when edited.
     if (event?.type === type && event.team && !list.includes(event.team)) list = [...list, event.team];
     return list;

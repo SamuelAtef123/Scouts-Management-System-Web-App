@@ -3,7 +3,7 @@ import { ClipboardCheck, FileSpreadsheet, Pencil, Plus, Search, Shield, Users } 
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { useApi } from '../hooks.js';
-import { ROLES, roleLabel, TEAMS, teamName } from '../constants.js';
+import { MEMBER_ROLE_TEAMS, ROLES, roleLabel, TEAMS, teamName } from '../constants.js';
 import { t as tr, isArabic } from '../i18n.jsx';
 import { displayPhone, localPhone } from '../format.js';
 import PhoneInput from '../components/PhoneInput.jsx';
@@ -12,22 +12,24 @@ import AttendanceByType from '../components/AttendanceByType.jsx';
 import { Award, MemberBadges } from '../components/Badges.jsx';
 
 // How many ACTIVE accounts each role can have (Kadr Leaders: one per kadr). The server checks this too.
-const ROLE_LIMITS = { scout_leader: 1, scout_leader_helper: 2, database_team: 5, team_leader: 5 };
+const ROLE_LIMITS = { scout_leader: 1, scout_leader_helper: 2, database_team: 5, team_leader: 6 };
 
 function MemberForm({ member, members = [], onClose, onSaved }) {
   const { user } = useAuth();
   const isSelf = member?._id === user._id;
   // The 3 non-privileged Database members manage only their assigned team, and only these roles.
   const limited = !user.permissions.allTeams;
-  const teamOptions = TEAMS.filter((t) => (user.permissions.memberTeams || []).includes(t.id));
-  const roleOptions = limited ? ROLES.filter((r) => ['team_leader', 'team_leader_helper'].includes(r.id)) : ROLES;
+  const allTeamOptions = TEAMS.filter((t) => (user.permissions.memberTeams || []).includes(t.id));
+  // Kadr Members (plain members) exist only in Morsha7een, and only privileged managers add them.
+  const memberRoleOk = allTeamOptions.some((t) => MEMBER_ROLE_TEAMS.includes(t.id));
+  const roleOptions = (limited ? ROLES.filter((r) => ['team_leader', 'team_leader_helper'].includes(r.id)) : ROLES).filter((r) => r.id !== 'team_member' || memberRoleOk || member?.role === 'team_member');
   const [form, setForm] = useState({
     name: member?.name || '',
     username: member?.username || '',
     phone: localPhone(member?.phone),
     email: member?.email || '',
     role: member?.role || 'team_leader_helper',
-    team: member?.team || (limited ? teamOptions[0]?.id || '' : ''),
+    team: member?.team || (limited ? allTeamOptions[0]?.id || '' : ''),
     isPrivileged: member?.isPrivileged || false,
     isActive: member?.isActive ?? true,
     password: '',
@@ -35,6 +37,7 @@ function MemberForm({ member, members = [], onClose, onSaved }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+  const teamOptions = form.role === 'team_member' ? allTeamOptions.filter((t) => MEMBER_ROLE_TEAMS.includes(t.id)) : allTeamOptions;
   // Other active accounts, to show which roles are full.
   const others = members.filter((m) => m.isActive && m._id !== member?._id);
   const isFull = (role) => ROLE_LIMITS[role] !== undefined && others.filter((m) => m.role === role).length >= ROLE_LIMITS[role];
@@ -96,7 +99,8 @@ function MemberForm({ member, members = [], onClose, onSaved }) {
                 const role = e.target.value;
                 // Scouts Leader, Helpers and the Database team belong to the Gawala team.
                 const gawala = ['scout_leader', 'scout_leader_helper', 'database_team'].includes(role);
-                setForm((f) => ({ ...f, role, team: gawala && !f.team ? 'Gawala' : f.team }));
+                // Kadr Members belong to Morsha7een.
+                setForm((f) => ({ ...f, role, team: role === 'team_member' ? MEMBER_ROLE_TEAMS[0] : gawala && !f.team ? 'Gawala' : f.team }));
               }}
               disabled={isSelf}
             >

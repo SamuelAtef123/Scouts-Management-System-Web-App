@@ -7,8 +7,8 @@ import { removeMaterial } from '../services/storage.js';
 import { inBackground, notifyEventCreated } from '../services/notify.js';
 import { User } from '../models/User.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
-import { assignedRecorders, attendanceWindow, canAddTasks, canBeAssigned, canCreateEvent, canManageEvent, canViewAttendance, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
-import { ATTENDANCE_EVENT_TYPES, ATTENDANCE_STATUSES, EVENT_TYPES, GROUP_EVENT_TYPES, TEAMS } from '../constants.js';
+import { assignedRecorders, attendanceWindow, canAddTasks, canBeAssigned, canCreateEvent, canManageEvent, canViewAttendance, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams, seesGroupEvents } from '../utils/access.js';
+import { ATTENDANCE_EVENT_TYPES, ATTENDANCE_STATUSES, EVENT_TYPES, GROUP_EVENT_TYPES, GROUP_TEAMS, SEPARATE_TEAMS, SEPARATE_TEAM_EVENT_TYPES, TEAMS } from '../constants.js';
 
 const router = Router();
 
@@ -57,6 +57,10 @@ function checkTypeAndTeam(user, type, team) {
     return null;
   }
   if ((type === 'team_session' || type === 'preparation_meeting') && !team) throw badRequest('Choose the kadr this event is for');
+  // Morsha7een only have Kadr Sessions and Preparation Meetings.
+  if (SEPARATE_TEAMS.includes(team) && !SEPARATE_TEAM_EVENT_TYPES.includes(type)) {
+    throw badRequest('Morsha7een events can only be Kadr Sessions or Preparation Meetings');
+  }
   // For the Gawala kadr, its session is the Gawala Session (for everyone).
   if (type === 'team_session' && team === 'Gawala') throw badRequest('For the Gawala kadr, choose Gawala Session');
   if (!canCreateEvent(user, type, team)) {
@@ -87,10 +91,10 @@ export async function loadEvent(id, user, { manage = false } = {}) {
   return event;
 }
 
-/** Teams whose attendance an event takes: its own team, or all teams for whole-group sessions. */
+/** Teams whose attendance an event takes: its own team, or the whole group's kadrs (not Morsha7een) for Gawala Sessions. */
 function expectedTeams(event) {
   if (!ATTENDANCE_EVENT_TYPES.includes(event.type)) return [];
-  return event.team ? [event.team] : TEAMS;
+  return event.team ? [event.team] : GROUP_TEAMS;
 }
 
 function attendanceSummary(event) {
@@ -129,13 +133,15 @@ router.get(
     const team = req.query.team ? String(req.query.team) : null;
 
     const filter = {};
-    if (team === 'group') filter.team = null;
-    else if (team) {
+    if (team === 'group') {
+      if (!seesGroupEvents(req.user)) throw forbidden('You can only view events of your own kadr');
+      filter.team = null;
+    } else if (team) {
       if (!allowed.includes(team)) throw forbidden('You can only view events of your own kadr');
       filter.team = team;
     } else if (!canViewAllTeams(req.user)) {
-      // Own team's events plus whole-group events.
-      filter.team = { $in: [...allowed, null] };
+      // Own team's events plus whole-group events (Morsha7een: only their own).
+      filter.team = { $in: seesGroupEvents(req.user) ? [...allowed, null] : allowed };
     }
 
     // An event counts as upcoming until the end of its last day.

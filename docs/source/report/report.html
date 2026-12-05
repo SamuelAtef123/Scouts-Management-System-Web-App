@@ -58,8 +58,8 @@
   .stat b { display: block; font-size: 22pt; font-weight: 800; line-height: 1.05; }
   .stat span { font-size: 8.5pt; color: var(--muted); font-weight: 600; }
 
-  .teams { display: flex; gap: 2mm; flex-wrap: wrap; }
-  .team { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 9pt; }
+  .teams { display: flex; gap: 1.2mm; flex-wrap: nowrap; }
+  .team { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; font-weight: 700; font-size: 8pt; white-space: nowrap; }
   .team i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   .team small { font-family: 'Amiri', serif; font-size: 10pt; font-weight: 400; }
 
@@ -235,20 +235,21 @@
 <!-- ================= 1. OVERVIEW ================= -->
 <section>
   <div class="sec-head"><div class="sec-num" style="background:var(--navy)">1</div><h2>Overview</h2></div>
-  <p class="lead">“Light of the World” is a web app where the 60 leaders of the Gawala kadr plan events, share out tasks, take attendance and keep task materials in Google Drive. It is built and working; it now needs the real member accounts and hosting before the whole kadr uses it.</p>
+  <p class="lead">“Light of the World” is a web app where the 60 leaders of the Gawala kadr plan events, share out tasks, take attendance and keep task materials in Google Drive. It is built and online.</p>
   <div class="stats">
     <div class="stat"><b style="color:var(--navy)">60</b><span>leaders using the app</span></div>
-    <div class="stat"><b style="color:var(--green)">5</b><span>kadrs in the group</span></div>
-    <div class="stat"><b style="color:var(--red)">5</b><span>roles with their own rights</span></div>
+    <div class="stat"><b style="color:var(--green)">6</b><span>kadrs in the group</span></div>
+    <div class="stat"><b style="color:var(--red)">6</b><span>roles with their own rights</span></div>
     <div class="stat"><b style="color:var(--gold)">4</b><span>types of event</span></div>
   </div>
-  <p>The app is designed for phones first and also works on a computer. It can be added to a phone’s home screen like an app. Every member belongs to one kadr; the Group Leader, the Group Leader Helpers and the Database / Attendance team belong to Gawala.</p>
+  <p>The app is designed for phones first and also works on a computer. It can be added to a phone’s home screen like an app. Every member belongs to one kadr; the Group Leader, the Group Leader Helpers and the Database / Attendance team belong to Gawala. Morsha7een (candidates) have only their own Kadr Sessions and Preparation Meetings.</p>
   <div class="teams">
     <span class="team" style="background:#fff6d6;color:#8a6100"><i style="background:#e3a400"></i>Ashbal <small>أشبال</small></span>
     <span class="team" style="background:#e3f6ea;color:#157a39"><i style="background:#1e9e4a"></i>Zahrat <small>زهرات</small></span>
     <span class="team" style="background:#e7e8f8;color:#23277d"><i style="background:#2b2e8f"></i>Kashafeen <small>كشافين</small></span>
     <span class="team" style="background:#fde7e8;color:#9d1c22"><i style="background:#d7262e"></i>Morshedat <small>مرشدات</small></span>
     <span class="team" style="background:#dff3f4;color:#0b5f67"><i style="background:#0f7c86"></i>Gawala <small>جوالة</small></span>
+    <span class="team" style="background:#fbe9df;color:#8f3d10"><i style="background:#c2571a"></i>Morsha7een <small>مرشحين</small></span>
   </div>
 </section>
 
@@ -280,8 +281,9 @@
     <tr><td>Group Leader Helper (2)</td><td>Every event</td><td class="yes">Any kadr</td><td class="no">View only</td><td>View all</td></tr>
     <tr><td>Database / Attendance, privileged (2)</td><td>Creates for every kadr; edits own events</td><td class="no">No</td><td class="yes">Takes and corrects every kadr’s</td><td>View, add, edit, deactivate all</td></tr>
     <tr><td>Database / Attendance, others (3)</td><td>Own events</td><td class="no">No</td><td class="yes">Takes it for one assigned kadr</td><td>View, add, edit, deactivate their assigned kadr</td></tr>
-    <tr><td>Kadr Leader (5)</td><td>Every event of own kadr</td><td class="yes">Own kadr</td><td class="no">View only</td><td>View own kadr; give badges</td></tr>
+    <tr><td>Kadr Leader (6)</td><td>Every event of own kadr</td><td class="yes">Own kadr</td><td class="no">View only</td><td>View own kadr; give badges</td></tr>
     <tr><td>Kadr Leader Helper (about 47)</td><td>Own events</td><td class="no">No</td><td class="no">Own % only</td><td class="no">No</td></tr>
+    <tr><td>Kadr Member (Morsha7een)</td><td>None; does assigned tasks</td><td class="no">No</td><td class="no">Own % only</td><td class="no">No</td></tr>
   </table>
   <div class="rules">
     <div class="rule"><i data-lucide="upload"></i>Only an event’s creator, its Kadr Leader, the Group Leader and Helpers edit or delete it; a task’s adder can edit it too. The assignee uploads files (reviewed before Drive) and sets the status.</div>
@@ -354,7 +356,7 @@
       <li><b>See attendance:</b> open an event and tap <b>View</b> on the Attendance card. You cannot take or change it.</li>
       <li><b>Members:</b> browse members and their attendance %; tap one for details and the attendance % for each event type (Kadr Session, Preparation Meeting, Gawala Session).</li>
       <li><b>Badges:</b> on Members, tap a member → <b>Give a badge</b>: a short word and an optional reason. It shows on their Profile.</li>
-      <li><b>Review files:</b> My tasks → <b>To review</b> (Home shows how many wait). Open a file, then <b>Approve</b> it (it goes to Google Drive) or <b>Send back</b> with a note.</li>
+      <li><b>Review files:</b> My tasks → <b>To review</b> (Home shows how many wait). Open a file, then <b>Approve</b> it, with an optional note (it goes to Google Drive) or <b>Send back</b> with a note.</li>
     </ol>
   </div>
 

@@ -1,4 +1,4 @@
-import { ATTENDANCE_EVENT_TYPES, ROLES, TEAMS } from '../constants.js';
+import { ATTENDANCE_EVENT_TYPES, GROUP_TEAMS, ROLES, SEPARATE_TEAMS, TEAMS } from '../constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
 
 /*
@@ -41,8 +41,11 @@ export function visibleTeams(user, allTeams) {
   return allTeams.filter((t) => teams.includes(t));
 }
 
+/** Morsha7een members only see their own kadr: no Gawala Sessions or whole-group events. */
+export const seesGroupEvents = (user) => !SEPARATE_TEAMS.includes(user?.team);
+
 export function canSeeEvent(user, event) {
-  if (event.team === null || event.team === undefined) return true;
+  if (event.team === null || event.team === undefined) return seesGroupEvents(user);
   return canViewAllTeams(user) || user?.team === event.team || attendanceTeamOf(user) === event.team;
 }
 
@@ -63,12 +66,14 @@ export function attendanceTeamOf(user) {
 export function recordableTeams(user, event, allTeams) {
   if (!ATTENDANCE_EVENT_TYPES.includes(event.type)) return [];
   // The 2 privileged Database members can take and correct every kadr's attendance.
+  // A Gawala Session lists the kadrs of the whole group (not Morsha7een).
+  const groupTeams = allTeams.filter((t) => GROUP_TEAMS.includes(t));
   if (user?.role === ROLES.DATABASE_TEAM && user.isPrivileged && user.isActive) {
-    return event.type === 'gawala_session' ? allTeams : event.team ? [event.team] : [];
+    return event.type === 'gawala_session' ? groupTeams : event.team ? [event.team] : [];
   }
   const team = attendanceTeamOf(user);
   if (!team) return [];
-  if (event.type === 'gawala_session') return team === 'Gawala' ? allTeams : [];
+  if (event.type === 'gawala_session') return team === 'Gawala' ? groupTeams : [];
   return event.team === team ? [team] : [];
 }
 
@@ -136,7 +141,8 @@ export function eventKadr(event) {
  * A Gawala kadr session is a Gawala Session, so "Kadr Session" is not offered for Gawala.
  */
 export function canCreateEvent(user, type, team) {
-  if (!user?.isActive) return false;
+  // Kadr Members (Morsha7een) create no events.
+  if (!user?.isActive || user.role === ROLES.TEAM_MEMBER) return false;
   if (type === 'gawala_session') return hasGlobalAccess(user) || user.team === 'Gawala';
   if (type === 'preparation_meeting') return canManagePreparation(user, team);
   return canManageTeam(user, team);
@@ -180,8 +186,8 @@ export function canManageTask(user, task, event) {
  */
 export const assignedRecorders = (team) => Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([, t]) => t === team).map(([u]) => u);
 
-/** Kadr Leader Helpers do not see the attendance of events (their own attendance stays on their Profile). */
-export const canViewAttendance = (user) => Boolean(user?.isActive) && user.role !== ROLES.TEAM_LEADER_HELPER;
+/** Kadr Leader Helpers and Kadr Members do not see the attendance of events (their own stays on their Profile). */
+export const canViewAttendance = (user) => Boolean(user?.isActive) && user.role !== ROLES.TEAM_LEADER_HELPER && user.role !== ROLES.TEAM_MEMBER;
 
 /** A Gawala Session's tasks are only for the Gawala kadr: other kadrs do not see them. */
 export function canSeeTasks(user, event) {
@@ -196,14 +202,14 @@ export function canSeeTasks(user, event) {
 export function canBeAssigned(member, event) {
   if (!member?.isActive) return false;
   const kadr = eventKadr(event);
-  if (!kadr) return true;
+  if (!kadr) return seesGroupEvents(member); // whole-group event: anyone but Morsha7een
   return member.team === kadr || attendanceTeamOf(member) === kadr;
 }
 
 /** MongoDB filter for the members a task of this event can be assigned to (see canBeAssigned). */
 export function assigneeFilter(event) {
   const kadr = eventKadr(event);
-  if (!kadr) return { isActive: true };
+  if (!kadr) return { isActive: true, team: { $nin: SEPARATE_TEAMS } };
   const recorders = Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([, t]) => t === kadr).map(([u]) => u);
   return { isActive: true, $or: [{ team: kadr }, { role: ROLES.DATABASE_TEAM, username: { $in: recorders } }] };
 }

@@ -7,6 +7,8 @@ export const TEAMS = [
   { id: 'Kashafeen', arabic: 'كشافين', color: '#2b2e8f', soft: '#e7e8f8' },
   { id: 'Morshedat', arabic: 'مرشدات', color: '#d7262e', soft: '#fde7e8' },
   { id: 'Gawala', arabic: 'جوالة', color: '#0f7c86', soft: '#dff3f4' },
+  // Candidates: a kadr of its own, outside Gawala Sessions and whole-group events.
+  { id: 'Morsha7een', arabic: 'مرشحين', color: '#c2571a', soft: '#fbe9df', separate: true },
 ];
 
 export const TEAM_BY_ID = Object.fromEntries(TEAMS.map((t) => [t.id, t]));
@@ -20,7 +22,13 @@ export const ROLES = [
   item('database_team', 'Database / Attendance'),
   item('team_leader', 'Kadr Leader'),
   item('team_leader_helper', 'Kadr Leader Helper'),
+  item('team_member', 'Kadr Member'),
 ];
+
+/** Kadrs that also have plain members (the Kadr Member role): only Morsha7een. */
+export const MEMBER_ROLE_TEAMS = ['Morsha7een'];
+/** True for a kadr that stands apart (Morsha7een): no Gawala Sessions or whole-group events. */
+export const isSeparateTeam = (id) => Boolean(TEAMS.find((t) => t.id === id)?.separate);
 
 const labelMap = (list) => new Proxy({}, { get: (_, id) => list.find((x) => x.id === id)?.label });
 
@@ -31,6 +39,7 @@ export function roleLabel(person) {
   if (!person) return '';
   if (person.team && person.role === 'team_leader') return t('{team} Kadr Leader', { team: teamName(person.team) });
   if (person.team && person.role === 'team_leader_helper') return t('{team} Kadr Leader Helper', { team: teamName(person.team) });
+  if (person.team && person.role === 'team_member') return t('{team} Kadr Member', { team: teamName(person.team) });
   return ROLE_LABEL[person.role];
 }
 

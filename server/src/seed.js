@@ -12,7 +12,7 @@ import { config } from './config.js';
 import { User } from './models/User.js';
 import { Event } from './models/Event.js';
 import { Task } from './models/Task.js';
-import { ROLES, TEAMS } from './constants.js';
+import { GROUP_TEAMS, MEMBER_ROLE_TEAMS, ROLES, TEAMS } from './constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from './attendanceAssignments.js';
 
 const DEMO_PASSWORD = 'scouts123';
@@ -60,6 +60,11 @@ async function seedDemo(leader) {
     members.push({ name: `${team} Kadr Leader`, username: `${t}.leader`, role: ROLES.TEAM_LEADER, team });
     members.push({ name: `${team} Helper One`, username: `${t}.helper1`, role: ROLES.TEAM_LEADER_HELPER, team });
     members.push({ name: `${team} Helper Two`, username: `${t}.helper2`, role: ROLES.TEAM_LEADER_HELPER, team });
+    // Morsha7een also have plain members.
+    if (MEMBER_ROLE_TEAMS.includes(team)) {
+      members.push({ name: `${team} Member One`, username: `${t}.member1`, role: ROLES.TEAM_MEMBER, team });
+      members.push({ name: `${team} Member Two`, username: `${t}.member2`, role: ROLES.TEAM_MEMBER, team });
+    }
   });
 
   const users = {};
@@ -82,6 +87,8 @@ async function seedDemo(leader) {
     { type: 'team_session', team: 'Gawala', title: 'Gawala kadr session', start: 6, location: 'Room 1', tasks: [] },
     { type: 'gawala_session', team: null, title: 'Gawala monthly gathering', start: 3, location: 'Church yard', tasks: ['Agenda', 'Photos of last month'] },
     { type: 'preparation_meeting', team: 'Kashafeen', title: 'Preparation meeting for the camp', start: 1, location: 'Main hall', tasks: [] },
+    { type: 'team_session', team: 'Morsha7een', title: 'Candidates session: leadership basics', start: 4, location: 'Room 2', tasks: ['Reading summary'] },
+    { type: 'team_session', team: 'Morsha7een', title: 'Candidates session: first meeting', start: -5, location: 'Room 2', tasks: [], attendance: true },
     { type: 'team_session', team: 'Ashbal', title: 'Bible competition', start: -10, location: 'Main hall', tasks: ['Questions sheet'], attendance: true },
     { type: 'preparation_meeting', team: 'Ashbal', title: 'Preparation meeting for the Bible competition', start: -14, location: 'Main hall', tasks: [], attendance: true },
     { type: 'gawala_session', team: null, title: 'Gawala session: serving together', start: -7, location: 'Church yard', tasks: [], attendance: true },
@@ -105,10 +112,11 @@ async function seedDemo(leader) {
       const dbByTeam = Object.fromEntries(
         Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([username]) => users[username]).map(([username, team]) => [team, users[username]])
       );
-      for (const team of p.team ? [p.team] : TEAMS) {
+      for (const team of p.team ? [p.team] : GROUP_TEAMS) {
         const sheet = await User.find({ isActive: true, team }).sort({ name: 1 });
         sheet.forEach((u, i) => event.attendance.push({ user: u._id, team, status: statuses[i % statuses.length] }));
-        const recorder = dbByTeam[p.type === 'gawala_session' ? 'Gawala' : team] || leader;
+        // Morsha7een have no assigned member: the privileged ones take it.
+        const recorder = dbByTeam[p.type === 'gawala_session' ? 'Gawala' : team] || users['michael.gamil'] || leader;
         event.attendanceTeams.push({ team, takenAt: daysFromNow(p.start, 19), takenBy: recorder._id });
       }
     }

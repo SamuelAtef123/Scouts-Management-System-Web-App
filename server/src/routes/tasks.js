@@ -316,18 +316,20 @@ router.get(
   })
 );
 
-// Approve: the file moves into the event's Google Drive folder.
+// Approve: the file moves into the event's Google Drive folder. An optional note goes to the uploader.
 router.post(
   '/:id/materials/:materialId/approve',
   asyncHandler(async (req, res) => {
     const { task, material } = await loadPendingForReview(req);
+    const note = String(req.body?.note || '').trim();
+    if (note.length > 500) throw badRequest('The note can be at most 500 characters');
     const event = await Event.findById(task.event);
     if (!event) throw notFound('Event not found');
     Object.assign(material, await approveMaterial(material, event));
     material.reviewStatus = 'approved';
     material.reviewedBy = req.user._id;
     material.reviewedAt = new Date();
-    material.reviewNote = '';
+    material.reviewNote = note;
     await task.save();
     await sendTask(res, task._id, req.user);
     inBackground(notifyFileReviewed(task, material, req.user, true));

@@ -24,7 +24,7 @@ const THEME = {
 // Scout field-kit palette (matches the app): forest green and khaki on canvas, logo colours as accents.
 // Palette of the app: white, navy and purple. ok/wait are meaning colours; KADR are the logo's kadr colours.
 const HEX = { navy: '1F2A5E', forestDeep: '141C44', green: '3B4A8F', red: '52298F', gold: '8A5CD0', teal: '6D3FB5', yellow: 'C9B6F2', ink: '1A1F36', muted: '6B7190', border: 'E1E4EF', tint: 'FFFFFF', canvas: 'F8F9FC', khaki: 'B9A3E0', stitch: 'CFC6EA', ok: '1E7A3C', wait: 'B07800' };
-const KADR = { Ashbal: 'E3A400', Zahrat: '1E9E4A', Kashafeen: '2B2E8F', Morshedat: 'D7262E', Gawala: '0F7C86' };
+const KADR = { Ashbal: 'E3A400', Zahrat: '1E9E4A', Kashafeen: '2B2E8F', Morshedat: 'D7262E', Gawala: '0F7C86', Morsha7een: 'C2571A' };
 const ASSETS = path.resolve(__dirname, 'assets');
 
 async function icon(name, color = 'FFFFFF') {
@@ -123,21 +123,21 @@ async function icon(name, color = 'FFFFFF') {
   s = pres.addSlide({ masterName: 'Content', sectionTitle: 'Overview' });
   s.addText('One app for planning, tasks and attendance', { placeholder: 'title' });
   s.addText('The 60 Gawala leaders plan events, share out tasks, take attendance and keep task materials in Google Drive. Built for phones first, and it works on a computer too.', { x: 0.6, y: 1.35, w: 12.1, h: 0.8, fontSize: 17, color: HEX.ink, isTextBox: true, margin: 0 });
-  const stats = [['60', 'leaders using the app', HEX.navy], ['5', 'kadrs in the group', HEX.green], ['5', 'roles, each with its own rights', HEX.red], ['4', 'types of event', HEX.gold]];
+  const stats = [['60', 'leaders using the app', HEX.navy], ['6', 'kadrs in the group', HEX.green], ['6', 'roles, each with its own rights', HEX.red], ['4', 'types of event', HEX.gold]];
   stats.forEach(([n, l, c], i) => {
     const x = 0.6 + i * 3.1;
     card(s, x, 2.45, 2.85, 2.05, `stat ${l}`);
     s.addText(n, { x: x + 0.3, y: 2.6, w: 2.3, h: 1.1, fontSize: 60, bold: true, color: c, isTextBox: true, margin: 0, valign: 'middle' });
     s.addText(l, { x: x + 0.3, y: 3.7, w: 2.4, h: 0.6, fontSize: 14, color: HEX.muted, isTextBox: true, margin: 0, valign: 'top' });
   });
-  const teams = [['Ashbal', 'أشبال', KADR.Ashbal], ['Zahrat', 'زهرات', KADR.Zahrat], ['Kashafeen', 'كشافين', KADR.Kashafeen], ['Morshedat', 'مرشدات', KADR.Morshedat], ['Gawala', 'جوالة', KADR.Gawala]];
-  s.addText('The five kadrs', { x: 0.6, y: 4.95, w: 4, h: 0.4, fontSize: 16, bold: true, color: HEX.ink, isTextBox: true, margin: 0 });
+  const teams = [['Ashbal', 'أشبال', KADR.Ashbal], ['Zahrat', 'زهرات', KADR.Zahrat], ['Kashafeen', 'كشافين', KADR.Kashafeen], ['Morshedat', 'مرشدات', KADR.Morshedat], ['Gawala', 'جوالة', KADR.Gawala], ['Morsha7een', 'مرشحين', KADR.Morsha7een]];
+  s.addText('The six kadrs', { x: 0.6, y: 4.95, w: 4, h: 0.4, fontSize: 16, bold: true, color: HEX.ink, isTextBox: true, margin: 0 });
   teams.forEach(([en, ar, c], i) => {
-    const x = 0.6 + i * 2.46;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 5.45, w: 2.26, h: 0.95, rectRadius: 0.12, fill: { color: c }, line: { color: c, width: 0 }, objectName: `kadr ${en}` });
-    s.addText([R(en, { bold: true, fontSize: 17, breakLine: true }), R(ar, { fontSize: 15, fontFace: 'Arial', rtlMode: true })], { x, y: 5.45, w: 2.26, h: 0.95, color: 'FFFFFF', align: 'center', valign: 'middle', isTextBox: true, margin: 0 });
+    const x = 0.6 + i * 2.04;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 5.45, w: 1.89, h: 0.95, rectRadius: 0.12, fill: { color: c }, line: { color: c, width: 0 }, objectName: `kadr ${en}` });
+    s.addText([R(en, { bold: true, fontSize: 15, breakLine: true }), R(ar, { fontSize: 14, fontFace: 'Arial', rtlMode: true })], { x, y: 5.45, w: 1.89, h: 0.95, color: 'FFFFFF', align: 'center', valign: 'middle', isTextBox: true, margin: 0 });
   });
-  s.addNotes('Every member belongs to one kadr. The Group Leader, the Helpers and the Database / Attendance team belong to Gawala.');
+  s.addNotes('Every member belongs to one kadr. The Group Leader, the Helpers and the Database / Attendance team belong to Gawala. Morsha7een (candidates) stand apart: only Kadr Sessions and Preparation Meetings.');
 
   // ===== 3. What has been built =====
   pres.addSection({ title: 'What has been built' });
@@ -168,7 +168,7 @@ async function icon(name, color = 'FFFFFF') {
   // ===== 4. Roles and permissions =====
   pres.addSection({ title: 'Roles and permissions' });
   s = pres.addSlide({ masterName: 'Content', sectionTitle: 'Roles and permissions' });
-  s.addText('Five roles, each with clear rights', { placeholder: 'title' });
+  s.addText('Six roles, each with clear rights', { placeholder: 'title' });
   const hd = (t) => ({ text: t, options: { bold: true, color: 'FFFFFF', fill: { color: HEX.navy } } });
   const yes = (t) => ({ text: t, options: { color: HEX.ok, bold: true } });
   const no = (t) => ({ text: t, options: { color: HEX.muted } });
@@ -179,10 +179,11 @@ async function icon(name, color = 'FFFFFF') {
     [b('Group Leader Helper (2)'), 'Every event', yes('Any kadr'), no('View only'), 'View all'],
     [b('Database / Attendance, privileged (2)'), 'Own events (creates for any kadr)', no('No'), yes('Takes and corrects every kadr’s'), 'View, add, edit all'],
     [b('Database / Attendance, others (3)'), 'Own events', no('No'), yes('Takes it for one fixed kadr'), 'View, add, edit their kadr'],
-    [b('Kadr Leader (5)'), 'Every event of own kadr', yes('Own kadr'), no('View only'), 'View own kadr, give badges'],
+    [b('Kadr Leader (6)'), 'Every event of own kadr', yes('Own kadr'), no('View only'), 'View own kadr, give badges'],
     [b('Kadr Leader Helper (about 47)'), 'Own events', no('No'), no('Own % only'), no('No')],
+    [b('Kadr Member (Morsha7een)'), 'None; does assigned tasks', no('No'), no('Own % only'), no('No')],
   ];
-  s.addTable(rows, { x: 0.6, y: 1.4, w: 12.1, colW: [3.0, 2.7, 2.0, 2.4, 2.0], fontSize: 13, color: HEX.ink, border: { type: 'solid', pt: 0.75, color: HEX.border }, fill: { color: 'FFFFFF' }, rowH: 0.56, valign: 'middle', margin: [0.04, 0.1, 0.04, 0.1], objectName: 'roles table' });
+  s.addTable(rows, { x: 0.6, y: 1.4, w: 12.1, colW: [3.0, 2.7, 2.0, 2.4, 2.0], fontSize: 13, color: HEX.ink, border: { type: 'solid', pt: 0.75, color: HEX.border }, fill: { color: 'FFFFFF' }, rowH: 0.49, valign: 'middle', margin: [0.04, 0.1, 0.04, 0.1], objectName: 'roles table' });
   s.addText([R('Only an event’s creator, its Kadr Leader, the Group Leader and Helpers edit or delete it; whoever adds a task can edit it; the assignee uploads files and sets the status.', { bullet: true, breakLine: true }), R('Which kadr each Database member covers is fixed in the system, not chosen in the app.', { bullet: true })], { x: 0.6, y: 5.55, w: 12.1, h: 0.9, fontSize: 14, color: HEX.ink, paraSpaceAfter: 4, isTextBox: true, margin: 0 });
 
   // ===== 5. Event types =====
@@ -235,7 +236,7 @@ async function icon(name, color = 'FFFFFF') {
     ['LuCalendarDays', 'Create events', 'Events → + New event: title, type, kadr, dates (today or later), place.'],
     ['LuListChecks', 'Add tasks', "Open the event → Add task: a member of the event's kadr, optional due date."],
     ['LuPencil', 'Edit or delete', 'Pencil and bin buttons; uploaded files stay in Google Drive.'],
-    ['LuFileCheck2', 'Review files', 'My tasks → To review: open, then Approve (to Google Drive) or Send back with a note.'],
+    ['LuFileCheck2', 'Review files', 'My tasks → To review: open, then Approve (to Google Drive, optional note) or Send back with a note.'],
     ['LuEye', 'See attendance', 'Tap View on the Attendance card; you cannot take or change it.'],
     ['LuUsers', 'Members and badges', 'Attendance % per member; tap one to see or give badges.'],
   ];

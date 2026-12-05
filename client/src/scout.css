@@ -1541,6 +1541,23 @@ html[lang='ar'] .done-stamp {
   color: var(--forest);
 }
 
+/* The reviewer's note on an approved file */
+.review-line-note {
+  display: block;
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #e3f6ea;
+  color: #157a39;
+  font-weight: 600;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-line-note::before {
+  content: '💬 ';
+}
+
 /* Count of files to review, on the My tasks menu item and tab */
 .nav-badge {
   display: inline-grid;

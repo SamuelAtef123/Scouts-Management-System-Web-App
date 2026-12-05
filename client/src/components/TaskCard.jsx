@@ -25,6 +25,7 @@ export default function TaskCard({ task, onChange, onEdit, onDelete, showEvent, 
   const [progress, setProgress] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const [sendBack, setSendBack] = useState(null);
+  const [approving, setApproving] = useState(null);
 
   const mine = task.assignee?._id === user._id;
   // Edit or delete: whoever manages the task's event (worked out by the server).
@@ -70,14 +71,11 @@ export default function TaskCard({ task, onChange, onEdit, onDelete, showEvent, 
     toast(tr('File removed'));
   };
 
-  const approve = async (m) => {
-    try {
-      const res = await api.post(`/tasks/${task._id}/materials/${m._id}/approve`);
-      onChange(res.task);
-      toast(tr('Approved and saved to Google Drive'));
-    } catch (err) {
-      toast(err.message, 'error');
-    }
+  // Approve, with an optional note for the uploader (asked in a small dialog).
+  const approve = async (m, note) => {
+    const res = await api.post(`/tasks/${task._id}/materials/${m._id}/approve`, { note });
+    onChange(res.task);
+    toast(tr('Approved and saved to Google Drive'));
   };
 
   const open = (m) => openProtectedFile(`/tasks/${task._id}/materials/${m._id}/file`).catch((err) => toast(err.message, 'error'));
@@ -183,7 +181,7 @@ export default function TaskCard({ task, onChange, onEdit, onDelete, showEvent, 
               canReview={task.canReview}
               onOpen={() => open(m)}
               onRemove={() => askRemove(m)}
-              onApprove={() => approve(m)}
+              onApprove={() => setApproving(m)}
               onSendBack={() => setSendBack(m)}
             />
           ))}
@@ -210,6 +208,7 @@ export default function TaskCard({ task, onChange, onEdit, onDelete, showEvent, 
         </div>
       )}
 
+      {approving && <ApproveDialog material={approving} onApprove={(note) => approve(approving, note)} onClose={() => setApproving(null)} />}
       {sendBack && (
         <SendBackDialog
           material={sendBack}
@@ -240,7 +239,6 @@ export default function TaskCard({ task, onChange, onEdit, onDelete, showEvent, 
  * their uploader and the reviewers open them through the app, and reviewers approve or send them back.
  */
 function MaterialItem({ m, canRemove, canReview, onOpen, onRemove, onApprove, onSendBack }) {
-  const [busy, setBusy] = useState(false);
   const status = m.reviewStatus || 'approved';
   const icon = m.mimeType.startsWith('image/') ? <Image size={18} /> : <FileText size={18} />;
   const reviewer = m.reviewedBy?.name;
@@ -276,6 +274,7 @@ function MaterialItem({ m, canRemove, canReview, onOpen, onRemove, onApprove, on
           <Check size={14} /> {tr('Approved by {name}', { name: reviewer })}
         </p>
       )}
+      {status === 'approved' && m.reviewNote && <p className="review-line review-line-note">{m.reviewNote}</p>}
 
       {status === 'pending' && (
         <div className="review-bar">
@@ -284,21 +283,13 @@ function MaterialItem({ m, canRemove, canReview, onOpen, onRemove, onApprove, on
           </span>
           {canReview && (
             <div className="review-actions">
-              <button className="btn btn-sm btn-ghost" onClick={onSendBack} disabled={busy}>
+              <button className="btn btn-sm btn-ghost" onClick={onSendBack}>
                 <Undo2 size={15} />
                 {tr('Send back')}
               </button>
-              <button
-                className="btn btn-sm btn-primary"
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  await onApprove();
-                  setBusy(false);
-                }}
-              >
+              <button className="btn btn-sm btn-primary" onClick={onApprove}>
                 <Check size={15} />
-                {busy ? tr('Please wait…') : tr('Approve')}
+                {tr('Approve')}
               </button>
             </div>
           )}
@@ -315,6 +306,51 @@ function MaterialItem({ m, canRemove, canReview, onOpen, onRemove, onApprove, on
         </div>
       )}
     </div>
+  );
+}
+
+/** Approve a file, with an optional note for the person who uploaded it. */
+function ApproveDialog({ material, onApprove, onClose }) {
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const send = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await onApprove(note.trim());
+      onClose();
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal
+      title={tr('Approve this file?')}
+      onClose={onClose}
+      footer={
+        <>
+          <button className="btn btn-ghost" onClick={onClose} disabled={busy}>
+            {tr('Cancel')}
+          </button>
+          <button className="btn btn-primary" onClick={send} disabled={busy}>
+            <Check size={16} /> {busy ? tr('Please wait…') : tr('Approve')}
+          </button>
+        </>
+      }
+    >
+      <p className="muted">
+        {tr('"{file}" goes to Google Drive. You can add a note for {name} (optional).', {
+          name: material.uploadedBy?.name || '',
+          file: material.fileName,
+        })}
+      </p>
+      <div className="field">
+        <textarea rows={3} maxLength={500} value={note} autoFocus onChange={(e) => setNote(e.target.value)} placeholder={tr('e.g. Great work, thank you!')} />
+      </div>
+      {error && <ErrorBox message={error} />}
+    </Modal>
   );
 }
 

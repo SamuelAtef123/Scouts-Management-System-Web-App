@@ -424,7 +424,7 @@ export const AR = {
   'There can only be 1 active Group Leader. Deactivate the current one first.': 'يمكن وجود قائد مجموعة نشط واحد فقط. أوقف الحالي أولًا.',
   'There can only be 2 active Group Leader Helpers. Deactivate one first.': 'يمكن وجود مساعدَين نشطين فقط لقائد المجموعة. أوقف أحدهما أولًا.',
   'There can only be 5 active Database / Attendance members. Deactivate one first.': 'يمكن وجود 5 أعضاء نشطين فقط في فريق البيانات / الحضور. أوقف أحدهم أولًا.',
-  'There can only be 5 active Kadr Leaders. Deactivate one first.': 'يمكن وجود 5 قادة كدر نشطين فقط. أوقف أحدهم أولًا.',
+  'There can only be 6 active Kadr Leaders. Deactivate one first.': 'يمكن وجود 6 قادة كدر نشطين فقط. أوقف أحدهم أولًا.',
   'This kadr already has an active Kadr Leader. Deactivate them first, or choose Kadr Leader Helper.': 'لهذا الكدر قائد كدر نشط بالفعل. أوقفه أولًا، أو اختر مساعد قائد كدر.',
   // ---------- Badges ----------
   'Given by {name}': 'منحه {name}',
@@ -541,4 +541,12 @@ export const AR = {
   'Google Drive is not set up, so the file cannot be saved': 'لم يتم إعداد Google Drive، لذلك لا يمكن حفظ الملف',
   'The file is already being made, try again in a minute': 'جارٍ إنشاء الملف بالفعل، حاول مرة أخرى بعد دقيقة',
   'Kadr Leader Helpers cannot view attendance': 'مساعدو قادة الكدر لا يمكنهم الاطلاع على الحضور',
+  'Approve this file?': 'اعتماد هذا الملف؟',
+  '"{file}" goes to Google Drive. You can add a note for {name} (optional).': 'يمكنك أن تضيف لـ{name} ملاحظة اختيارية. سيُحفظ "{file}" في مجلد Google Drive الخاص بالحدث.',
+  'e.g. Great work, thank you!': 'مثلًا: شغل ممتاز، شكرًا!',
+  'Kadr Member': 'عضو كدر',
+  '{team} Kadr Member': 'عضو كدر {team}',
+  "You see the {team} kadr's events and do the tasks assigned to you.": 'ترى أحداث كدر {team} وتنفّذ المهام المسندة إليك.',
+  'Morsha7een events can only be Kadr Sessions or Preparation Meetings': 'أحداث المرشحين تكون جلسات كدر أو اجتماعات تحضيرية فقط',
+  'Kadr Members belong to the Morsha7een kadr': 'أعضاء الكدر ينتمون إلى كدر المرشحين',
 };

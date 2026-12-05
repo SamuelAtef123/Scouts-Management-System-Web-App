@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { Task } from '../models/Task.js';
 import { Event } from '../models/Event.js';
 import { asyncHandler } from '../utils/httpError.js';
-import { visibleTeams } from '../utils/access.js';
+import { visibleTeams, seesGroupEvents } from '../utils/access.js';
 import { TEAMS } from '../constants.js';
 import { countReviews } from './tasks.js';
 
@@ -73,7 +73,7 @@ router.get(
     const [byStatus, overdue, upcomingEvents] = await Promise.all([
       Task.aggregate([{ $match: { assignee: req.user._id } }, { $group: { _id: '$status', n: { $sum: 1 } } }]),
       Task.countDocuments({ assignee: req.user._id, status: { $ne: 'done' }, dueDate: { $lt: startOfToday } }),
-      Event.countDocuments({ team: { $in: [...visibleTeams(req.user, TEAMS), null] }, startDate: { $gte: startOfToday } }),
+      Event.countDocuments({ team: { $in: [...visibleTeams(req.user, TEAMS), ...(seesGroupEvents(req.user) ? [null] : [])] }, startDate: { $gte: startOfToday } }),
     ]);
     const [attendance, reviews] = await Promise.all([attendanceStats(req.user._id), countReviews(req.user)]);
 

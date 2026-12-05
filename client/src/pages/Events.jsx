@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarDays, CalendarPlus, Plus } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import { useApi } from '../hooks.js';
-import { TEAMS, teamName } from '../constants.js';
+import { TEAMS, isSeparateTeam, teamName } from '../constants.js';
 import { t as tr } from '../i18n.jsx';
 import { formatMonth } from '../format.js';
 import EventCard from '../components/EventCard.jsx';
@@ -21,6 +21,8 @@ export default function Events() {
   // Teams whose events this user sees (a Database/Attendance member also sees the team they take attendance for).
   const myTeams = user.permissions.teams || [user.team];
   const filterTeams = TEAMS.filter((t) => myTeams.includes(t.id));
+  // Kadr Members (Morsha7een) see their kadr's events but create none.
+  const canCreate = user.role !== 'team_member';
 
   const query = `/events?when=${when}${team ? `&team=${team}` : ''}`;
   const { data, error, loading, reload } = useApi(query);
@@ -50,13 +52,17 @@ export default function Events() {
           <h1>{tr('Events')}</h1>
           <p className="muted">{user.permissions.viewAllTeams
               ? tr('All kadrs of the group')
-              : myTeams.length > 1
-                ? tr('{teams} kadrs, and whole-group events', { teams: myTeams.map(teamName).join(tr(' and ')) })
-                : tr('{team} kadr, and whole-group events', { team: teamName(myTeams[0]) })}</p>
+              : isSeparateTeam(user.team)
+                ? tr('{team} kadr', { team: teamName(user.team) })
+                : myTeams.length > 1
+                  ? tr('{teams} kadrs, and whole-group events', { teams: myTeams.map(teamName).join(tr(' and ')) })
+                  : tr('{team} kadr, and whole-group events', { team: teamName(myTeams[0]) })}</p>
         </div>
-        <button className="btn btn-primary desktop-only" onClick={() => setCreating(true)}>
-          <Plus size={18} /> {tr('New event')}
-        </button>
+        {canCreate && (
+          <button className="btn btn-primary desktop-only" onClick={() => setCreating(true)}>
+            <Plus size={18} /> {tr('New event')}
+          </button>
+        )}
       </header>
 
       <div className="segmented segmented-lg" role="tablist">
@@ -124,9 +130,11 @@ export default function Events() {
         ))
       )}
 
+      {canCreate && (
       <button className="fab" onClick={() => setCreating(true)} aria-label={tr('New event')}>
         <Plus size={26} />
       </button>
+      )}
 
       {creating && (
         <EventForm

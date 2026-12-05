@@ -33,21 +33,22 @@ The app is designed for phones first and also works on a computer.
 | Group Leader Helper (2) | Every kadr | **Every** event | Every kadr (or a selected kadr) |
 | Database / Attendance team, **privileged** (2 of 5) | Every kadr | Only the events they created | Every kadr (or a selected kadr) |
 | Database / Attendance team, others (3 of 5) | Their own kadr | Only the events they created | Their own kadr |
-| Kadr Leader (5, one per kadr) | Their own kadr | **Every** event of their kadr | Their own kadr |
-| Kadr Leader Helper (the rest) | Their own kadr | Only the events they created | Their own kadr |
+| Kadr Leader (6, one per kadr) | Their own kadr | **Every** event of their kadr | Their own kadr |
+| Kadr Leader Helper | Their own kadr | Only the events they created | Their own kadr |
+| Kadr Member (Morsha7een only) | No events | None (they do the tasks assigned to them) | Their own kadr |
 
 - **Editing and deleting an event, and adding, editing and deleting its tasks**, is only for the person who created the event, the Kadr Leader of its kadr (the Gawala Kadr Leader for a Gawala Session), the Group Leader and the Group Leader Helpers. Everyone else sees the event and its tasks without the edit buttons. The person a task is assigned to still changes its status and uploads its files.
 - **Gawala events:** any member of the Gawala kadr can also **add** tasks to the Gawala kadr's events and to Gawala Sessions, even ones they didn't create. They can edit or delete the tasks **they added**, but never other people's events or tasks.
 - The Group Leader, Group Leader Helpers and the 5 Database / Attendance members belong to the Gawala kadr.
 
-The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group Leader Helpers, 5 Database / Attendance members and 5 Kadr Leaders (one per kadr); Kadr Leader Helpers have no limit. Adding a member, changing a role or kadr, or re-activating an account beyond that is refused (deactivate the old account first); full roles show "(full)" in the member form.
+The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group Leader Helpers, 5 Database / Attendance members and 6 Kadr Leaders (one per kadr); Kadr Leader Helpers and Kadr Members have no limit. Adding a member, changing a role or kadr, or re-activating an account beyond that is refused (deactivate the old account first); full roles show "(full)" in the member form.
 
 - Only the person a task is assigned to can upload its material and change its status. Only the person who **uploaded** a file can remove it (waiting, approved or sent back); reviewers send a file back instead. Files over the upload limit (25 MB) are refused before they upload.
 - **Reviewing uploaded files.** A file uploaded for a task waits as *Waiting for review* in a private place and is not in the event's Drive folder yet. It can be reviewed by:
   - the Group Leader and the Group Leader Helpers, for every event;
   - the Kadr Leader of the event's kadr (the Gawala Kadr Leader for whole-group events).
 
-  Reviewers find these files under **My tasks → To review**, with a count on Home and in the menu. **Approve** moves the file into the event's Drive folder. **Send back** deletes it and shows the uploader a note, so they can upload a new version. A reviewer's own upload is approved straight away. Until then, only the uploader and the reviewers can open the file, and the task cannot be marked Done.
+  Reviewers find these files under **My tasks → To review**, with a count on Home and in the menu. **Approve** moves the file into the event's Drive folder; the reviewer can add an optional note for the uploader (shown on the task and in the email). **Send back** deletes it and shows the uploader a note, so they can upload a new version. A reviewer's own upload is approved straight away. Until then, only the uploader and the reviewers can open the file, and the task cannot be marked Done.
 - A task can only be assigned to a member of its event's kadr, or to the Database / Attendance member who takes that kadr's attendance (the "Assign to" list shows exactly these people). A Gawala Session's tasks go to members of the Gawala kadr only; whole-group Others events can be assigned to any member.
 - An event can move to another kadr only if none of its tasks are assigned to members of a different kadr (reassign or delete them first).
 - Events cannot start in the past. Past events can still be edited, as long as their date is not moved.
@@ -84,7 +85,12 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
   - Anyone who can see an event can view its sheet.
 - Profile and member details: attendance rate = present ÷ (present + absent), overall and for each event type (Kadr Session, Preparation Meeting, Gawala Session). Excused sessions don't count against the member. For members of the Gawala kadr, a Gawala Session also counts as their Kadr Session: their mark there appears in both percentages, while the overall rate counts it once.
 
-Kadrs: Ashbal (أشبال), Zahrat (زهرات), Kashafeen (كشافين), Morshedat (مرشدات), Gawala (جوالة). Each kadr has a colour taken from the logo.
+Kadrs: Ashbal (أشبال), Zahrat (زهرات), Kashafeen (كشافين), Morshedat (مرشدات), Gawala (جوالة) and Morsha7een (مرشحين). Each kadr has its own colour.
+
+**Morsha7een (candidates)** stand apart from the rest of the group:
+- Members: a Kadr Leader, Kadr Leader Helpers and **Kadr Members** (a role only this kadr has). Kadr Members see their kadr's events, are assigned tasks and upload their files, and see their own attendance; they create no events and do not see events' attendance.
+- Events: only **Kadr Sessions** and **Preparation Meetings**. They are seen only by Morsha7een, the Group Leader and Helpers and the 2 privileged Database members (Ramez and Michael), who also take their attendance and are notified of their new events.
+- They are not part of Gawala Sessions or whole-group events: they don't see them, aren't on their attendance sheets, aren't notified, and can't be assigned their tasks.
 
 ## Tech stack (MERN)
 
@@ -290,7 +296,7 @@ All routes except login need an `Authorization: Bearer <token>` header.
 | DELETE | `/api/tasks/:id/materials/:materialId` | Remove an uploaded file |
 | GET | `/api/tasks/reviews`, `/api/tasks/reviews/count` | Tasks with files waiting for your review, and how many files |
 | GET | `/api/tasks/:id/materials/:materialId/file` | Open a file waiting for review (its uploader and the reviewers) |
-| POST | `/api/tasks/:id/materials/:materialId/approve` | Approve a file: it moves into the event's Drive folder |
+| POST | `/api/tasks/:id/materials/:materialId/approve` | Approve a file (optional `note`): it moves into the event's Drive folder |
 | POST | `/api/tasks/:id/materials/:materialId/send-back` | Send a file back with a `note`; the file is deleted |
 | GET | `/api/users`, `/api/users/:id`, `/api/users/attendance` | Members, one member's details and attendance, everyone's attendance % |
 | POST/PUT | `/api/users[/:id]` | Add or edit members (Database / Attendance team; the 3 non-privileged ones for their assigned kadr only) |

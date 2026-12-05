@@ -15,8 +15,8 @@ import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
  * under two kadrs shows the same percentages in both (all their attendance in the file, as in the app).
  * Used for the monthly file (all attendance so far) and the year-to-date file (`from` 1 January).
  */
-const KADR_AR = { Ashbal: 'أشبال', Zahrat: 'زهرات', Kashafeen: 'كشافين', Morshedat: 'مرشدات', Gawala: 'جوالة' };
-const KADR_COLOR = { Ashbal: 'FFE3A400', Zahrat: 'FF1E9E4A', Kashafeen: 'FF2B2E8F', Morshedat: 'FFD7262E', Gawala: 'FF0F7C86' };
+const KADR_AR = { Ashbal: 'أشبال', Zahrat: 'زهرات', Kashafeen: 'كشافين', Morshedat: 'مرشدات', Gawala: 'جوالة', Morsha7een: 'مرشحين' };
+const KADR_COLOR = { Ashbal: 'FFE3A400', Zahrat: 'FF1E9E4A', Kashafeen: 'FF2B2E8F', Morshedat: 'FFD7262E', Gawala: 'FF0F7C86', Morsha7een: 'FFC2571A' };
 const MARK = { present: 1, absent: 0, excused: '-' };
 const NAVY = 'FF1F2A5E';
 const NAVY_SOFT = 'FF3A4578';
