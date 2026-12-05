@@ -137,7 +137,7 @@ async function icon(name, color = 'FFFFFF') {
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 5.45, w: 1.89, h: 0.95, rectRadius: 0.12, fill: { color: c }, line: { color: c, width: 0 }, objectName: `kadr ${en}` });
     s.addText([R(en, { bold: true, fontSize: 15, breakLine: true }), R(ar, { fontSize: 14, fontFace: 'Arial', rtlMode: true })], { x, y: 5.45, w: 1.89, h: 0.95, color: 'FFFFFF', align: 'center', valign: 'middle', isTextBox: true, margin: 0 });
   });
-  s.addNotes('Every member belongs to one kadr. The Group Leader, the Helpers and the Database / Attendance team belong to Gawala. Morsha7een (candidates) stand apart: only Kadr Sessions and Preparation Meetings.');
+  s.addNotes('Every member belongs to one kadr. The Group Leader, the Helpers and the Database / Attendance team belong to Gawala. Morsha7een (candidates) stand apart: only their own events, no Gawala Sessions or whole-group events.');
 
   // ===== 3. What has been built =====
   pres.addSection({ title: 'What has been built' });

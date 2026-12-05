@@ -144,6 +144,8 @@ export function canCreateEvent(user, type, team) {
   if (!user?.isActive) return false;
   if (type === 'gawala_session') return hasGlobalAccess(user) || user.team === 'Gawala';
   if (type === 'preparation_meeting') return canManagePreparation(user, team);
+  // Morsha7een's Kadr Members create Kadr Sessions only; "Others" is for their Kadr Leader and Helpers.
+  if (type === 'other' && user.role === ROLES.TEAM_MEMBER) return false;
   return canManageTeam(user, team);
 }
 

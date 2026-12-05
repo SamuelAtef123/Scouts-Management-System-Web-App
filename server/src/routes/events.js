@@ -57,7 +57,7 @@ function checkTypeAndTeam(user, type, team) {
     return null;
   }
   if ((type === 'team_session' || type === 'preparation_meeting') && !team) throw badRequest('Choose the kadr this event is for');
-  // Morsha7een only have Kadr Sessions and Preparation Meetings.
+  // Morsha7een have Kadr Sessions, Preparation Meetings and Others (no Gawala Sessions).
   if (SEPARATE_TEAMS.includes(team) && !SEPARATE_TEAM_EVENT_TYPES.includes(type)) {
     throw badRequest('Morsha7een events can only be Kadr Sessions or Preparation Meetings');
   }
