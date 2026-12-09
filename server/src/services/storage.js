@@ -235,3 +235,82 @@ export async function removeMaterial(material) {
     console.warn(`Could not delete stored file ${material.fileId}: ${err.message}`);
   }
 }
+
+/*
+ * Preparation Meeting notes files: attached by the person who created the meeting, for everyone who sees
+ * it. They go to their own folder, in the same layout and naming as task materials:
+ *   <notes folder>/<Kadr>/<YYYY-MM-DD Meeting title>/Notes - <uploader> - <file>
+ * The notes folder is GOOGLE_DRIVE_NOTES_FOLDER_ID, or a private "Scouts - preparation meeting notes"
+ * folder in the Google account's own Drive: people open the files through the app, which checks that
+ * they may see the meeting. Without Drive (local development) they are kept in server/uploads-notes.
+ */
+let notesRootId;
+async function getNotesRoot(drive) {
+  if (notesRootId) return notesRootId;
+  const d = config.drive;
+  if (d.notesFolderId) notesRootId = d.notesFolderId;
+  else if (d.oauthRefreshToken) notesRootId = await findOrCreateFolder(drive, 'Scouts - preparation meeting notes', 'root');
+  else notesRootId = await findOrCreateFolder(drive, '_Preparation meeting notes', d.rootFolderId);
+  return notesRootId;
+}
+
+/** Local notes files: NOT under /uploads, so they are only opened through the app. */
+export const LOCAL_NOTES_DIR = path.resolve(LOCAL_UPLOAD_DIR, '../uploads-notes');
+
+/** Stores a notes file for a Preparation Meeting. Returns { storage, fileId }; may set event.notesFolderId. */
+export async function storeNoteFile({ file, event, uploader }) {
+  const drive = getDrive();
+  const { name } = storedName(file, { title: 'Notes' }, uploader);
+  if (drive) {
+    try {
+      if (!event.notesFolderId) {
+        const teamFolder = await findOrCreateFolder(drive, event.team || 'Whole group', await getNotesRoot(drive));
+        event.notesFolderId = await findOrCreateFolder(drive, eventFolderName(event), teamFolder);
+      }
+      const { data } = await drive.files.create({
+        requestBody: { name: `Notes - ${uploader.name} - ${name}`, parents: [event.notesFolderId] },
+        media: { mimeType: file.mimetype, body: Readable.from(file.buffer) },
+        fields: 'id',
+        ...ALL_DRIVES,
+      });
+      return { storage: 'drive', fileId: data.id };
+    } catch (err) {
+      logDriveError(err);
+      throw new HttpError(502, 'The file could not be saved to Google Drive. Please tell the Database team.');
+    }
+  }
+  await fs.mkdir(LOCAL_NOTES_DIR, { recursive: true });
+  const localName = `${crypto.randomUUID()}.${file.extension || 'bin'}`;
+  await fs.writeFile(path.join(LOCAL_NOTES_DIR, localName), file.buffer);
+  return { storage: 'local', fileId: localName };
+}
+
+export async function readNoteFile(noteFile) {
+  try {
+    if (noteFile.storage === 'drive') {
+      const drive = getDrive();
+      if (!drive) throw new Error('Drive not configured');
+      const res = await drive.files.get({ fileId: noteFile.fileId, alt: 'media', ...ALL_DRIVES }, { responseType: 'stream' });
+      return res.data;
+    }
+    const file = path.join(LOCAL_NOTES_DIR, path.basename(noteFile.fileId));
+    await fs.access(file);
+    return createReadStream(file);
+  } catch (err) {
+    console.warn(`Could not read notes file ${noteFile.fileId}: ${err.message}`);
+    throw new HttpError(404, 'The file could not be opened. It may have been deleted.');
+  }
+}
+
+export async function removeNoteFile(noteFile) {
+  try {
+    if (noteFile.storage === 'drive') {
+      const drive = getDrive();
+      if (drive) await drive.files.delete({ fileId: noteFile.fileId, ...ALL_DRIVES });
+    } else {
+      await fs.unlink(path.join(LOCAL_NOTES_DIR, path.basename(noteFile.fileId)));
+    }
+  } catch (err) {
+    console.warn(`Could not delete notes file ${noteFile.fileId}: ${err.message}`);
+  }
+}

@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Check, ExternalLink, FileText, Hourglass, Image, MessageSquareWarning, Pencil, Trash2, Undo2, Upload, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, ExternalLink, FileText, History, Hourglass, Image, MessageSquareWarning, Pencil, Trash2, Undo2, Upload, X } from 'lucide-react';
 import { api, openProtectedFile } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { t as tr } from '../i18n.jsx';
 import { ACCEPTED_FILES, STATUSES, TEAM_BY_ID } from '../constants.js';
-import { daysUntil, fileSize, relativeDay } from '../format.js';
+import { daysUntil, fileSize, formatFullDate, relativeDay } from '../format.js';
 import { Avatar, ConfirmDialog, ErrorBox, Modal, TeamChip, useToast } from './ui.jsx';
 
 /** "today", "tomorrow", "in 3 days", or a date — reads naturally after "Due". */
@@ -208,6 +208,9 @@ export default function TaskCard({ task, onChange, onEdit, onDelete, showEvent, 
         </div>
       )}
 
+      {/* Feedback history: every approval and send-back, for the reviewers and the person who uploaded. */}
+      {task.reviewHistory?.length > 0 && <FeedbackHistory items={task.reviewHistory} />}
+
       {approving && <ApproveDialog material={approving} onApprove={(note) => approve(approving, note)} onClose={() => setApproving(null)} />}
       {sendBack && (
         <SendBackDialog
@@ -274,7 +277,7 @@ function MaterialItem({ m, canRemove, canReview, onOpen, onRemove, onApprove, on
           <Check size={14} /> {tr('Approved by {name}', { name: reviewer })}
         </p>
       )}
-      {status === 'approved' && m.reviewNote && <p className="review-line review-line-note">{m.reviewNote}</p>}
+      {status === 'approved' && m.reviewNote && <p className="review-line review-line-note" dir="auto">{m.reviewNote}</p>}
 
       {status === 'pending' && (
         <div className="review-bar">
@@ -302,8 +305,40 @@ function MaterialItem({ m, canRemove, canReview, onOpen, onRemove, onApprove, on
             <MessageSquareWarning size={14} /> {tr('Sent back')}
             {reviewer && <span className="review-by"> · {reviewer}</span>}
           </span>
-          <p>{m.reviewNote}</p>
+          <p dir="auto">{m.reviewNote}</p>
         </div>
+      )}
+    </div>
+  );
+}
+
+/** The task's feedback history: newest first, folded away until opened. */
+function FeedbackHistory({ items }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="feedback-history">
+      <button type="button" className="feedback-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <History size={15} /> {tr('Feedback history ({n})', { n: items.length })}
+        <ChevronDown size={15} className={`feedback-chevron ${open ? 'open' : ''}`} />
+      </button>
+      {open && (
+        <ol className="feedback-list">
+          {items.map((h) => (
+            <li key={h._id} className={`feedback-item feedback-${h.decision}`}>
+              <span className="feedback-icon">{h.decision === 'approved' ? <Check size={14} /> : <Undo2 size={14} />}</span>
+              <div className="feedback-body">
+                <p className="feedback-line">
+                  <strong>{h.decision === 'approved' ? tr('Approved') : tr('Sent back')}</strong> · <bdi>{h.fileName}</bdi>
+                </p>
+                <p className="feedback-meta">
+                  {tr('{reviewer} · {date}', { reviewer: h.reviewedBy?.name || '', date: formatFullDate(h.reviewedAt) })}
+                  {h.uploadedBy?.name && ` · ${tr('uploaded by {name}', { name: h.uploadedBy.name })}`}
+                </p>
+                {h.note && <p className="feedback-note" dir="auto">{h.note}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
       )}
     </div>
   );

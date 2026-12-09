@@ -1672,6 +1672,130 @@ html[lang='ar'] .done-stamp {
   margin-inline-start: auto;
 }
 
+/* A task's feedback history (approvals and send-backs) */
+.feedback-history {
+  margin-top: 10px;
+  border-top: 1px dashed #cfc6ea;
+  padding-top: 8px;
+}
+
+.feedback-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #6d3fb5;
+  cursor: pointer;
+}
+
+.feedback-chevron {
+  transition: transform 0.15s;
+}
+
+.feedback-chevron.open {
+  transform: rotate(180deg);
+}
+
+.feedback-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feedback-item {
+  display: flex;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f7f3fd;
+}
+
+.feedback-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.feedback-approved .feedback-icon {
+  background: #e3f6ea;
+  color: #157a39;
+}
+
+.feedback-changes .feedback-icon {
+  background: #fff1e0;
+  color: #b25e00;
+}
+
+.feedback-body {
+  min-width: 0;
+}
+
+.feedback-line,
+.feedback-meta,
+.feedback-note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.feedback-line {
+  font-size: 0.88rem;
+}
+
+.feedback-meta {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.feedback-note {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
+/* A Preparation Meeting's notes and files */
+.notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.notes-head .card-title {
+  margin: 0;
+}
+
+.notes-text {
+  margin: 10px 0 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notes-card .notes-files {
+  margin-top: 12px;
+}
+
+.notes-card .upload-btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.notes-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 /* "Add the app to your home screen" / "Get notifications" tip on the Home page */
 .phone-tip {
   border-style: solid;

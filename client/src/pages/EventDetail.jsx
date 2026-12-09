@@ -11,6 +11,7 @@ import EventForm from '../components/EventForm.jsx';
 import TaskForm from '../components/TaskForm.jsx';
 import TaskCard from '../components/TaskCard.jsx';
 import AttendanceSheet from '../components/AttendanceSheet.jsx';
+import MeetingNotes from '../components/MeetingNotes.jsx';
 import { ConfirmDialog, EmptyState, ErrorBox, Spinner, TeamChip, TypeBadge, useToast } from '../components/ui.jsx';
 
 /** For whoever records attendance: when it can be taken (7 days after the event) or corrected (14 days). */
@@ -169,6 +170,11 @@ export default function EventDetail() {
             <p className="muted attend-empty">{tr('Not taken yet.')}</p>
           )}
         </section>
+      )}
+
+      {/* Preparation Meetings: notes and files from the person who created the meeting. */}
+      {event.type === 'preparation_meeting' && event.notes && (
+        <MeetingNotes event={event} onChange={(notes) => setData((d) => ({ ...d, event: { ...d.event, notes } }))} />
       )}
 
       {/* Preparation Meetings have no tasks; a Gawala Session's tasks are only for the Gawala kadr. */}

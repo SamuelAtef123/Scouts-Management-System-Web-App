@@ -1,0 +1,26 @@
+import multer from 'multer';
+import { config } from '../config.js';
+import { ALLOWED_MATERIAL_TYPES } from '../constants.js';
+import { badRequest } from './httpError.js';
+import { fixFileName } from './fileName.js';
+import { detectFileType } from './fileType.js';
+
+/* Uploads of task materials and Preparation Meeting notes files: PDF, Word documents and images. */
+
+export const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: config.maxUploadMb * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    file.originalname = fixFileName(file.originalname); // keep Arabic names readable
+    if (ALLOWED_MATERIAL_TYPES[file.mimetype]) return cb(null, true);
+    cb(badRequest('Only PDF, Word documents and images can be uploaded'));
+  },
+});
+
+/** Trusts the file's real content, not the type the browser claims (also for meeting notes files). */
+export function checkRealType(file) {
+  const real = detectFileType(file.buffer);
+  if (!real || !ALLOWED_MATERIAL_TYPES[real.mime]) throw badRequest('Only PDF, Word documents and images can be uploaded');
+  file.mimetype = real.mime;
+  file.extension = real.ext;
+}

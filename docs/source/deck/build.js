@@ -191,7 +191,7 @@ async function icon(name, color = 'FFFFFF') {
   s.addText('Four event types', { placeholder: 'title' });
   const types = [
     ['LuUsers', 'Kadr Session', 'One kadr (not Gawala)', "That kadr's members", 'Tasks: yes', HEX.green],
-    ['LuClipboardCheck', 'Preparation Meeting', 'One kadr', "That kadr's members", 'Tasks: no', HEX.gold],
+    ['LuClipboardCheck', 'Preparation Meeting', 'One kadr', "That kadr's members", 'Tasks: no · notes and files', HEX.gold],
     ['LuGlobe', 'Gawala Session', 'The whole group', 'All kadrs, grouped by kadr', 'Tasks: yes', HEX.teal],
     ['LuShapes', 'Others', 'One kadr or the whole group', 'No attendance', 'Tasks: yes', HEX.navy],
   ];

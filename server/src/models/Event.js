@@ -20,6 +20,19 @@ const attendanceTeamSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// A file attached to a Preparation Meeting's notes (by the person who created the meeting).
+const noteFileSchema = new mongoose.Schema(
+  {
+    fileName: { type: String, required: true },
+    mimeType: { type: String, required: true },
+    size: { type: Number, required: true },
+    storage: { type: String, enum: ['drive', 'local'], required: true },
+    fileId: { type: String, required: true },
+    uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  },
+  { timestamps: { createdAt: 'uploadedAt', updatedAt: false } }
+);
+
 const eventSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 120 },
@@ -33,6 +46,11 @@ const eventSchema = new mongoose.Schema(
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     // Google Drive folder holding this event's task materials (created on first upload).
     driveFolderId: { type: String, default: '' },
+    // Preparation Meetings only: notes and attached files from the person who created the meeting,
+    // for everyone who sees the meeting. Files go to their own Drive folder (notesFolderId).
+    notes: { type: String, trim: true, maxlength: 5000, default: '' },
+    noteFiles: { type: [noteFileSchema], default: [] },
+    notesFolderId: { type: String, default: '' },
     // Attendance sheet rows, added team by team. A team's rows are fixed from its membership
     // the first time that team's attendance is saved.
     attendance: { type: [attendanceSchema], default: [] },

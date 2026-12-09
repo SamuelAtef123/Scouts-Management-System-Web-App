@@ -26,6 +26,20 @@ const materialSchema = new mongoose.Schema(
   { timestamps: { createdAt: 'uploadedAt', updatedAt: false } }
 );
 
+// One review decision, kept for good: the task's feedback history (files sent back are replaced by
+// new uploads, so their notes would otherwise be lost).
+const reviewLogSchema = new mongoose.Schema(
+  {
+    fileName: { type: String, required: true },
+    uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    decision: { type: String, enum: ['approved', 'changes'], required: true },
+    note: { type: String, trim: true, maxlength: 500, default: '' },
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    reviewedAt: { type: Date, required: true },
+  },
+  { _id: true }
+);
+
 const taskSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 120 },
@@ -38,6 +52,7 @@ const taskSchema = new mongoose.Schema(
     dueDate: { type: Date },
     status: { type: String, enum: TASK_STATUSES, default: 'todo' },
     materials: [materialSchema],
+    reviewHistory: { type: [reviewLogSchema], default: [] },
   },
   { timestamps: true }
 );

@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import multer from 'multer';
 import { Task } from '../models/Task.js';
 import { Event } from '../models/Event.js';
 import { User } from '../models/User.js';
@@ -9,22 +8,12 @@ import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpErro
 import { canBeAssigned, canManageEvent, canManageTask, canReviewMaterials, reviewTaskFilter } from '../utils/access.js';
 import { approveMaterial, readMaterial, storeMaterial, removeMaterial } from '../services/storage.js';
 import { inBackground, notifyFileReviewed, notifyTaskAssigned } from '../services/notify.js';
-import { ALLOWED_MATERIAL_TYPES, TASK_STATUSES } from '../constants.js';
-import { config } from '../config.js';
-import { fixFileName } from '../utils/fileName.js';
-import { detectFileType } from '../utils/fileType.js';
+import { TASK_STATUSES } from '../constants.js';
+import { checkRealType, upload } from '../utils/upload.js';
 
 const router = Router();
 
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: config.maxUploadMb * 1024 * 1024, files: 1 },
-  fileFilter: (_req, file, cb) => {
-    file.originalname = fixFileName(file.originalname); // keep Arabic names readable
-    if (ALLOWED_MATERIAL_TYPES[file.mimetype]) return cb(null, true);
-    cb(badRequest('Only PDF, Word documents and images can be uploaded'));
-  },
-});
+
 
 const populateTask = (query) =>
   query
@@ -32,6 +21,8 @@ const populateTask = (query) =>
     .populate('createdBy', 'name')
     .populate('materials.uploadedBy', 'name')
     .populate('materials.reviewedBy', 'name')
+    .populate('reviewHistory.reviewedBy', 'name')
+    .populate('reviewHistory.uploadedBy', 'name')
     .populate('event', 'title type team startDate endDate location createdBy');
 
 const idOf = (ref) => String(ref?._id ?? ref ?? '');
@@ -47,6 +38,10 @@ export function taskForClient(task, user, event) {
   // Edit or delete it: whoever manages its event (the event comes populated, or is passed in).
   const ev = event || (task.event?.type ? task.event : null);
   json.canManage = ev ? canManageTask(user, json, ev) : false;
+  // Feedback history: reviewers see all of it; everyone else only the feedback on files they uploaded.
+  json.reviewHistory = (json.reviewHistory || [])
+    .filter((h) => canReview || idOf(h.uploadedBy) === idOf(user._id))
+    .sort((a, b) => new Date(b.reviewedAt) - new Date(a.reviewedAt));
   json.materials = (json.materials || []).map((m) => {
     const status = m.reviewStatus || 'approved';
     if (status === 'approved') return { ...m, reviewStatus: status, fileId: undefined, canOpen: true };
@@ -237,11 +232,7 @@ router.post(
     const task = await loadTask(req.params.id);
     if (!isAssignee(task, req.user)) throw forbidden('Only the person assigned to this task can upload its material');
     if (!req.file) throw badRequest('Choose a file to upload');
-    // Trust the file's real content, not the type the browser claims.
-    const real = detectFileType(req.file.buffer);
-    if (!real || !ALLOWED_MATERIAL_TYPES[real.mime]) throw badRequest('Only PDF, Word documents and images can be uploaded');
-    req.file.mimetype = real.mime;
-    req.file.extension = real.ext;
+    checkRealType(req.file);
 
     // The assignee may be from another team than the event, so the event is loaded without the visibility check.
     const event = await Event.findById(task.event);
@@ -281,6 +272,18 @@ router.delete(
     await sendTask(res, task._id, req.user);
   })
 );
+
+/** Adds a review decision to the task's feedback history (kept even after the file is replaced). */
+function logReview(task, material, decision) {
+  task.reviewHistory.push({
+    fileName: material.fileName,
+    uploadedBy: material.uploadedBy,
+    decision,
+    note: material.reviewNote,
+    reviewedBy: material.reviewedBy,
+    reviewedAt: material.reviewedAt,
+  });
+}
 
 /** Loads a task and one of its files that waits for review, checking that `user` reviews it. */
 async function loadPendingForReview(req) {
@@ -330,6 +333,7 @@ router.post(
     material.reviewedBy = req.user._id;
     material.reviewedAt = new Date();
     material.reviewNote = note;
+    logReview(task, material, 'approved');
     await task.save();
     await sendTask(res, task._id, req.user);
     inBackground(notifyFileReviewed(task, material, req.user, true));
@@ -349,6 +353,7 @@ router.post(
     material.reviewNote = note;
     material.reviewedBy = req.user._id;
     material.reviewedAt = new Date();
+    logReview(task, material, 'changes');
     material.fileId = '';
     material.url = '';
     if (task.status === 'done') task.status = 'in_progress';

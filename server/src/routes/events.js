@@ -3,6 +3,8 @@ import mongoose from 'mongoose';
 import { Event } from '../models/Event.js';
 import { Task } from '../models/Task.js';
 import { taskForClient } from './tasks.js';
+import { checkRealType, upload } from '../utils/upload.js';
+import { readNoteFile, removeNoteFile, storeNoteFile } from '../services/storage.js';
 import { removeMaterial } from '../services/storage.js';
 import { inBackground, notifyEventCreated } from '../services/notify.js';
 import { User } from '../models/User.js';
@@ -117,6 +119,10 @@ function attendanceSummary(event) {
  */
 function eventForClient(event, user) {
   const e = typeof event.toObject === 'function' ? event.toObject() : { ...event };
+  // Preparation Meetings: their notes and attached files (never the stored file ids).
+  e.notes = e.type === 'preparation_meeting' ? notesForClient(e, user) : null;
+  delete e.noteFiles;
+  delete e.notesFolderId;
   e.attendanceSummary = attendanceSummary(e);
   e.attendanceTaken = Boolean(e.attendanceSummary?.taken);
   if (!canViewAttendance(user)) e.attendanceSummary = null;
@@ -187,7 +193,9 @@ router.get(
       .populate('assignee', 'name username team')
       .populate('createdBy', 'name')
       .populate('materials.uploadedBy', 'name')
-      .populate('materials.reviewedBy', 'name');
+      .populate('materials.reviewedBy', 'name')
+      .populate('reviewHistory.reviewedBy', 'name')
+      .populate('reviewHistory.uploadedBy', 'name');
     res.json({
       event: {
         ...eventForClient(event, req.user),
@@ -233,6 +241,9 @@ router.put(
     // A new type or kadr must be one this person could create; otherwise they stay as they are.
     fields.team = typeOrTeamChanged ? checkTypeAndTeam(req.user, type, team) : event.team;
 
+    if (event.type === 'preparation_meeting' && type !== 'preparation_meeting' && event.noteFiles.length) {
+      throw badRequest('This Preparation Meeting has notes files. Remove them first, or keep its type.');
+    }
     if (type === 'preparation_meeting' && event.type !== 'preparation_meeting' && (await Task.exists({ event: event._id }))) {
       throw badRequest('Preparation Meetings do not have tasks. Delete this event\'s tasks first, or keep its type.');
     }
@@ -247,7 +258,10 @@ router.put(
       }
     }
     // New files go to the new kadr's Drive folder.
-    if (teamChanged) event.driveFolderId = undefined;
+    if (teamChanged) {
+      event.driveFolderId = undefined;
+      event.notesFolderId = undefined;
+    }
     // A changed start date cannot be in the past; other details of past events can still be edited.
     if (fields.startDate && fields.startDate.getTime() !== event.startDate.getTime()) checkNotInPast(fields.startDate);
     Object.assign(event, fields);
@@ -277,6 +291,89 @@ router.delete(
     await Task.deleteMany({ event: event._id });
     await event.deleteOne();
     res.json({ ok: true });
+  })
+);
+
+// ---------- Preparation Meeting notes ----------
+//
+// A Preparation Meeting has notes (text) and attached files, written and attached only by the person who
+// created it, for everyone who sees the meeting. The files go to their own Google Drive folder (see
+// storeNoteFile) and are opened through the app.
+
+const idOf = (ref) => String(ref?._id ?? ref ?? '');
+const isCreator = (event, user) => idOf(event.createdBy) === idOf(user?._id);
+
+function notesForClient(event, user) {
+  return {
+    text: event.notes || '',
+    files: (event.noteFiles || []).map((f) => ({ _id: f._id, fileName: f.fileName, mimeType: f.mimeType, size: f.size, uploadedAt: f.uploadedAt })),
+    canEdit: isCreator(event, user),
+  };
+}
+
+async function loadNotesEvent(req, { edit = false } = {}) {
+  const event = await loadEvent(req.params.id, req.user);
+  if (event.type !== 'preparation_meeting') throw badRequest('Only Preparation Meetings have notes');
+  if (edit && !isCreator(event, req.user)) throw forbidden('Only the person who created this Preparation Meeting can change its notes');
+  return event;
+}
+
+// PUT /api/events/:id/notes  { text }
+router.put(
+  '/:id/notes',
+  asyncHandler(async (req, res) => {
+    const event = await loadNotesEvent(req, { edit: true });
+    const text = String(req.body.text ?? '').trim();
+    if (text.length > 5000) throw badRequest('Notes can be at most 5000 characters');
+    event.notes = text;
+    await event.save();
+    res.json({ notes: notesForClient(event, req.user) });
+  })
+);
+
+router.post(
+  '/:id/notes/files',
+  upload.single('file'),
+  asyncHandler(async (req, res) => {
+    const event = await loadNotesEvent(req, { edit: true });
+    if (!req.file) throw badRequest('Choose a file to upload');
+    if (event.noteFiles.length >= 30) throw badRequest('A Preparation Meeting can have at most 30 files');
+    checkRealType(req.file);
+    const stored = await storeNoteFile({ file: req.file, event, uploader: req.user });
+    event.noteFiles.push({ fileName: req.file.originalname, mimeType: req.file.mimetype, size: req.file.size, uploadedBy: req.user._id, ...stored });
+    await event.save();
+    res.status(201).json({ notes: notesForClient(event, req.user) });
+  })
+);
+
+router.delete(
+  '/:id/notes/files/:fileId',
+  asyncHandler(async (req, res) => {
+    const event = await loadNotesEvent(req, { edit: true });
+    const file = event.noteFiles.id(req.params.fileId);
+    if (!file) throw notFound('File not found');
+    await removeNoteFile(file);
+    file.deleteOne();
+    await event.save();
+    res.json({ notes: notesForClient(event, req.user) });
+  })
+);
+
+// Opens a notes file: anyone who sees the meeting.
+router.get(
+  '/:id/notes/files/:fileId',
+  asyncHandler(async (req, res) => {
+    const event = await loadNotesEvent(req);
+    const file = mongoose.isValidObjectId(req.params.fileId) ? event.noteFiles.id(req.params.fileId) : null;
+    if (!file) throw notFound('File not found');
+    const stream = await readNoteFile(file);
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(file.fileName)}`);
+    res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
+    stream.on('error', () => res.destroy());
+    stream.pipe(res);
   })
 );
 

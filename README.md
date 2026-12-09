@@ -49,6 +49,8 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
   - the Kadr Leader of the event's kadr (the Gawala Kadr Leader for whole-group events).
 
   Reviewers find these files under **My tasks → To review**, with a count on Home and in the menu. **Approve** moves the file into the event's Drive folder; the reviewer can add an optional note for the uploader (shown on the task and in the email). **Send back** deletes it and shows the uploader a note, so they can upload a new version. A reviewer's own upload is approved straight away. Until then, only the uploader and the reviewers can open the file, and the task cannot be marked Done.
+
+  **Feedback history:** every approval and send-back (file name, reviewer, date and note) is kept on the task, even after a sent-back file is replaced. On the task card, *Feedback history* shows it to the reviewers (all of it) and to the uploader (the feedback on their own files).
 - A task can only be assigned to a member of its event's kadr, or to the Database / Attendance member who takes that kadr's attendance (the "Assign to" list shows exactly these people). A Gawala Session's tasks go to members of the Gawala kadr only; whole-group Others events can be assigned to any member.
 - An event can move to another kadr only if none of its tasks are assigned to members of a different kadr (reassign or delete them first).
 - Events cannot start in the past. Past events can still be edited, as long as their date is not moved.
@@ -58,7 +60,7 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
   - The other 3 Database / Attendance members: view, **add, edit or deactivate** members of **their assigned kadr only**. They can only give the Kadr Leader or Kadr Leader Helper role, and can't move a member out of their kadr.
   - Kadr Leaders: **view** the members of their own kadr (details, attendance and badges), to give them badges. No editing.
   - Kadr Leader Helpers: no Members page.
-- **Preparation Meetings** belong to one kadr. Only the Group Leader, the Group Leader Helpers, and a Kadr Leader (for their own kadr) can create, edit or delete them. Preparation Meetings have **no tasks**.
+- **Preparation Meetings** belong to one kadr. Only the Group Leader, the Group Leader Helpers, and a Kadr Leader (for their own kadr) can create, edit or delete them. Preparation Meetings have **no tasks**; instead they have **Meeting notes**: text and attached files (PDF, Word or image) that only the person who created the meeting writes and attaches, for everyone who sees the meeting. Their files go to their own Drive folder (see [Connecting Google Drive](#connecting-google-drive)) and are opened through the app.
 - **Gawala Sessions** (for all people) can be created by any member of the Gawala kadr and by the leaders who have access to every kadr. The Gawala kadr's session *is* the Gawala Session, so "Kadr Session" is not offered for Gawala. Only Gawala members work on a Gawala Session's tasks: other kadrs see the event and take its attendance, but not its tasks.
 - The rules live in one place: `server/src/utils/access.js`.
 
@@ -178,7 +180,9 @@ Without a token nothing is sent: on a computer used for testing each email is pr
 4. Restart the server. It prints `Uploads go to Google Drive`, and `GET /api/health` returns `"drive": true`.
 5. Files waiting for review are kept out of the shared folder. With Option A they wait in a private folder, **Scouts - waiting for review**, in the signed-in account's own Drive. With Option B they wait in a **_Waiting for review** folder inside the main folder; restrict who can open it, or set `GOOGLE_DRIVE_REVIEW_FOLDER_ID` to a private folder. Without Google Drive (local development) they wait in `server/uploads-pending`, which is never served publicly.
 
-When an event or task is deleted, its approved files **stay in Drive** as an archive; files still waiting for review are deleted. When the uploader removes a file, it is deleted from Drive.
+Preparation Meeting notes files go to a separate folder in the same layout and naming: `<notes folder>/<Kadr>/<YYYY-MM-DD Meeting title>/Notes - <uploader> - <file>`. The notes folder is `GOOGLE_DRIVE_NOTES_FOLDER_ID`, or by default a private **Scouts - preparation meeting notes** folder in the signed-in account's own Drive (Option B: `_Preparation meeting notes` inside the main folder). People open the files through the app, which checks they may see the meeting.
+
+When an event or task is deleted, its approved files and its notes files **stay in Drive** as an archive; files still waiting for review are deleted. When the uploader removes a file, it is deleted from Drive.
 
 ## Production
 
@@ -298,6 +302,9 @@ All routes except login need an `Authorization: Bearer <token>` header.
 | GET | `/api/tasks/:id/materials/:materialId/file` | Open a file waiting for review (its uploader and the reviewers) |
 | POST | `/api/tasks/:id/materials/:materialId/approve` | Approve a file (optional `note`): it moves into the event's Drive folder |
 | POST | `/api/tasks/:id/materials/:materialId/send-back` | Send a file back with a `note`; the file is deleted |
+| PUT | `/api/events/:id/notes` | A Preparation Meeting's notes `text` (its creator only) |
+| POST/DELETE | `/api/events/:id/notes/files[/:fileId]` | Attach (`multipart/form-data`, field `file`) or remove a notes file (its creator only) |
+| GET | `/api/events/:id/notes/files/:fileId` | Open a notes file (anyone who sees the meeting) |
 | GET | `/api/users`, `/api/users/:id`, `/api/users/attendance` | Members, one member's details and attendance, everyone's attendance % |
 | POST/PUT | `/api/users[/:id]` | Add or edit members (Database / Attendance team; the 3 non-privileged ones for their assigned kadr only) |
 | GET | `/api/stats/me` | The home screen summary and your attendance |
