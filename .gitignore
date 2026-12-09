@@ -4,6 +4,7 @@ dist/
 *.log
 server/uploads/
 server/uploads-pending/
+server/uploads-notes/
 # Google service account keys
 *service-account*.json
 .DS_Store
