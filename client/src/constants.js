@@ -25,6 +25,8 @@ export const ROLES = [
   item('team_member', 'Kadr Member'),
 ];
 
+/** Kadrs led by another kadr's Kadr Leader: Morsha7een's Kadr Leader is the Gawala Kadr Leader. */
+export const LED_BY = { Morsha7een: 'Gawala' };
 /** Kadrs that also have plain members (the Kadr Member role): only Morsha7een. */
 export const MEMBER_ROLE_TEAMS = ['Morsha7een'];
 /** True for a kadr that stands apart (Morsha7een): no Gawala Sessions or whole-group events. */

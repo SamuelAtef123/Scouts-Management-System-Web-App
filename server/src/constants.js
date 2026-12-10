@@ -7,6 +7,9 @@ export const SEPARATE_TEAMS = ['Morsha7een'];
 export const SEPARATE_TEAM_EVENT_TYPES = ['team_session', 'preparation_meeting', 'other'];
 // The kadrs of the whole group: Gawala Sessions and whole-group events are for these.
 export const GROUP_TEAMS = TEAMS.filter((t) => !SEPARATE_TEAMS.includes(t));
+// Kadrs without a Kadr Leader of their own, led by another kadr's Kadr Leader: Morsha7een's Kadr
+// Leader is the Gawala Kadr Leader.
+export const LED_BY = { Morsha7een: 'Gawala' };
 // Kadrs that also have plain members (the Kadr Member role), besides their Kadr Leader and Helpers.
 export const MEMBER_ROLE_TEAMS = ['Morsha7een'];
 
@@ -29,7 +32,7 @@ export const ROLE_LIMITS = {
   scout_leader: 1,
   scout_leader_helper: 2,
   database_team: 5,
-  team_leader: 6,
+  team_leader: 5,
 };
 
 export const REVIEW_STATUSES = ['pending', 'approved', 'changes'];

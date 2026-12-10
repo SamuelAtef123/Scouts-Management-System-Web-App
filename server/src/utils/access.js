@@ -1,4 +1,4 @@
-import { ATTENDANCE_EVENT_TYPES, GROUP_TEAMS, ROLES, SEPARATE_TEAMS, TEAMS } from '../constants.js';
+import { ATTENDANCE_EVENT_TYPES, GROUP_TEAMS, LED_BY, ROLES, SEPARATE_TEAMS, TEAMS } from '../constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
 
 /*
@@ -18,12 +18,22 @@ export function hasGlobalAccess(user) {
 }
 
 /**
+ * Kadrs this person leads as Kadr Leader: their own, plus the kadrs led by their kadr's leader
+ * (the Gawala Kadr Leader is also Morsha7een's Kadr Leader).
+ */
+export function leaderTeams(user) {
+  if (user?.role !== ROLES.TEAM_LEADER || !user.team) return [];
+  return [user.team, ...Object.keys(LED_BY).filter((k) => LED_BY[k] === user.team)];
+}
+const leads = (user, team) => Boolean(team) && leaderTeams(user).includes(team);
+
+/**
  * Everyone else can only manage events and tasks of their own team.
  * `team` null means a whole-group event: only group-wide leaders manage those.
  */
 export function canManageTeam(user, team) {
   if (hasGlobalAccess(user)) return true;
-  return Boolean(team) && Boolean(user?.team) && user.team === team;
+  return (Boolean(team) && Boolean(user?.team) && user.team === team) || leads(user, team);
 }
 
 /** Can view the events of every team: only group-wide leaders. */
@@ -37,7 +47,7 @@ export function canViewAllTeams(user) {
  */
 export function visibleTeams(user, allTeams) {
   if (canViewAllTeams(user)) return allTeams;
-  const teams = [user?.team, attendanceTeamOf(user)].filter(Boolean);
+  const teams = [user?.team, attendanceTeamOf(user), ...leaderTeams(user)].filter(Boolean);
   return allTeams.filter((t) => teams.includes(t));
 }
 
@@ -46,7 +56,7 @@ export const seesGroupEvents = (user) => !SEPARATE_TEAMS.includes(user?.team);
 
 export function canSeeEvent(user, event) {
   if (event.team === null || event.team === undefined) return seesGroupEvents(user);
-  return canViewAllTeams(user) || user?.team === event.team || attendanceTeamOf(user) === event.team;
+  return canViewAllTeams(user) || user?.team === event.team || attendanceTeamOf(user) === event.team || leads(user, event.team);
 }
 
 /**
@@ -118,7 +128,7 @@ export function canRecordAttendance(user, event) {
  */
 export function canManagePreparation(user, team) {
   if (user?.role === ROLES.SCOUT_LEADER || user?.role === ROLES.SCOUT_LEADER_HELPER) return true;
-  return user?.role === ROLES.TEAM_LEADER && Boolean(team) && user.team === team;
+  return leads(user, team);
 }
 
 const isGroupLeader = (user) => user?.role === ROLES.SCOUT_LEADER || user?.role === ROLES.SCOUT_LEADER_HELPER;
@@ -158,7 +168,7 @@ export function canManageEvent(user, event) {
   if (isGroupLeader(user)) return true;
   if (event.createdBy && idOf(event.createdBy) === idOf(user._id)) return true;
   const kadr = eventKadr(event);
-  return user.role === ROLES.TEAM_LEADER && Boolean(kadr) && user.team === kadr;
+  return leads(user, kadr);
 }
 
 // Kadrs where any member adds tasks to any of the kadr's events (not only the event's creator).
@@ -209,7 +219,7 @@ export function canBeAssigned(member, event) {
   if (!member?.isActive) return false;
   const kadr = eventKadr(event);
   if (!kadr) return seesGroupEvents(member); // whole-group event: anyone but Morsha7een
-  return member.team === kadr || attendanceTeamOf(member) === kadr;
+  return member.team === kadr || attendanceTeamOf(member) === kadr || leads(member, kadr);
 }
 
 /** MongoDB filter for the members a task of this event can be assigned to (see canBeAssigned). */
@@ -217,7 +227,9 @@ export function assigneeFilter(event) {
   const kadr = eventKadr(event);
   if (!kadr) return { isActive: true, team: { $nin: SEPARATE_TEAMS } };
   const recorders = Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([, t]) => t === kadr).map(([u]) => u);
-  return { isActive: true, $or: [{ team: kadr }, { role: ROLES.DATABASE_TEAM, username: { $in: recorders } }] };
+  // ... and, for Morsha7een, its Kadr Leader (the Gawala Kadr Leader).
+  const leader = LED_BY[kadr] ? [{ role: ROLES.TEAM_LEADER, team: LED_BY[kadr] }] : [];
+  return { isActive: true, $or: [{ team: kadr }, { role: ROLES.DATABASE_TEAM, username: { $in: recorders } }, ...leader] };
 }
 
 /** Database/Attendance members can save the attendance of this year so far to Google Drive. */
@@ -247,7 +259,7 @@ export function memberTeams(user) {
   const team = attendanceTeamOf(user);
   if (team) return [team];
   // A Kadr Leader views the members of their own kadr (view only), to give them badges.
-  if (user?.role === ROLES.TEAM_LEADER && user.team) return [user.team];
+  if (user?.role === ROLES.TEAM_LEADER && user.team) return leaderTeams(user);
   return [];
 }
 
@@ -265,7 +277,7 @@ export function canReviewMaterials(user, team) {
   if (!user?.isActive) return false;
   if (user.role === ROLES.SCOUT_LEADER || user.role === ROLES.SCOUT_LEADER_HELPER) return true;
   if (user.role !== ROLES.TEAM_LEADER || !user.team) return false;
-  return team ? user.team === team : user.team === 'Gawala';
+  return team ? leads(user, team) : user.team === 'Gawala';
 }
 
 /** Reviews anything at all (shows the "To review" list). */
@@ -278,7 +290,7 @@ export function isReviewer(user) {
 export function reviewTaskFilter(user) {
   if (!isReviewer(user)) return null;
   if (user.role !== ROLES.TEAM_LEADER) return {};
-  return { team: user.team === 'Gawala' ? { $in: ['Gawala', null] } : user.team };
+  return { team: { $in: [...leaderTeams(user), ...(user.team === 'Gawala' ? [null] : [])] } };
 }
 
 /**
@@ -288,7 +300,7 @@ export function reviewTaskFilter(user) {
 export function canGiveBadge(user, member) {
   if (!user?.isActive || !member?.isActive || user._id.equals(member._id)) return false;
   if (user.role === ROLES.SCOUT_LEADER || user.role === ROLES.SCOUT_LEADER_HELPER) return true;
-  return user.role === ROLES.TEAM_LEADER && Boolean(user.team) && member.team === user.team;
+  return leads(user, member.team);
 }
 
 /** A badge can be removed by whoever gave it, or by the Group Leader and Helpers. */

@@ -206,7 +206,9 @@ export default function Profile() {
           {['scout_leader', 'scout_leader_helper'].includes(user.role)
             ? tr('You can create, change and delete events and tasks of every kadr and of the whole group.')
             : user.role === 'team_leader'
-              ? tr('You can create events for the {team} kadr, and change any of its events and their tasks.', { team: teamName(user.team) })
+              ? (user.permissions.leadTeams?.length > 1
+                ? tr('You can create events for the {teams} kadrs, and change any of their events and tasks.', { teams: user.permissions.leadTeams.map(teamName).join(tr(' and ')) })
+                : tr('You can create events for the {team} kadr, and change any of its events and their tasks.', { team: teamName(user.team) }))
               : user.permissions.allTeams
                 ? tr('You can create events for every kadr, and change the ones you created and their tasks.')
                 : tr('You can create events for the {team} kadr, and change the ones you created and their tasks.', { team: teamName(user.team) })}

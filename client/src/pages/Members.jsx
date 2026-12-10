@@ -3,7 +3,7 @@ import { ClipboardCheck, FileSpreadsheet, Pencil, Plus, Search, Shield, Users } 
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { useApi } from '../hooks.js';
-import { MEMBER_ROLE_TEAMS, ROLES, roleLabel, TEAMS, teamName } from '../constants.js';
+import { LED_BY, MEMBER_ROLE_TEAMS, ROLES, roleLabel, TEAMS, teamName } from '../constants.js';
 import { t as tr, isArabic } from '../i18n.jsx';
 import { displayPhone, localPhone } from '../format.js';
 import PhoneInput from '../components/PhoneInput.jsx';
@@ -12,7 +12,7 @@ import AttendanceByType from '../components/AttendanceByType.jsx';
 import { Award, MemberBadges } from '../components/Badges.jsx';
 
 // How many ACTIVE accounts each role can have (Kadr Leaders: one per kadr). The server checks this too.
-const ROLE_LIMITS = { scout_leader: 1, scout_leader_helper: 2, database_team: 5, team_leader: 6 };
+const ROLE_LIMITS = { scout_leader: 1, scout_leader_helper: 2, database_team: 5, team_leader: 5 };
 
 function MemberForm({ member, members = [], onClose, onSaved }) {
   const { user } = useAuth();
@@ -37,10 +37,17 @@ function MemberForm({ member, members = [], onClose, onSaved }) {
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const teamOptions = allTeamOptions;
   // "Kadr Member" is only offered once the kadr is Morsha7een: the other kadrs have no plain members.
-  const roleOptions = baseRoles.filter((r) => r.id !== 'team_member' || MEMBER_ROLE_TEAMS.includes(form.team));
+  // Morsha7een has no Kadr Leader of its own (the Gawala Kadr Leader leads it).
+  const roleOptions = baseRoles
+    .filter((r) => r.id !== 'team_member' || MEMBER_ROLE_TEAMS.includes(form.team))
+    .filter((r) => r.id !== 'team_leader' || !LED_BY[form.team] || member?.role === 'team_leader');
   const pickTeam = (e) => {
     const team = e.target.value;
-    setForm((f) => ({ ...f, team, role: f.role === 'team_member' && !MEMBER_ROLE_TEAMS.includes(team) ? 'team_leader_helper' : f.role }));
+    setForm((f) => ({
+      ...f,
+      team,
+      role: (f.role === 'team_member' && !MEMBER_ROLE_TEAMS.includes(team)) || (f.role === 'team_leader' && LED_BY[team]) ? 'team_leader_helper' : f.role,
+    }));
   };
   // Other active accounts, to show which roles are full.
   const others = members.filter((m) => m.isActive && m._id !== member?._id);

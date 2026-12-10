@@ -16,9 +16,11 @@ export default function EventForm({ event, defaultTeam, onClose, onSaved }) {
   // Gawala Sessions (for all people) are created by group-wide leaders and any member of the Gawala kadr.
   const canGawala = allTeams || user.team === 'Gawala';
   const teamsFor = (type) => {
+    // A Kadr Leader's own kadrs (the Gawala Kadr Leader also leads Morsha7een).
+    const mine = user.permissions.leadTeams?.length ? user.permissions.leadTeams : [user.team];
     let list;
-    if (type === 'preparation_meeting') list = groupLeader ? TEAMS.map((t) => t.id) : [user.team];
-    else list = allTeams ? TEAMS.map((t) => t.id) : [user.team];
+    if (type === 'preparation_meeting') list = groupLeader ? TEAMS.map((t) => t.id) : mine;
+    else list = allTeams ? TEAMS.map((t) => t.id) : mine;
     // The Gawala kadr's session is the Gawala Session, so there is no Gawala "Kadr Session".
     if (type === 'team_session') list = list.filter((id) => id !== 'Gawala');
     // Morsha7een's Kadr Members create Kadr Sessions only ("Others" is for their Kadr Leader and Helpers).

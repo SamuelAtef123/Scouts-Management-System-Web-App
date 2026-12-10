@@ -424,7 +424,7 @@ export const AR = {
   'There can only be 1 active Group Leader. Deactivate the current one first.': 'يمكن وجود قائد مجموعة نشط واحد فقط. أوقف الحالي أولًا.',
   'There can only be 2 active Group Leader Helpers. Deactivate one first.': 'يمكن وجود مساعدَين نشطين فقط لقائد المجموعة. أوقف أحدهما أولًا.',
   'There can only be 5 active Database / Attendance members. Deactivate one first.': 'يمكن وجود 5 أعضاء نشطين فقط في فريق البيانات / الحضور. أوقف أحدهم أولًا.',
-  'There can only be 6 active Kadr Leaders. Deactivate one first.': 'يمكن وجود 6 قادة كدر نشطين فقط. أوقف أحدهم أولًا.',
+  'There can only be 5 active Kadr Leaders. Deactivate one first.': 'يمكن وجود 5 قادة كدر نشطين فقط. أوقف أحدهم أولًا.',
   'This kadr already has an active Kadr Leader. Deactivate them first, or choose Kadr Leader Helper.': 'لهذا الكدر قائد كدر نشط بالفعل. أوقفه أولًا، أو اختر مساعد قائد كدر.',
   // ---------- Badges ----------
   'Given by {name}': 'منحه {name}',
@@ -568,4 +568,6 @@ export const AR = {
   'Only the person who created this Preparation Meeting can change its notes': 'من أنشأ هذا الاجتماع التحضيري فقط يمكنه تعديل ملاحظاته',
   'Notes can be at most 5000 characters': 'الملاحظات 5000 حرف كحد أقصى',
   'A Preparation Meeting can have at most 30 files': 'يمكن أن يحتوي الاجتماع التحضيري على 30 ملفًا كحد أقصى',
+  "Morsha7een's Kadr Leader is the Gawala Kadr Leader": 'قائد كدر المرشحين هو قائد كدر الجوالة',
+  'You can create events for the {teams} kadrs, and change any of their events and tasks.': 'يمكنك إنشاء أحداث لكدري {teams}، وتعديل أي حدث من أحداثهما ومهامه.',
 };

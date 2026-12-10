@@ -9,7 +9,7 @@ import { normalizeEmail } from '../utils/email.js';
 import { inBackground, sendEmailConfirmCode, sendPasswordReset } from '../services/notify.js';
 import { explain } from '../services/mailer.js';
 import crypto from 'node:crypto';
-import { hasGlobalAccess, isReviewer, canManageUsers, canViewAllTeams, canViewMembers, memberTeams, attendanceTeamOf, visibleTeams, canExportAttendance } from '../utils/access.js';
+import { hasGlobalAccess, isReviewer, canManageUsers, canViewAllTeams, canViewMembers, memberTeams, attendanceTeamOf, visibleTeams, canExportAttendance, leaderTeams } from '../utils/access.js';
 import { TEAMS } from '../constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
 import { config } from '../config.js';
@@ -39,6 +39,7 @@ export function publicUser(user) {
       attendanceTeam: attendanceTeamOf(user), // the team they take attendance for, if any
       viewMembers: canViewMembers(user), // Members page: details and attendance %
       memberTeams: memberTeams(user), // teams whose members they can view there
+      leadTeams: leaderTeams(user), // kadrs they lead as Kadr Leader (Gawala's also leads Morsha7een)
       manageUsers: canManageUsers(user), // add / edit / deactivate members
       // username -> kadr from attendanceAssignments.js, so the member form can show it while typing
       attendanceAssignments: canManageUsers(user) ? ATTENDANCE_ASSIGNMENTS : undefined,

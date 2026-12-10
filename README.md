@@ -33,7 +33,7 @@ The app is designed for phones first and also works on a computer.
 | Group Leader Helper (2) | Every kadr | **Every** event | Every kadr (or a selected kadr) |
 | Database / Attendance team, **privileged** (2 of 5) | Every kadr | Only the events they created | Every kadr (or a selected kadr) |
 | Database / Attendance team, others (3 of 5) | Their own kadr | Only the events they created | Their own kadr |
-| Kadr Leader (6, one per kadr) | Their own kadr | **Every** event of their kadr | Their own kadr |
+| Kadr Leader (5, one per kadr; Gawala's also leads Morsha7een) | Their own kadr(s) | **Every** event of their kadr(s) | Their own kadr(s) |
 | Kadr Leader Helper | Their own kadr | Only the events they created | Their own kadr |
 | Kadr Member (Morsha7een only) | Their own kadr (Kadr Sessions) | Only the events they created | Their own kadr |
 
@@ -41,7 +41,7 @@ The app is designed for phones first and also works on a computer.
 - **Gawala and Morsha7een events:** any member of the Gawala kadr can also **add** tasks to the Gawala kadr's events and to Gawala Sessions, and any Morsha7een member to any Morsha7een event (except Preparation Meetings, which have no tasks), even ones they didn't create. They can edit or delete the tasks **they added**, but never other people's events or tasks.
 - The Group Leader, Group Leader Helpers and the 5 Database / Attendance members belong to the Gawala kadr.
 
-The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group Leader Helpers, 5 Database / Attendance members and 6 Kadr Leaders (one per kadr); Kadr Leader Helpers and Kadr Members have no limit. Adding a member, changing a role or kadr, or re-activating an account beyond that is refused (deactivate the old account first); full roles show "(full)" in the member form.
+The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group Leader Helpers, 5 Database / Attendance members and 5 Kadr Leaders (one per kadr; Morsha7een has none of its own); Kadr Leader Helpers and Kadr Members have no limit. Adding a member, changing a role or kadr, or re-activating an account beyond that is refused (deactivate the old account first); full roles show "(full)" in the member form.
 
 - Only the person a task is assigned to can upload its material and change its status. Only the person who **uploaded** a file can remove it (waiting, approved or sent back); reviewers send a file back instead. Files over the upload limit (25 MB) are refused before they upload.
 - **Reviewing uploaded files.** A file uploaded for a task waits as *Waiting for review* in a private place and is not in the event's Drive folder yet. It can be reviewed by:
@@ -90,7 +90,8 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
 Kadrs: Ashbal (أشبال), Zahrat (زهرات), Kashafeen (كشافين), Morshedat (مرشدات), Gawala (جوالة) and Morsha7een (مرشحين). Each kadr has its own colour.
 
 **Morsha7een (candidates)** stand apart from the rest of the group:
-- Members: a Kadr Leader, Kadr Leader Helpers and **Kadr Members** (a role only this kadr has: in **Add member** it appears once the kadr is Morsha7een). Like Kadr Leader Helpers, Kadr Members create their kadr's Kadr Sessions and edit the ones they created (and their tasks), are assigned tasks and upload their files, and see their own attendance; they do not see events' attendance.
+- Kadr Leader: **the Gawala Kadr Leader is also Morsha7een's Kadr Leader**, with all a Kadr Leader's rights in both kadrs (events, Preparation Meetings, reviewing files, the Members page, badges, notifications). Morsha7een cannot have a Kadr Leader account of its own.
+- Members: Kadr Leader Helpers and **Kadr Members** (a role only this kadr has: in **Add member** it appears once the kadr is Morsha7een). Like Kadr Leader Helpers, Kadr Members create their kadr's Kadr Sessions and edit the ones they created (and their tasks), are assigned tasks and upload their files, and see their own attendance; they do not see events' attendance.
 - Events: **Kadr Sessions** (created by anyone in the kadr), **Preparation Meetings** (their Kadr Leader) and **Others** (their Kadr Leader and Helpers); no Gawala Sessions. They are seen only by Morsha7een, the Group Leader and Helpers and the 2 privileged Database members (Ramez and Michael), who also take their attendance and are notified of their new events.
 - They are not part of Gawala Sessions or whole-group events: they don't see them, aren't on their attendance sheets, aren't notified, and can't be assigned their tasks.
 

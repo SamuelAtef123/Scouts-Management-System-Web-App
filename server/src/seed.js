@@ -12,7 +12,7 @@ import { config } from './config.js';
 import { User } from './models/User.js';
 import { Event } from './models/Event.js';
 import { Task } from './models/Task.js';
-import { GROUP_TEAMS, MEMBER_ROLE_TEAMS, ROLES, TEAMS } from './constants.js';
+import { GROUP_TEAMS, LED_BY, MEMBER_ROLE_TEAMS, ROLES, TEAMS } from './constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from './attendanceAssignments.js';
 
 const DEMO_PASSWORD = 'scouts123';
@@ -57,7 +57,8 @@ async function seedDemo(leader) {
   ];
   TEAMS.forEach((team) => {
     const t = team.toLowerCase();
-    members.push({ name: `${team} Kadr Leader`, username: `${t}.leader`, role: ROLES.TEAM_LEADER, team });
+    // Morsha7een has no Kadr Leader of its own: the Gawala Kadr Leader leads it.
+    if (!LED_BY[team]) members.push({ name: `${team} Kadr Leader`, username: `${t}.leader`, role: ROLES.TEAM_LEADER, team });
     members.push({ name: `${team} Helper One`, username: `${t}.helper1`, role: ROLES.TEAM_LEADER_HELPER, team });
     members.push({ name: `${team} Helper Two`, username: `${t}.helper2`, role: ROLES.TEAM_LEADER_HELPER, team });
     // Morsha7een also have plain members.
@@ -105,7 +106,8 @@ async function seedDemo(leader) {
       location: p.location,
       startDate: daysFromNow(p.start),
       endDate: p.end ? daysFromNow(p.end) : undefined,
-      createdBy: p.team ? users[`${owner}.leader`]._id : leader._id,
+      // Morsha7een's events are created by its Kadr Leader, the Gawala Kadr Leader.
+      createdBy: p.team ? users[`${(LED_BY[p.team] || p.team).toLowerCase()}.leader`]._id : leader._id,
     });
     if (p.attendance) {
       // A team's attendance is taken by its Database/Attendance member; a Gawala Session's by the Gawala one.
