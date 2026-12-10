@@ -1,0 +1,219 @@
+/*
+ * Creates the first accounts on a new database:
+ * - the Group Leader (SEED_ADMIN_USERNAME / SEED_ADMIN_PASSWORD / SEED_ADMIN_NAME / SEED_ADMIN_EMAIL);
+ * - the first privileged Database / Attendance member (SEED_DB_USERNAME / SEED_DB_PASSWORD / SEED_DB_NAME / SEED_DB_EMAIL),
+ *   because only Database members can add members: this person then adds everyone else from the Members page.
+ *
+ *   npm run seed                 -> creates those accounts (existing ones are left unchanged)
+ *   npm run seed -- --demo       -> also adds demo members, events and tasks (for trying the app)
+ */
+import mongoose from 'mongoose';
+import { config } from './config.js';
+import { User } from './models/User.js';
+import { Event } from './models/Event.js';
+import { Task } from './models/Task.js';
+import { GROUP_TEAMS, LED_BY, MEMBER_ROLE_TEAMS, ROLES, TEAMS } from './constants.js';
+import { ATTENDANCE_ASSIGNMENTS } from './attendanceAssignments.js';
+
+const DEMO_PASSWORD = 'scouts123';
+
+/** An optional email from server/.env for a first account (otherwise it is asked on first sign-in). */
+function seedEmail(name) {
+  const value = String(process.env[name] || '').trim().toLowerCase();
+  if (!value) return undefined;
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value)) throw new Error(`${name} is not a valid email address`);
+  return value;
+}
+
+async function upsertUser({ password, ...fields }) {
+  let user = await User.findOne({ username: fields.username });
+  if (user) return { user, created: false };
+  user = new User(fields);
+  await user.setPassword(password);
+  await user.save();
+  return { user, created: true };
+}
+
+function daysFromNow(days, hour = 17) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(hour, 0, 0, 0);
+  return d;
+}
+
+async function seedDemo(leader) {
+  // The Group Leader, Helpers and the Database team belong to the Gawala kadr.
+  const members = [
+    { name: 'Mina Leader Helper', username: 'mina', role: ROLES.SCOUT_LEADER_HELPER, team: 'Gawala' },
+    // The 5 Database/Attendance members, with the usernames from attendanceAssignments.js so they can
+    // take attendance. As in the real team, the Gawala and Kashafeen ones are the 2 privileged members.
+    ...Object.entries(ATTENDANCE_ASSIGNMENTS).map(([username, kadr]) => ({
+      name: `${kadr} Database Member`,
+      username,
+      role: ROLES.DATABASE_TEAM,
+      isPrivileged: ['Gawala', 'Kashafeen'].includes(kadr),
+      team: 'Gawala',
+    })),
+  ];
+  TEAMS.forEach((team) => {
+    const t = team.toLowerCase();
+    // Morsha7een has no Kadr Leader of its own: the Gawala Kadr Leader leads it.
+    if (!LED_BY[team]) members.push({ name: `${team} Kadr Leader`, username: `${t}.leader`, role: ROLES.TEAM_LEADER, team });
+    members.push({ name: `${team} Helper One`, username: `${t}.helper1`, role: ROLES.TEAM_LEADER_HELPER, team });
+    members.push({ name: `${team} Helper Two`, username: `${t}.helper2`, role: ROLES.TEAM_LEADER_HELPER, team });
+    // Morsha7een also have plain members.
+    if (MEMBER_ROLE_TEAMS.includes(team)) {
+      members.push({ name: `${team} Member One`, username: `${t}.member1`, role: ROLES.TEAM_MEMBER, team });
+      members.push({ name: `${team} Member Two`, username: `${t}.member2`, role: ROLES.TEAM_MEMBER, team });
+    }
+  });
+
+  const users = {};
+  for (const m of members) {
+    const { user } = await upsertUser({ ...m, email: `${m.username}@example.com`, emailVerified: true, password: DEMO_PASSWORD });
+    users[m.username] = user;
+  }
+
+  if (await Event.exists({})) {
+    console.log('Events already exist, demo events were not added.');
+    return;
+  }
+
+  // team null = a whole-group event (Preparation Meeting, Gawala Session).
+  const plan = [
+    { type: 'team_session', team: 'Ashbal', title: 'Weekly meeting: knots & first aid', start: 2, location: 'Church yard', tasks: ['Prepare knots worksheet', 'First aid kit check'] },
+    { type: 'team_session', team: 'Zahrat', title: 'Saint Mary celebration rehearsal', start: 5, location: 'Main hall', tasks: ['Hymns booklet', 'Costumes list'] },
+    { type: 'other', team: 'Kashafeen', title: 'Camping trip', start: 12, end: 14, location: 'Wadi Degla', tasks: ['Camp schedule', 'Equipment list', 'Permission forms'] },
+    { type: 'team_session', team: 'Morshedat', title: 'Leadership workshop', start: 8, location: 'Room 3', tasks: ['Workshop slides'] },
+    { type: 'team_session', team: 'Gawala', title: 'Gawala kadr session', start: 6, location: 'Room 1', tasks: [] },
+    { type: 'gawala_session', team: null, title: 'Gawala monthly gathering', start: 3, location: 'Church yard', tasks: ['Agenda', 'Photos of last month'] },
+    { type: 'preparation_meeting', team: 'Kashafeen', title: 'Preparation meeting for the camp', start: 1, location: 'Main hall', tasks: [] },
+    { type: 'team_session', team: 'Morsha7een', title: 'Candidates session: leadership basics', start: 4, location: 'Room 2', tasks: ['Reading summary'] },
+    { type: 'team_session', team: 'Morsha7een', title: 'Candidates session: first meeting', start: -5, location: 'Room 2', tasks: [], attendance: true },
+    { type: 'team_session', team: 'Ashbal', title: 'Bible competition', start: -10, location: 'Main hall', tasks: ['Questions sheet'], attendance: true },
+    { type: 'preparation_meeting', team: 'Ashbal', title: 'Preparation meeting for the Bible competition', start: -14, location: 'Main hall', tasks: [], attendance: true },
+    { type: 'gawala_session', team: null, title: 'Gawala session: serving together', start: -7, location: 'Church yard', tasks: [], attendance: true },
+  ];
+
+  const statuses = ['present', 'present', 'present', 'absent', 'excused'];
+  for (const p of plan) {
+    const owner = p.team ? p.team.toLowerCase() : 'gawala';
+    const event = new Event({
+      type: p.type,
+      title: p.title,
+      team: p.team,
+      description: p.team ? `Demo event for the ${p.team} kadr.` : 'Demo event for the whole group.',
+      location: p.location,
+      startDate: daysFromNow(p.start),
+      endDate: p.end ? daysFromNow(p.end) : undefined,
+      // Morsha7een's events are created by its Kadr Leader, the Gawala Kadr Leader.
+      createdBy: p.team ? users[`${(LED_BY[p.team] || p.team).toLowerCase()}.leader`]._id : leader._id,
+    });
+    if (p.attendance) {
+      // A team's attendance is taken by its Database/Attendance member; a Gawala Session's by the Gawala one.
+      const dbByTeam = Object.fromEntries(
+        Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([username]) => users[username]).map(([username, team]) => [team, users[username]])
+      );
+      for (const team of p.team ? [p.team] : GROUP_TEAMS) {
+        const sheet = await User.find({ isActive: true, team }).sort({ name: 1 });
+        sheet.forEach((u, i) => event.attendance.push({ user: u._id, team, status: statuses[i % statuses.length] }));
+        // Morsha7een have no assigned member: the privileged ones take it.
+        const recorder = dbByTeam[p.type === 'gawala_session' ? 'Gawala' : team] || users['michael.gamil'] || leader;
+        event.attendanceTeams.push({ team, takenAt: daysFromNow(p.start, 19), takenBy: recorder._id });
+      }
+    }
+    await event.save();
+
+    for (const [i, title] of p.tasks.entries()) {
+      await Task.create({
+        title,
+        event: event._id,
+        team: event.team,
+        assignee: users[i % 2 === 0 ? `${owner}.helper1` : `${owner}.helper2`]._id,
+        createdBy: event.createdBy,
+        dueDate: daysFromNow(p.start - 1),
+        status: p.start < 0 ? 'done' : 'todo',
+      });
+    }
+  }
+  // Give the Group Leader one task too, so their home screen is not empty.
+  const gathering = await Event.findOne({ type: 'gawala_session' });
+  await Task.create({
+    title: 'Opening word for the gathering',
+    event: gathering._id,
+    team: null,
+    assignee: leader._id,
+    createdBy: users['michael.gamil']._id,
+    dueDate: daysFromNow(2),
+  });
+
+  console.log(`Demo data added. Every demo member's password is "${DEMO_PASSWORD}" (e.g. username "ashbal.leader").`);
+}
+
+async function main() {
+  await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 8000 }).catch((err) => {
+    throw new Error(`Could not connect to MongoDB (${err.message}). Make sure MongoDB is running, or set MONGO_URI in server/.env.`);
+  });
+
+  // A built-in password is only used for trying the app with demo data, never for a real database.
+  const demo = process.argv.includes('--demo');
+  const username = (process.env.SEED_ADMIN_USERNAME || 'leader').trim().toLowerCase();
+  const password = process.env.SEED_ADMIN_PASSWORD || (demo && !config.isProduction ? 'leader1234' : '');
+  if (password.length < 8) throw new Error('Set SEED_ADMIN_PASSWORD in server/.env (at least 8 characters)');
+
+  // The first Database member: required on a real database, since nobody else can add members.
+  const dbUsername = (process.env.SEED_DB_USERNAME || '').trim().toLowerCase();
+  const dbPassword = process.env.SEED_DB_PASSWORD || '';
+  if (dbUsername) {
+    if (dbUsername === username) throw new Error('SEED_DB_USERNAME must be different from SEED_ADMIN_USERNAME');
+    if (dbPassword.length < 8) throw new Error('Set SEED_DB_PASSWORD in server/.env (at least 8 characters)');
+  } else if (!demo && !(await User.exists({ role: ROLES.DATABASE_TEAM, isPrivileged: true, isActive: true }))) {
+    throw new Error(
+      'Set SEED_DB_USERNAME and SEED_DB_PASSWORD in server/.env: only Database members can add members, ' +
+        'so the first privileged Database member must be created here.'
+    );
+  }
+
+  const { user: leader, created } = await upsertUser({
+    name: process.env.SEED_ADMIN_NAME || 'Group Leader',
+    username,
+    email: seedEmail('SEED_ADMIN_EMAIL') ?? (demo ? `${username}@example.com` : undefined),
+    emailVerified: demo, // demo addresses are made up; real ones are confirmed by code at first sign-in
+    password,
+    role: ROLES.SCOUT_LEADER,
+    team: 'Gawala',
+  });
+  console.log(created ? `Created the Group Leader account "${username}" (name: "${leader.name}"; set SEED_ADMIN_NAME to use the real name).` : `Account "${username}" already exists, left unchanged.`);
+
+  if (dbUsername) {
+    const { user: dbUser, created: dbCreated } = await upsertUser({
+      name: process.env.SEED_DB_NAME || 'Database Member',
+      username: dbUsername,
+      email: seedEmail('SEED_DB_EMAIL'),
+      password: dbPassword,
+      role: ROLES.DATABASE_TEAM,
+      isPrivileged: true,
+      team: 'Gawala',
+    });
+    const takes = ATTENDANCE_ASSIGNMENTS[dbUsername];
+    console.log(
+      dbCreated
+        ? `Created the first Database / Attendance member "${dbUsername}" (privileged; name: "${dbUser.name}"). ` +
+            (takes ? `Takes attendance for ${takes}.` : 'Not in attendanceAssignments.js, so takes no attendance until added there.')
+        : `Account "${dbUsername}" already exists, left unchanged.`
+    );
+  }
+
+  if (process.argv.includes('--demo')) {
+    // Demo accounts share a known password; never create them on the live system.
+    if (config.isProduction) throw new Error('Demo data cannot be added when NODE_ENV=production');
+    await seedDemo(leader);
+  }
+  await mongoose.disconnect();
+}
+
+main().catch(async (err) => {
+  console.error(err.message);
+  await mongoose.disconnect();
+  process.exit(1);
+});
