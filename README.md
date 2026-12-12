@@ -57,7 +57,7 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
 - **Members page** (details and attendance percentage):
   - Group Leader and Group Leader Helpers: **view** all members.
   - The 2 privileged Database / Attendance members: view all members, and **add, edit or deactivate** accounts and reset passwords.
-  - The other 3 Database / Attendance members: view, **add, edit or deactivate** members of **their assigned kadr only**. They can only give the Kadr Leader or Kadr Leader Helper role, and can't move a member out of their kadr.
+  - The other 3 Database / Attendance members: view, **add, edit or deactivate** members of **their assigned kadr only**. They can only give the Kadr Leader or Kadr Leader Helper role when adding a member, can't change anyone's role afterwards, and can't move a member out of their kadr.
   - Kadr Leaders: **view** the members of their own kadr (details, attendance and badges), to give them badges. No editing.
   - Kadr Leader Helpers: no Members page.
 - **Preparation Meetings** belong to one kadr. Only the Group Leader, the Group Leader Helpers, and a Kadr Leader (for their own kadr) can create, edit or delete them. Preparation Meetings have **no tasks**; instead they have **Meeting notes**: text and attached files (PDF, Word or image) that only the person who created the meeting writes and attaches, for everyone who sees the meeting. Their files go to their own Drive folder (see [Connecting Google Drive](#connecting-google-drive)) and are opened through the app.
@@ -115,7 +115,7 @@ Kadrs: Ashbal (أشبال), Zahrat (زهرات), Kashafeen (كشافين), Morsh
         ├── routes/      auth, users, events, tasks, stats
         ├── services/    storage.js (Google Drive / local fallback)
         ├── utils/       access.js (permissions)
-        └── seed.js      creates the first account (+ optional demo data)
+        └── seed.js      creates the first accounts (+ optional demo data)
 ```
 
 ## Running it locally
@@ -134,9 +134,11 @@ You need Node.js 20 or later and MongoDB. MongoDB can run on your machine, or yo
    cp server/.env.example server/.env
    ```
 
-   Edit `server/.env`. At minimum, set `MONGO_URI` and `JWT_SECRET`. For a real database also set the first two accounts (passwords of at least 8 characters):
-   - `SEED_ADMIN_NAME`, `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD`: the Group Leader (use the real full name: Home greets them by first name).
-   - `SEED_DB_NAME`, `SEED_DB_USERNAME`, `SEED_DB_PASSWORD`: the first privileged Database / Attendance member. Only Database members can add members, so this person adds everyone else from the Members page.
+   Edit `server/.env`. At minimum, set `MONGO_URI` and `JWT_SECRET`. For a real database also set the first accounts:
+   - `SEED_ADMIN_NAME`, `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD` (at least 8 characters): the Group Leader (use the real full name: Home greets them by first name).
+   - `SEED_HELPER1_NAME`, `SEED_HELPER1_USERNAME` (and the same with `HELPER2`, optional `…_EMAIL`): the 2 Group Leader Helpers. Left empty, they are created as `helper1` and `helper2`, to be renamed from the Members page.
+   - The whole Database / Attendance team is created from the 5 usernames in `server/src/attendanceAssignments.js`, with `michael.gamil` and `ramez.samy` privileged. Their names are made from the username (`michael.gamil` → Michael Gamil); `SEED_DB_NAMES=michael.gamil=Michael Gamil Fawzy,lavy.hani=Lavy Hani` gives the real ones.
+   - Helpers and Database members start with `SEED_MEMBERS_PASSWORD` (default: `DEFAULT_MEMBER_PASSWORD`, `scouts123`) and choose their own password, email and mobile the first time they sign in. Existing accounts are never changed.
 
 3. Create those first accounts. `seed:demo` instead adds sample members, events and tasks for trying the app (with built-in passwords; refused when `NODE_ENV=production`):
 
@@ -205,7 +207,7 @@ The Express server serves the built React app from `client/dist`, so one Node pr
    - Build command: `npm install --prefix server && npm install --prefix client --include=dev && npm run build` (`--include=dev` is needed: with `NODE_ENV=production` npm would skip the build tools).
    - Start command: `npm start`
    - Environment: `NODE_ENV=production`, `TZ=Africa/Cairo`, `MONGO_URI` (the live database), a **new** `JWT_SECRET`, `CLIENT_ORIGIN=https://<app-name>.onrender.com`, `TRUST_PROXY=1`, the `GOOGLE_DRIVE_FOLDER_ID` and `GOOGLE_OAUTH_…` values, with a refresh token that also allows Gmail sending (see [Setting up emails](#setting-up-emails-the-groups-gmail)). Not `PORT` (Render sets it) and not `DNS_SERVERS`.
-4. **First accounts:** on your computer, point `server/.env` at the live database, fill in the `SEED_ADMIN_…` and `SEED_DB_…` values (with their `…_EMAIL`, so "Forgot password?" works for them from the start), and run `npm run seed --prefix server`. Then point `.env` back at the test database.
+4. **First accounts:** on your computer, point `server/.env` at the live database, fill in the `SEED_ADMIN_…` and `SEED_HELPER…` values (with their `…_EMAIL`, so "Forgot password?" works for them from the start) and optionally `SEED_DB_NAMES` and `SEED_MEMBERS_PASSWORD`, and run `npm run seed --prefix server`. Then point `.env` back at the test database.
 5. **Check:** `https://<app-name>.onrender.com/api/health` shows `"ok":true,"drive":true`; sign in, add a test member with your own email (an event and a task for them should arrive by email), try "Forgot password?", upload and approve a file, take attendance, and a minute after start-up a `scouts-backup-automatic-…` file appears in Google Drive. Remove the test data, then share the link.
 6. **Phone notifications:** run `npm run push-keys --prefix server` once on your computer and add the two lines it prints (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) to Render's environment; optionally `VAPID_SUBJECT=mailto:<the group's Gmail>`. Keep them: new keys stop every phone's notifications until members turn them on again.
 

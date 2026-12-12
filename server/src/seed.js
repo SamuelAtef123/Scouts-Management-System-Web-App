@@ -1,8 +1,12 @@
 /*
  * Creates the first accounts on a new database:
  * - the Group Leader (SEED_ADMIN_USERNAME / SEED_ADMIN_PASSWORD / SEED_ADMIN_NAME / SEED_ADMIN_EMAIL);
- * - the first privileged Database / Attendance member (SEED_DB_USERNAME / SEED_DB_PASSWORD / SEED_DB_NAME / SEED_DB_EMAIL),
- *   because only Database members can add members: this person then adds everyone else from the Members page.
+ * - the 2 Group Leader Helpers (SEED_HELPER1_USERNAME / SEED_HELPER1_NAME / SEED_HELPER1_EMAIL, and the same with HELPER2);
+ * - the whole Database / Attendance team: the 5 usernames in attendanceAssignments.js, with
+ *   michael.gamil and ramez.samy as the 2 privileged members (SEED_DB_NAMES can give their real names).
+ *   The privileged ones then add everyone else from the Members page.
+ * Helpers and Database members start with SEED_MEMBERS_PASSWORD (or DEFAULT_MEMBER_PASSWORD, scouts123)
+ * and choose their own password, email and mobile the first time they sign in.
  *
  *   npm run seed                 -> creates those accounts (existing ones are left unchanged)
  *   npm run seed -- --demo       -> also adds demo members, events and tasks (for trying the app)
@@ -12,8 +16,11 @@ import { config } from './config.js';
 import { User } from './models/User.js';
 import { Event } from './models/Event.js';
 import { Task } from './models/Task.js';
-import { GROUP_TEAMS, LED_BY, MEMBER_ROLE_TEAMS, ROLES, TEAMS } from './constants.js';
+import { GROUP_TEAMS, LED_BY, MEMBER_ROLE_TEAMS, ROLES, ROLE_LIMITS, TEAMS } from './constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from './attendanceAssignments.js';
+
+// The 2 privileged Database / Attendance members (they manage every kadr and every member).
+const PRIVILEGED_DB = ['michael.gamil', 'ramez.samy'];
 
 const DEMO_PASSWORD = 'scouts123';
 
@@ -23,6 +30,67 @@ function seedEmail(name) {
   if (!value) return undefined;
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value)) throw new Error(`${name} is not a valid email address`);
   return value;
+}
+
+/** "michael.gamil" -> "Michael Gamil" (a first name until the real one is given). */
+const nameFromUsername = (username) => username.split(/[._-]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+
+/** SEED_DB_NAMES="michael.gamil=Michael Gamil Fawzy, lavy.hani=Lavy Hani": real names of the Database team. */
+function seedDbNames() {
+  const names = {};
+  for (const pair of String(process.env.SEED_DB_NAMES || '').split(',')) {
+    const [username, name] = pair.split('=').map((v) => v?.trim());
+    if (!username || !name) continue;
+    if (!ATTENDANCE_ASSIGNMENTS[username.toLowerCase()]) throw new Error(`SEED_DB_NAMES: "${username}" is not in attendanceAssignments.js`);
+    names[username.toLowerCase()] = name;
+  }
+  return names;
+}
+
+/** Creates the account unless it exists, keeping to the role's limit of active accounts. */
+async function seedMember(fields, password, limit) {
+  if (await User.exists({ username: fields.username })) return console.log(`Account "${fields.username}" already exists, left unchanged.`);
+  const active = await User.countDocuments({ role: fields.role, isActive: true });
+  if (active >= limit) return console.log(`Skipped "${fields.username}": there are already ${limit} active accounts with this role.`);
+  const { user } = await upsertUser({ ...fields, password, mustChangePassword: true });
+  console.log(`Created "${user.username}" (${user.name})${user.isPrivileged ? ', privileged' : ''}.`);
+}
+
+/** The 2 Group Leader Helpers and the 5 Database / Attendance members of the real group. */
+async function seedTeam() {
+  const password = process.env.SEED_MEMBERS_PASSWORD || config.defaultMemberPassword;
+  if (password.length < 8) throw new Error('SEED_MEMBERS_PASSWORD must be at least 8 characters');
+
+  for (const n of [1, 2]) {
+    const username = (process.env[`SEED_HELPER${n}_USERNAME`] || `helper${n}`).trim().toLowerCase();
+    await seedMember(
+      {
+        name: process.env[`SEED_HELPER${n}_NAME`] || `Group Leader Helper ${n}`,
+        username,
+        email: seedEmail(`SEED_HELPER${n}_EMAIL`),
+        role: ROLES.SCOUT_LEADER_HELPER,
+        team: 'Gawala',
+      },
+      password,
+      ROLE_LIMITS[ROLES.SCOUT_LEADER_HELPER]
+    );
+  }
+
+  const names = seedDbNames();
+  for (const username of Object.keys(ATTENDANCE_ASSIGNMENTS)) {
+    await seedMember(
+      {
+        name: names[username] || nameFromUsername(username),
+        username,
+        role: ROLES.DATABASE_TEAM,
+        isPrivileged: PRIVILEGED_DB.includes(username),
+        team: 'Gawala',
+      },
+      password,
+      ROLE_LIMITS[ROLES.DATABASE_TEAM]
+    );
+  }
+  console.log(`New Helpers and Database members sign in with the password "${password}" and then choose their own.`);
 }
 
 async function upsertUser({ password, ...fields }) {
@@ -45,13 +113,14 @@ async function seedDemo(leader) {
   // The Group Leader, Helpers and the Database team belong to the Gawala kadr.
   const members = [
     { name: 'Mina Leader Helper', username: 'mina', role: ROLES.SCOUT_LEADER_HELPER, team: 'Gawala' },
+    { name: 'Mark Leader Helper', username: 'mark', role: ROLES.SCOUT_LEADER_HELPER, team: 'Gawala' },
     // The 5 Database/Attendance members, with the usernames from attendanceAssignments.js so they can
-    // take attendance. As in the real team, the Gawala and Kashafeen ones are the 2 privileged members.
+    // take attendance. As in the real team, michael.gamil and ramez.samy are the 2 privileged members.
     ...Object.entries(ATTENDANCE_ASSIGNMENTS).map(([username, kadr]) => ({
       name: `${kadr} Database Member`,
       username,
       role: ROLES.DATABASE_TEAM,
-      isPrivileged: ['Gawala', 'Kashafeen'].includes(kadr),
+      isPrivileged: PRIVILEGED_DB.includes(username),
       team: 'Gawala',
     })),
   ];
@@ -161,19 +230,6 @@ async function main() {
   const password = process.env.SEED_ADMIN_PASSWORD || (demo && !config.isProduction ? 'leader1234' : '');
   if (password.length < 8) throw new Error('Set SEED_ADMIN_PASSWORD in server/.env (at least 8 characters)');
 
-  // The first Database member: required on a real database, since nobody else can add members.
-  const dbUsername = (process.env.SEED_DB_USERNAME || '').trim().toLowerCase();
-  const dbPassword = process.env.SEED_DB_PASSWORD || '';
-  if (dbUsername) {
-    if (dbUsername === username) throw new Error('SEED_DB_USERNAME must be different from SEED_ADMIN_USERNAME');
-    if (dbPassword.length < 8) throw new Error('Set SEED_DB_PASSWORD in server/.env (at least 8 characters)');
-  } else if (!demo && !(await User.exists({ role: ROLES.DATABASE_TEAM, isPrivileged: true, isActive: true }))) {
-    throw new Error(
-      'Set SEED_DB_USERNAME and SEED_DB_PASSWORD in server/.env: only Database members can add members, ' +
-        'so the first privileged Database member must be created here.'
-    );
-  }
-
   const { user: leader, created } = await upsertUser({
     name: process.env.SEED_ADMIN_NAME || 'Group Leader',
     username,
@@ -185,24 +241,8 @@ async function main() {
   });
   console.log(created ? `Created the Group Leader account "${username}" (name: "${leader.name}"; set SEED_ADMIN_NAME to use the real name).` : `Account "${username}" already exists, left unchanged.`);
 
-  if (dbUsername) {
-    const { user: dbUser, created: dbCreated } = await upsertUser({
-      name: process.env.SEED_DB_NAME || 'Database Member',
-      username: dbUsername,
-      email: seedEmail('SEED_DB_EMAIL'),
-      password: dbPassword,
-      role: ROLES.DATABASE_TEAM,
-      isPrivileged: true,
-      team: 'Gawala',
-    });
-    const takes = ATTENDANCE_ASSIGNMENTS[dbUsername];
-    console.log(
-      dbCreated
-        ? `Created the first Database / Attendance member "${dbUsername}" (privileged; name: "${dbUser.name}"). ` +
-            (takes ? `Takes attendance for ${takes}.` : 'Not in attendanceAssignments.js, so takes no attendance until added there.')
-        : `Account "${dbUsername}" already exists, left unchanged.`
-    );
-  }
+  // The demo makes its own Helpers and Database team (with the demo password).
+  if (!demo) await seedTeam();
 
   if (process.argv.includes('--demo')) {
     // Demo accounts share a known password; never create them on the live system.

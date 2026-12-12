@@ -190,6 +190,10 @@ router.put(
     if (fields.email && fields.email !== user.email) {
       if (await User.exists({ email: fields.email, _id: { $ne: user._id } })) throw badRequest('This email is already used by another member');
     }
+    // Only the 2 privileged Database members change roles: the other 3 keep a member's role as it is.
+    if (fields.role !== undefined && fields.role !== user.role && !hasGlobalAccess(req.user)) {
+      throw forbidden("Only the privileged Database members can change a member's role");
+    }
     if (user._id.equals(req.user._id) && (fields.isActive === false || (fields.role && fields.role !== user.role))) {
       throw badRequest('You cannot deactivate yourself or change your own role');
     }

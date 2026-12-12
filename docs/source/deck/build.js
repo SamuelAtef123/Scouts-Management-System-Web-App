@@ -292,7 +292,7 @@ async function icon(name, color = 'FFFFFF') {
     s.addText(t, { x: 1.85, y: y + 0.15, w: 7.1, h: 0.42, fontSize: 17, bold: true, color: HEX.ink, isTextBox: true, margin: 0 });
     s.addText(d, { x: 1.85, y: y + 0.57, w: 7.1, h: 0.55, fontSize: 14, color: HEX.muted, isTextBox: true, margin: 0, valign: 'top' });
   });
-  s.addText([R('Who manages whom: ', { bold: true }), R('the 2 privileged members manage everyone; the other 3 manage only their assigned kadr, as Kadr Leaders or Kadr Leader Helpers.')], { x: 0.6, y: 5.6, w: 8.6, h: 0.8, fontSize: 14, color: HEX.ink, isTextBox: true, margin: 0, valign: 'top' });
+  s.addText([R('Who manages whom: ', { bold: true }), R('the 2 privileged members manage everyone; the other 3 manage only their assigned kadr, as Kadr Leaders or Kadr Leader Helpers, and never change a role.')], { x: 0.6, y: 5.6, w: 8.6, h: 0.8, fontSize: 14, color: HEX.ink, isTextBox: true, margin: 0, valign: 'top' });
   phone(s, 'm2-detail.png', 10.0, 1.3, 5.05, 'Member details');
 
   // ===== 12. Running the system =====

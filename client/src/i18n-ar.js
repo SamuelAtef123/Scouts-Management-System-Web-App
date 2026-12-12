@@ -340,6 +340,8 @@ export const AR = {
   'You can only view events of your own kadr': 'يمكنك عرض أحداث كدرك فقط',
   'You cannot deactivate yourself or change your own role': 'لا يمكنك إيقاف حسابك أو تغيير دورك',
   'You cannot edit this task': 'لا يمكنك تعديل هذه المهمة',
+  "Only the privileged Database members can change a member's role": 'أعضاء فريق البيانات ذوو الصلاحيات فقط يمكنهم تغيير دور العضو',
+  "Only the privileged Database members can change a member's role.": 'أعضاء فريق البيانات ذوو الصلاحيات فقط يمكنهم تغيير دور العضو.',
   'You cannot make a member privileged': 'لا يمكنك منح عضو صلاحيات إضافية',
   'You cannot record attendance for this event': 'لا يمكنك تسجيل حضور هذا الحدث',
   'You cannot remove this file': 'لا يمكنك إزالة هذا الملف',

@@ -20,6 +20,7 @@ function MemberForm({ member, members = [], onClose, onSaved }) {
   // The 3 non-privileged Database members manage only their assigned team, and only these roles.
   const limited = !user.permissions.allTeams;
   const allTeamOptions = TEAMS.filter((t) => (user.permissions.memberTeams || []).includes(t.id));
+  // They choose a role only when adding a member: they never change one (the server checks this too).
   const baseRoles = limited ? ROLES.filter((r) => ['team_leader', 'team_leader_helper'].includes(r.id)) : ROLES;
   const [form, setForm] = useState({
     name: member?.name || '',
@@ -122,7 +123,7 @@ function MemberForm({ member, members = [], onClose, onSaved }) {
                 const gawala = ['scout_leader', 'scout_leader_helper', 'database_team'].includes(role);
                 setForm((f) => ({ ...f, role, team: gawala && !f.team ? 'Gawala' : f.team }));
               }}
-              disabled={isSelf}
+              disabled={isSelf || (limited && Boolean(member))}
             >
               {roleOptions.map((r) => {
                 const full = isFull(r.id) && r.id !== member?.role;
@@ -135,6 +136,7 @@ function MemberForm({ member, members = [], onClose, onSaved }) {
             </select>
           </Field>
         </div>
+        {limited && member && !isSelf && <p className="form-context">{tr('Only the privileged Database members can change a member\'s role.')}</p>}
         {kadrHasLeader && form.isActive && <p className="form-warning">{tr('This kadr already has an active Kadr Leader. Choose Kadr Leader Helper, or deactivate the current Kadr Leader first.')}</p>}
         {form.role === 'database_team' && (
           <p className="form-context">
