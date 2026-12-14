@@ -3,7 +3,8 @@
  * - the Group Leader (SEED_ADMIN_USERNAME / SEED_ADMIN_PASSWORD / SEED_ADMIN_NAME / SEED_ADMIN_EMAIL);
  * - the 2 Group Leader Helpers (SEED_HELPER1_USERNAME / SEED_HELPER1_NAME / SEED_HELPER1_EMAIL, and the same with HELPER2);
  * - the whole Database / Attendance team: the 5 usernames in attendanceAssignments.js, with
- *   michael.gamil and ramez.samy as the 2 privileged members (SEED_DB_NAMES can give their real names).
+ *   michael.gamil and ramez.samy as the 2 privileged members (SEED_DB_NAMES and SEED_DB_EMAILS can give
+ *   their real names and emails).
  *   The privileged ones then add everyone else from the Members page.
  * Helpers and Database members start with SEED_MEMBERS_PASSWORD (or DEFAULT_MEMBER_PASSWORD, scouts123)
  * and choose their own password, email and mobile the first time they sign in.
@@ -35,16 +36,29 @@ function seedEmail(name) {
 /** "michael.gamil" -> "Michael Gamil" (a first name until the real one is given). */
 const nameFromUsername = (username) => username.split(/[._-]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 
-/** SEED_DB_NAMES="michael.gamil=Michael Gamil Fawzy, lavy.hani=Lavy Hani": real names of the Database team. */
-function seedDbNames() {
-  const names = {};
-  for (const pair of String(process.env.SEED_DB_NAMES || '').split(',')) {
-    const [username, name] = pair.split('=').map((v) => v?.trim());
-    if (!username || !name) continue;
-    if (!ATTENDANCE_ASSIGNMENTS[username.toLowerCase()]) throw new Error(`SEED_DB_NAMES: "${username}" is not in attendanceAssignments.js`);
-    names[username.toLowerCase()] = name;
+/**
+ * A per-member value of the Database team, from a variable like
+ * SEED_DB_NAMES="michael.gamil=Michael Gamil Fawzy, lavy.hani=Lavy Hani" (or SEED_DB_EMAILS with emails).
+ */
+function seedDbValues(variable) {
+  const values = {};
+  for (const pair of String(process.env[variable] || '').split(',')) {
+    const [username, value] = pair.split('=').map((v) => v?.trim());
+    if (!username || !value) continue;
+    if (!ATTENDANCE_ASSIGNMENTS[username.toLowerCase()]) throw new Error(`${variable}: "${username}" is not in attendanceAssignments.js`);
+    values[username.toLowerCase()] = value;
   }
-  return names;
+  return values;
+}
+
+/** SEED_DB_EMAILS, each checked like the emails in seedEmail. */
+function seedDbEmails() {
+  const emails = seedDbValues('SEED_DB_EMAILS');
+  for (const [username, email] of Object.entries(emails)) {
+    emails[username] = email.toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) throw new Error(`SEED_DB_EMAILS: "${email}" (${username}) is not a valid email address`);
+  }
+  return emails;
 }
 
 /** Creates the account unless it exists, keeping to the role's limit of active accounts. */
@@ -52,14 +66,24 @@ async function seedMember(fields, password, limit) {
   if (await User.exists({ username: fields.username })) return console.log(`Account "${fields.username}" already exists, left unchanged.`);
   const active = await User.countDocuments({ role: fields.role, isActive: true });
   if (active >= limit) return console.log(`Skipped "${fields.username}": there are already ${limit} active accounts with this role.`);
+  if (fields.email && (await User.exists({ email: fields.email }))) {
+    console.log(`The email ${fields.email} is already used by another account, so "${fields.username}" is created without it.`);
+    delete fields.email;
+  }
   const { user } = await upsertUser({ ...fields, password, mustChangePassword: true });
   console.log(`Created "${user.username}" (${user.name})${user.isPrivileged ? ', privileged' : ''}.`);
 }
 
 /** The 2 Group Leader Helpers and the 5 Database / Attendance members of the real group. */
-async function seedTeam() {
+/** Reads and checks the settings of seedTeam, so a mistake stops the seed before any account is made. */
+function teamSettings() {
   const password = process.env.SEED_MEMBERS_PASSWORD || config.defaultMemberPassword;
   if (password.length < 8) throw new Error('SEED_MEMBERS_PASSWORD must be at least 8 characters');
+  for (const n of [1, 2]) seedEmail(`SEED_HELPER${n}_EMAIL`);
+  return { password, names: seedDbValues('SEED_DB_NAMES'), emails: seedDbEmails() };
+}
+
+async function seedTeam({ password, names, emails }) {
 
   for (const n of [1, 2]) {
     const username = (process.env[`SEED_HELPER${n}_USERNAME`] || `helper${n}`).trim().toLowerCase();
@@ -76,12 +100,12 @@ async function seedTeam() {
     );
   }
 
-  const names = seedDbNames();
   for (const username of Object.keys(ATTENDANCE_ASSIGNMENTS)) {
     await seedMember(
       {
         name: names[username] || nameFromUsername(username),
         username,
+        email: emails[username],
         role: ROLES.DATABASE_TEAM,
         isPrivileged: PRIVILEGED_DB.includes(username),
         team: 'Gawala',
@@ -230,6 +254,8 @@ async function main() {
   const password = process.env.SEED_ADMIN_PASSWORD || (demo && !config.isProduction ? 'leader1234' : '');
   if (password.length < 8) throw new Error('Set SEED_ADMIN_PASSWORD in server/.env (at least 8 characters)');
 
+  const team = demo ? null : teamSettings();
+
   const { user: leader, created } = await upsertUser({
     name: process.env.SEED_ADMIN_NAME || 'Group Leader',
     username,
@@ -242,7 +268,7 @@ async function main() {
   console.log(created ? `Created the Group Leader account "${username}" (name: "${leader.name}"; set SEED_ADMIN_NAME to use the real name).` : `Account "${username}" already exists, left unchanged.`);
 
   // The demo makes its own Helpers and Database team (with the demo password).
-  if (!demo) await seedTeam();
+  if (team) await seedTeam(team);
 
   if (process.argv.includes('--demo')) {
     // Demo accounts share a known password; never create them on the live system.
