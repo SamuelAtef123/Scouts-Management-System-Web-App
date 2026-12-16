@@ -94,8 +94,7 @@ Kadrs: Ashbal (أشبال), Zahrat (زهرات), Kashafeen (كشافين), Morsh
 - Kadr Leader: **the Gawala Kadr Leader is also Morsha7een's Kadr Leader**, with all a Kadr Leader's rights in both kadrs (events, Preparation Meetings, reviewing files, the Members page, badges, notifications). Morsha7een cannot have a Kadr Leader account of its own.
 - Members: Kadr Leader Helpers and **Kadr Members** (a role only this kadr has: in **Add member** it appears once the kadr is Morsha7een). Like Kadr Leader Helpers, Kadr Members create their kadr's Kadr Sessions and edit the ones they created (and their tasks), are assigned tasks and upload their files, and see their own attendance; they do not see events' attendance.
 - Events: **Kadr Sessions** (created by anyone in the kadr), **Preparation Meetings** (their Kadr Leader) and **Others** (their Kadr Leader and Helpers); they don't create Gawala Sessions. Their own events are seen only by Morsha7een, the Group Leader and Helpers and the 2 privileged Database members (Ramez and Michael). Only Michael takes their attendance, and he is notified of their new events.
-- They **take part in Gawala Sessions**: they see them, are emailed about them and are on their attendance sheet (their part is taken only by Michael). Like the other kadrs except Gawala, they don't see a Gawala Session's tasks.
-- They are not part of whole-group **Others** events: they don't see them, aren't notified, and can't be assigned their tasks.
+- They **take part in whole-group events** like everyone else: Gawala Sessions (they see them, are emailed about them and are on their attendance sheet, where their part is taken only by Michael) and whole-group Others events (they see them, are emailed and can be assigned their tasks). Like the other kadrs except Gawala, they don't see a Gawala Session's tasks.
 
 ## Tech stack (MERN)
 

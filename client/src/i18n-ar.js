@@ -113,7 +113,6 @@ export const AR = {
 
   // ---------- Events ----------
   '{teams} kadrs, and whole-group events': '{teams}، وأحداث المجموعة كلها',
-  '{team} kadr, and Gawala Sessions': 'كدر {team}، وجلسات الجوالة',
   '{team} kadr, and whole-group events': 'كدر {team}، وأحداث المجموعة كلها',
   'New event': 'حدث جديد',
   'Edit event': 'تعديل الحدث',

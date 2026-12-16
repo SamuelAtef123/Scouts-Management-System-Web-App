@@ -9,7 +9,7 @@ import { removeMaterial } from '../services/storage.js';
 import { inBackground, notifyEventCreated } from '../services/notify.js';
 import { User } from '../models/User.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
-import { assignedRecorders, attendanceWindow, canAddTasks, canBeAssigned, canCreateEvent, canManageEvent, canViewAttendance, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams, groupEventsFilter } from '../utils/access.js';
+import { assignedRecorders, attendanceWindow, canAddTasks, canBeAssigned, canCreateEvent, canManageEvent, canViewAttendance, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
 import { ATTENDANCE_EVENT_TYPES, ATTENDANCE_STATUSES, EVENT_TYPES, GROUP_EVENT_TYPES, GAWALA_SESSION_TEAMS, SEPARATE_TEAMS, SEPARATE_TEAM_EVENT_TYPES, TEAMS } from '../constants.js';
 
 const router = Router();
@@ -140,14 +140,13 @@ router.get(
 
     const filter = {};
     if (team === 'group') {
-      // Whole-group events (Morsha7een: Gawala Sessions only).
-      Object.assign(filter, groupEventsFilter(req.user));
+      filter.team = null;
     } else if (team) {
       if (!allowed.includes(team)) throw forbidden('You can only view events of your own kadr');
       filter.team = team;
     } else if (!canViewAllTeams(req.user)) {
-      // Own team's events plus whole-group events (Morsha7een: plus Gawala Sessions only).
-      filter.$and = [{ $or: [{ team: { $in: allowed } }, groupEventsFilter(req.user)] }];
+      // Own team's events plus whole-group events.
+      filter.team = { $in: [...allowed, null] };
     }
 
     // An event counts as upcoming until the end of its last day.

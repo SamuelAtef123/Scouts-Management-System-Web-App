@@ -59,15 +59,9 @@ export function visibleTeams(user, allTeams) {
   return allTeams.filter((t) => teams.includes(t));
 }
 
-/** Morsha7een members only see their own kadr: no Gawala Sessions or whole-group events. */
-export const seesGroupEvents = (user) => !SEPARATE_TEAMS.includes(user?.team);
-
-/** MongoDB filter for the whole-group events this user sees: all of them, or (Morsha7een) Gawala Sessions only. */
-export const groupEventsFilter = (user) => (seesGroupEvents(user) ? { team: null } : { team: null, type: 'gawala_session' });
-
 export function canSeeEvent(user, event) {
-  // Everyone, Morsha7een included, takes part in Gawala Sessions; Morsha7een see no other whole-group events.
-  if (event.team === null || event.team === undefined) return event.type === 'gawala_session' || seesGroupEvents(user);
+  // Whole-group events (Gawala Sessions and whole-group Others) are for everyone, Morsha7een included.
+  if (event.team === null || event.team === undefined) return true;
   return canViewAllTeams(user) || user?.team === event.team || attendanceTeamOf(user) === event.team || leads(user, event.team);
 }
 
@@ -249,14 +243,14 @@ export function canSeeTasks(user, event) {
 export function canBeAssigned(member, event) {
   if (!member?.isActive) return false;
   const kadr = eventKadr(event);
-  if (!kadr) return seesGroupEvents(member); // whole-group event: anyone but Morsha7een
+  if (!kadr) return true; // whole-group event: anyone
   return member.team === kadr || attendanceTeamOf(member) === kadr || leads(member, kadr);
 }
 
 /** MongoDB filter for the members a task of this event can be assigned to (see canBeAssigned). */
 export function assigneeFilter(event) {
   const kadr = eventKadr(event);
-  if (!kadr) return { isActive: true, team: { $nin: SEPARATE_TEAMS } };
+  if (!kadr) return { isActive: true };
   const recorders = Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([, t]) => t === kadr).map(([u]) => u);
   // ... and, for Morsha7een, its Kadr Leader (the Gawala Kadr Leader).
   const leader = LED_BY[kadr] ? [{ role: ROLES.TEAM_LEADER, team: LED_BY[kadr] }] : [];

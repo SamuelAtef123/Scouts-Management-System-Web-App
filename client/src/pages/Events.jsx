@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarDays, CalendarPlus, Plus } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import { useApi } from '../hooks.js';
-import { TEAMS, isSeparateTeam, teamName } from '../constants.js';
+import { TEAMS, teamName } from '../constants.js';
 import { t as tr } from '../i18n.jsx';
 import { formatMonth } from '../format.js';
 import EventCard from '../components/EventCard.jsx';
@@ -50,9 +50,7 @@ export default function Events() {
           <h1>{tr('Events')}</h1>
           <p className="muted">{user.permissions.viewAllTeams
               ? tr('All kadrs of the group')
-              : isSeparateTeam(user.team)
-                ? tr('{team} kadr, and Gawala Sessions', { team: teamName(user.team) })
-                : myTeams.length > 1
+              : myTeams.length > 1
                   ? tr('{teams} kadrs, and whole-group events', { teams: myTeams.map(teamName).join(tr(' and ')) })
                   : tr('{team} kadr, and whole-group events', { team: teamName(myTeams[0]) })}</p>
         </div>

@@ -2,10 +2,10 @@
 export const TEAMS = ['Ashbal', 'Zahrat', 'Kashafeen', 'Morshedat', 'Gawala', 'Morsha7een'];
 // Morsha7een (candidates) stand apart: their own events are Kadr Sessions, Preparation Meetings and Others
 // events, seen by their members, the Group Leader and Helpers and the 2 privileged Database members.
-// They take part in Gawala Sessions, but not in whole-group Others events.
+// They take part in whole-group events (Gawala Sessions and whole-group Others) like everyone else.
 export const SEPARATE_TEAMS = ['Morsha7een'];
 export const SEPARATE_TEAM_EVENT_TYPES = ['team_session', 'preparation_meeting', 'other'];
-// The kadrs of the whole group: whole-group Others events are for these.
+// The kadrs that have their own Database/Attendance member (Morsha7een's is in SEPARATE_ATTENDANCE).
 export const GROUP_TEAMS = TEAMS.filter((t) => !SEPARATE_TEAMS.includes(t));
 // The kadrs on a Gawala Session's sheet: every kadr, Morsha7een included.
 export const GAWALA_SESSION_TEAMS = TEAMS;
