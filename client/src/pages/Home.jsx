@@ -45,11 +45,11 @@ export default function Home() {
           <h1>{firstName(user.name)}</h1>
           <div className="hero-tags">
             <span className="hero-tag">{roleLabel(user)}</span>
-            {user.team && (
-              <span className="hero-tag" style={{ '--team': TEAM_BY_ID[user.team]?.color }}>
-                <span className="team-dot" /> <span lang="ar">{TEAM_BY_ID[user.team]?.arabic}</span>
+            {(user.permissions.ownTeams || [user.team]).filter(Boolean).map((team) => (
+              <span key={team} className="hero-tag" style={{ '--team': TEAM_BY_ID[team]?.color }}>
+                <span className="team-dot" /> <span lang="ar">{TEAM_BY_ID[team]?.arabic}</span>
               </span>
-            )}
+            ))}
           </div>
           <p className="hero-motto">{tr('One team · Light of the World')}</p>
         </div>

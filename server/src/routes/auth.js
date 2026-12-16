@@ -9,7 +9,7 @@ import { normalizeEmail } from '../utils/email.js';
 import { inBackground, sendEmailConfirmCode, sendPasswordReset } from '../services/notify.js';
 import { explain } from '../services/mailer.js';
 import crypto from 'node:crypto';
-import { hasGlobalAccess, isReviewer, canManageUsers, canViewAllTeams, canViewMembers, memberTeams, attendanceTeamOf, visibleTeams, canExportAttendance, leaderTeams } from '../utils/access.js';
+import { hasGlobalAccess, isReviewer, canManageUsers, canViewAllTeams, canViewMembers, memberTeams, attendanceTeamOf, visibleTeams, canExportAttendance, leaderTeams, ownTeams } from '../utils/access.js';
 import { TEAMS } from '../constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
 import { config } from '../config.js';
@@ -37,6 +37,7 @@ export function publicUser(user) {
       viewAllTeams: canViewAllTeams(user), // see every team's events
       teams: visibleTeams(user, TEAMS), // teams whose events they see (plus whole-group events)
       attendanceTeam: attendanceTeamOf(user), // the team they take attendance for, if any
+      ownTeams: ownTeams(user), // their own kadrs: their kadr, plus the one they take attendance for
       viewMembers: canViewMembers(user), // Members page: details and attendance %
       memberTeams: memberTeams(user), // teams whose members they can view there
       leadTeams: leaderTeams(user), // kadrs they lead as Kadr Leader (Gawala's also leads Morsha7een)

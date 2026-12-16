@@ -28,12 +28,20 @@ export function leaderTeams(user) {
 const leads = (user, team) => Boolean(team) && leaderTeams(user).includes(team);
 
 /**
- * Everyone else can only manage events and tasks of their own team.
+ * The kadrs a member belongs to: their own kadr and, for a Database/Attendance member, also the kadr
+ * they take attendance for (Ramez: Gawala and Kashafeen).
+ */
+export function ownTeams(user) {
+  return [...new Set([user?.team, attendanceTeamOf(user)].filter(Boolean))];
+}
+
+/**
+ * Everyone else can only manage events and tasks of their own kadrs (see ownTeams).
  * `team` null means a whole-group event: only group-wide leaders manage those.
  */
 export function canManageTeam(user, team) {
   if (hasGlobalAccess(user)) return true;
-  return (Boolean(team) && Boolean(user?.team) && user.team === team) || leads(user, team);
+  return (Boolean(team) && ownTeams(user).includes(team)) || leads(user, team);
 }
 
 /** Can view the events of every team: only group-wide leaders. */

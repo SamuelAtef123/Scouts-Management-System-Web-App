@@ -200,7 +200,9 @@ export default function Profile() {
         )}
         <div className="profile-tags">
           <span className="role-tag">{roleLabel(user)}</span>
-          {user.team && <TeamChip team={user.team} />}
+          {(user.permissions.ownTeams || [user.team]).filter(Boolean).map((team) => (
+            <TeamChip key={team} team={team} />
+          ))}
         </div>
         <p className="profile-access">
           {['scout_leader', 'scout_leader_helper'].includes(user.role)
@@ -211,7 +213,9 @@ export default function Profile() {
                 : tr('You can create events for the {team} kadr, and change any of its events and their tasks.', { team: teamName(user.team) }))
               : user.permissions.allTeams
                 ? tr('You can create events for every kadr, and change the ones you created and their tasks.')
-                : tr('You can create events for the {team} kadr, and change the ones you created and their tasks.', { team: teamName(user.team) })}
+                : user.permissions.ownTeams?.length > 1
+                  ? tr('You can create events for the {teams} kadrs, and change the ones you created and their tasks.', { teams: user.permissions.ownTeams.map(teamName).join(tr(' and ')) })
+                  : tr('You can create events for the {team} kadr, and change the ones you created and their tasks.', { team: teamName(user.team) })}
           {user.permissions.attendanceTeam &&
             ` ${tr('You take attendance for the {team} kadr.', { team: teamName(user.permissions.attendanceTeam) })}`}
         </p>

@@ -571,5 +571,6 @@ export const AR = {
   'Notes can be at most 5000 characters': 'الملاحظات 5000 حرف كحد أقصى',
   'A Preparation Meeting can have at most 30 files': 'يمكن أن يحتوي الاجتماع التحضيري على 30 ملفًا كحد أقصى',
   "Morsha7een's Kadr Leader is the Gawala Kadr Leader": 'قائد كدر المرشحين هو قائد كدر الجوالة',
+  'You can create events for the {teams} kadrs, and change the ones you created and their tasks.': 'يمكنك إنشاء أحداث لكدري {teams}، وتعديل الأحداث التي أنشأتها ومهامها.',
   'You can create events for the {teams} kadrs, and change any of their events and tasks.': 'يمكنك إنشاء أحداث لكدري {teams}، وتعديل أي حدث من أحداثهما ومهامه.',
 };

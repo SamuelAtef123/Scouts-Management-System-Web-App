@@ -178,7 +178,7 @@ async function icon(name, color = 'FFFFFF') {
     [b('Group Leader (1)'), 'Every event', yes('Any kadr'), no('View only'), 'View all'],
     [b('Group Leader Helper (2)'), 'Every event', yes('Any kadr'), no('View only'), 'View all'],
     [b('Database / Attendance, privileged (2)'), 'Own events (creates for any kadr)', no('No'), yes('Takes and corrects every kadr’s'), 'View, add, edit all'],
-    [b('Database / Attendance, others (3)'), 'Own events', no('No'), yes('Takes it for one fixed kadr'), 'View, add, edit their kadr'],
+    [b('Database / Attendance, others (3)'), 'Own events (creates for Gawala and their kadr)', no('No'), yes('Takes it for one fixed kadr'), 'View, add, edit their kadr'],
     [b('Kadr Leader (5)'), 'Own kadr (Gawala’s: + Morsha7een)', yes('Own kadr'), no('View only'), 'View own kadr, give badges'],
     [b('Kadr Leader Helper (about 47)'), 'Own events', no('No'), no('Own % only'), no('No')],
     [b('Kadr Member (Morsha7een)'), 'Own events; tasks on any', no('No'), no('Own % only'), no('No')],
@@ -267,7 +267,7 @@ async function icon(name, color = 'FFFFFF') {
   // ===== 10. Database: taking attendance =====
   s = pres.addSlide({ masterName: 'Content', sectionTitle: 'User guide' });
   s.addText('Database / Attendance team: taking attendance', { placeholder: 'title' });
-  s.addText('Each of the five members covers one fixed kadr; your kadr is shown on your Profile.', { x: 0.6, y: 1.3, w: 9.0, h: 0.45, fontSize: 15, color: HEX.muted, isTextBox: true, margin: 0 });
+  s.addText('Each member covers one fixed kadr; it is your kadr too, with Gawala.', { x: 0.6, y: 1.3, w: 9.0, h: 0.45, fontSize: 15, color: HEX.muted, isTextBox: true, margin: 0 });
   steps(s, [
     'Open Events and tap a Kadr Session or Preparation Meeting of your kadr (Gawala member: also Gawala Sessions).',
     'On the Attendance card, tap Take attendance.',

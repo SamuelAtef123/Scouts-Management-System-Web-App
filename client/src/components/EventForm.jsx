@@ -16,8 +16,9 @@ export default function EventForm({ event, defaultTeam, onClose, onSaved }) {
   // Gawala Sessions (for all people) are created by group-wide leaders and any member of the Gawala kadr.
   const canGawala = allTeams || user.team === 'Gawala';
   const teamsFor = (type) => {
-    // A Kadr Leader's own kadrs (the Gawala Kadr Leader also leads Morsha7een).
-    const mine = user.permissions.leadTeams?.length ? user.permissions.leadTeams : [user.team];
+    // A Kadr Leader's own kadrs (the Gawala Kadr Leader also leads Morsha7een); a Database member's kadr
+    // and the kadr they take attendance for.
+    const mine = user.permissions.leadTeams?.length ? user.permissions.leadTeams : user.permissions.ownTeams || [user.team];
     let list;
     if (type === 'preparation_meeting') list = groupLeader ? TEAMS.map((t) => t.id) : mine;
     else list = allTeams ? TEAMS.map((t) => t.id) : mine;
