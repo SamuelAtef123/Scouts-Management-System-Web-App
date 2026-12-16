@@ -31,6 +31,7 @@ export default function Home() {
   const s = stats.data;
   const openTasks = tasks.data?.tasks || [];
   const myTeams = user.permissions.teams || [user.team];
+  const shownTeam = user.permissions.attendanceTeam || user.team;
   const scope = user.permissions.viewAllTeams ? tr('All kadrs') : myTeams.map(teamName).join(' · ');
 
   const updateTask = (t) =>
@@ -45,11 +46,12 @@ export default function Home() {
           <h1>{firstName(user.name)}</h1>
           <div className="hero-tags">
             <span className="hero-tag">{roleLabel(user)}</span>
-            {(user.permissions.ownTeams || [user.team]).filter(Boolean).map((team) => (
-              <span key={team} className="hero-tag" style={{ '--team': TEAM_BY_ID[team]?.color }}>
-                <span className="team-dot" /> <span lang="ar">{TEAM_BY_ID[team]?.arabic}</span>
+            {/* A Database member's kadr is shown as the one they take attendance for. */}
+            {shownTeam && (
+              <span className="hero-tag" style={{ '--team': TEAM_BY_ID[shownTeam]?.color }}>
+                <span className="team-dot" /> <span lang="ar">{TEAM_BY_ID[shownTeam]?.arabic}</span>
               </span>
-            ))}
+            )}
           </div>
           <p className="hero-motto">{tr('One team · Light of the World')}</p>
         </div>

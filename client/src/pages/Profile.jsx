@@ -200,9 +200,8 @@ export default function Profile() {
         )}
         <div className="profile-tags">
           <span className="role-tag">{roleLabel(user)}</span>
-          {(user.permissions.ownTeams || [user.team]).filter(Boolean).map((team) => (
-            <TeamChip key={team} team={team} />
-          ))}
+          {/* A Database member's kadr is shown as the one they take attendance for. */}
+          {(user.permissions.attendanceTeam || user.team) && <TeamChip team={user.permissions.attendanceTeam || user.team} />}
         </div>
         <p className="profile-access">
           {['scout_leader', 'scout_leader_helper'].includes(user.role)

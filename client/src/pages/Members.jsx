@@ -226,10 +226,7 @@ function MemberDetails({ member, onClose, onEdit, onBadgesChanged }) {
         </div>
         <div>
           <dt>{tr('Kadr')}</dt>
-          <dd>
-            {member.team ? <TeamChip team={member.team} size="sm" /> : '–'}
-            {member.attendanceTeam && member.attendanceTeam !== member.team && <> <TeamChip team={member.attendanceTeam} size="sm" /></>}
-          </dd>
+          <dd>{member.attendanceTeam || member.team ? <TeamChip team={member.attendanceTeam || member.team} size="sm" /> : '–'}</dd>
         </div>
         {member.attendanceTeam && (
           <div>
@@ -433,8 +430,8 @@ export default function Members() {
                 </span>
               </span>
               <span className="member-side">
-                {u.team && <TeamChip team={u.team} size="sm" />}
-                {u.attendanceTeam && u.attendanceTeam !== u.team && <TeamChip team={u.attendanceTeam} size="sm" />}
+                {/* A Database member's kadr is shown as the one they take attendance for. */}
+                {(u.attendanceTeam || u.team) && <TeamChip team={u.attendanceTeam || u.team} size="sm" />}
                 <RateBadge rate={rates.data?.rates[u._id]?.rate} />
               </span>
             </button>
