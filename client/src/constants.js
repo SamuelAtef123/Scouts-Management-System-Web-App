@@ -60,7 +60,8 @@ export const VERSE = {
 export const ACCEPTED_FILES = '.pdf,.doc,.docx,image/*';
 
 // Event types. `group: true` = belongs to the whole group (members of ALL teams on the attendance sheet).
-// Preparation Meetings are created only by the Group Leader, Helpers, and a Kadr Leader for their own kadr.
+// Preparation Meetings are created only by the Group Leader, Helpers, a Kadr Leader for their own kadr, and a
+// Database member for the kadr they take attendance for.
 export const EVENT_TYPES = [
   item('team_session', 'Kadr Session', { attendance: true, group: false }),
   item('preparation_meeting', 'Preparation Meeting', { attendance: true, group: false }),

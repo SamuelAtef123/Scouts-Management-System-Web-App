@@ -12,7 +12,9 @@ export default function EventForm({ event, defaultTeam, onClose, onSaved }) {
   const allTeams = user.permissions.allTeams;
   // Preparation Meetings: Scouts Leader and Helpers for any team, a Team Leader for their own team.
   const groupLeader = ['scout_leader', 'scout_leader_helper'].includes(user.role);
-  const canPrep = groupLeader || user.role === 'team_leader';
+  // ... and a Database member for the kadr(s) they take attendance for.
+  const prepTeams = user.permissions.attendanceTeams || [];
+  const canPrep = groupLeader || user.role === 'team_leader' || prepTeams.length > 0;
   // Gawala Sessions (for all people) are created by group-wide leaders and any member of the Gawala kadr.
   const canGawala = allTeams || user.team === 'Gawala';
   const teamsFor = (type) => {
@@ -20,7 +22,7 @@ export default function EventForm({ event, defaultTeam, onClose, onSaved }) {
     // and the kadr they take attendance for.
     const mine = user.permissions.leadTeams?.length ? user.permissions.leadTeams : user.permissions.ownTeams || [user.team];
     let list;
-    if (type === 'preparation_meeting') list = groupLeader ? TEAMS.map((t) => t.id) : mine;
+    if (type === 'preparation_meeting') list = groupLeader ? TEAMS.map((t) => t.id) : user.role === 'database_team' ? prepTeams : mine;
     else list = allTeams ? TEAMS.map((t) => t.id) : mine;
     // The Gawala kadr's session is the Gawala Session, so there is no Gawala "Kadr Session".
     if (type === 'team_session') list = list.filter((id) => id !== 'Gawala');

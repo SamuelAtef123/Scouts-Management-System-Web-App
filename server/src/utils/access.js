@@ -148,12 +148,13 @@ export function canRecordAttendance(user, event) {
 }
 
 /**
- * Preparation Meetings are created, edited and deleted only by the Scouts Leader,
- * the Scouts Leader Helpers, and a Team Leader for their own team.
+ * Preparation Meetings are created only by the Group Leader, the Group Leader Helpers, a Kadr Leader for
+ * their own kadr, and a Database/Attendance member for the kadr they take attendance for (Michael: Gawala
+ * and Morsha7een). Whoever created one edits and deletes it (see canManageEvent).
  */
 export function canManagePreparation(user, team) {
   if (user?.role === ROLES.SCOUT_LEADER || user?.role === ROLES.SCOUT_LEADER_HELPER) return true;
-  return leads(user, team);
+  return leads(user, team) || (Boolean(team) && attendanceTeamsOf(user).includes(team));
 }
 
 const isGroupLeader = (user) => user?.role === ROLES.SCOUT_LEADER || user?.role === ROLES.SCOUT_LEADER_HELPER;

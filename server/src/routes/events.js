@@ -67,7 +67,7 @@ function checkTypeAndTeam(user, type, team) {
   if (type === 'team_session' && team === 'Gawala') throw badRequest('For the Gawala kadr, choose Gawala Session');
   if (!canCreateEvent(user, type, team)) {
     if (type === 'preparation_meeting') {
-      throw forbidden('Preparation Meetings are created only by the Group Leader, Group Leader Helpers, and a Kadr Leader for their own kadr');
+      throw forbidden('Preparation Meetings are created only by the Group Leader, Group Leader Helpers, a Kadr Leader for their own kadr, and a Database member for the kadr they take attendance for');
     }
     throw forbidden(team ? 'You can only manage events of your own kadr' : 'Only group leaders can create whole-group events');
   }

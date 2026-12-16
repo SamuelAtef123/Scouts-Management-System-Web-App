@@ -323,7 +323,7 @@ export const AR = {
   'Only the Database/Attendance member assigned to Gawala takes Gawala Session attendance': 'عضو فريق البيانات المسؤول عن الجوالة فقط يسجّل حضور جلسة الجوالة',
   "Only the Group Leader, Group Leader Helpers and this kadr's Kadr Leader can change this Preparation Meeting": 'قائد المجموعة ومساعدوه وقائد هذا الكدر فقط يمكنهم تعديل هذا الاجتماع التحضيري',
   'Please sign in': 'برجاء تسجيل الدخول',
-  'Preparation Meetings are created only by the Group Leader, Group Leader Helpers, and a Kadr Leader for their own kadr': 'الاجتماعات التحضيرية ينشئها قائد المجموعة ومساعدوه وقائد الكدر لكدره فقط',
+  'Preparation Meetings are created only by the Group Leader, Group Leader Helpers, a Kadr Leader for their own kadr, and a Database member for the kadr they take attendance for': 'الاجتماعات التحضيرية ينشئها قائد المجموعة ومساعدوه وقائد الكدر لكدره وعضو فريق البيانات للكدر الذي يسجّل حضوره فقط',
   'Preparation Meetings do not have tasks': 'الاجتماعات التحضيرية ليس لها مهام',
   "Preparation Meetings do not have tasks. Delete this event's tasks first, or keep its type.": 'الاجتماعات التحضيرية ليس لها مهام. احذف مهام هذا الحدث أولًا أو أبقِ نوعه كما هو.',
   'Task not found': 'المهمة غير موجودة',
