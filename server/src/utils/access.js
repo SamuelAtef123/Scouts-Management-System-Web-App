@@ -1,5 +1,5 @@
 import { ATTENDANCE_EVENT_TYPES, GROUP_TEAMS, LED_BY, ROLES, SEPARATE_TEAMS, TEAMS } from '../constants.js';
-import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
+import { ATTENDANCE_ASSIGNMENTS, SEPARATE_ATTENDANCE } from '../attendanceAssignments.js';
 
 /*
  * Roles decide what a person may do. Team membership decides which team's
@@ -76,6 +76,18 @@ export function attendanceTeamOf(user) {
   return ATTENDANCE_ASSIGNMENTS[user.username] ?? null;
 }
 
+/** Every kadr whose attendance this user takes: their assigned kadr, and Morsha7een for Michael. */
+export function attendanceTeamsOf(user) {
+  if (user?.role !== ROLES.DATABASE_TEAM || !user.isActive) return [];
+  return assignedKadrs(user.username);
+}
+
+/** The kadrs a username takes attendance for (see attendanceAssignments.js). */
+export function assignedKadrs(username) {
+  const separate = Object.keys(SEPARATE_ATTENDANCE).filter((team) => SEPARATE_ATTENDANCE[team] === username);
+  return [ATTENDANCE_ASSIGNMENTS[username], ...separate].filter(Boolean);
+}
+
 /**
  * Teams on this event's sheet that this user may record:
  * - a Team Session or Preparation Meeting: only the member assigned to the event's team;
@@ -83,9 +95,14 @@ export function attendanceTeamOf(user) {
  */
 export function recordableTeams(user, event, allTeams) {
   if (!ATTENDANCE_EVENT_TYPES.includes(event.type)) return [];
-  // The 2 privileged Database members can take and correct every kadr's attendance.
+  // The 2 privileged Database members can take and correct every kadr's attendance (but Morsha7een's, below).
   // A Gawala Session lists the kadrs of the whole group (not Morsha7een).
   const groupTeams = allTeams.filter((t) => GROUP_TEAMS.includes(t));
+  // Morsha7een's attendance is taken only by the one member named in SEPARATE_ATTENDANCE (Michael).
+  if (event.type !== 'gawala_session' && SEPARATE_ATTENDANCE[event.team]) {
+    const mine = user?.role === ROLES.DATABASE_TEAM && user.isActive && user.username === SEPARATE_ATTENDANCE[event.team];
+    return mine ? [event.team] : [];
+  }
   if (user?.role === ROLES.DATABASE_TEAM && user.isPrivileged && user.isActive) {
     return event.type === 'gawala_session' ? groupTeams : event.team ? [event.team] : [];
   }

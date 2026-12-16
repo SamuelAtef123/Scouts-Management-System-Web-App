@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { ROLE_VALUES, TEAMS } from '../constants.js';
-import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
+import { ATTENDANCE_ASSIGNMENTS, SEPARATE_ATTENDANCE } from '../attendanceAssignments.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -68,6 +68,10 @@ userSchema.set('toJSON', {
   transform: (_doc, ret) => {
     // Read-only: which team's attendance this member takes (fixed in attendanceAssignments.js).
     ret.attendanceTeam = ret.role === 'database_team' ? (ATTENDANCE_ASSIGNMENTS[ret.username] ?? null) : null;
+    // Every kadr whose attendance they take (Michael: also Morsha7een).
+    ret.attendanceTeams = ret.role === 'database_team'
+      ? [ret.attendanceTeam, ...Object.keys(SEPARATE_ATTENDANCE).filter((t) => SEPARATE_ATTENDANCE[t] === ret.username)].filter(Boolean)
+      : [];
     delete ret.passwordHash;
     delete ret.passwordChangedAt;
     delete ret.resetTokenHash;

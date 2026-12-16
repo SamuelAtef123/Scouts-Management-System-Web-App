@@ -19,3 +19,11 @@ export const ATTENDANCE_ASSIGNMENTS = Object.freeze({
   'ramez.samy': 'Kashafeen',
   'marina.maged': 'Morshedat',
 });
+
+/*
+ * Kadrs without a Database/Attendance member of their own, and the ONE member who takes (and corrects)
+ * their attendance: Michael takes Morsha7een's. The other privileged member does not.
+ */
+export const SEPARATE_ATTENDANCE = Object.freeze({
+  Morsha7een: 'michael.gamil',
+});

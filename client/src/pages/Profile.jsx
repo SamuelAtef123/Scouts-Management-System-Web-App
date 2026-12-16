@@ -215,8 +215,9 @@ export default function Profile() {
                 : user.permissions.ownTeams?.length > 1
                   ? tr('You can create events for the {teams} kadrs, and change the ones you created and their tasks.', { teams: user.permissions.ownTeams.map(teamName).join(tr(' and ')) })
                   : tr('You can create events for the {team} kadr, and change the ones you created and their tasks.', { team: teamName(user.team) })}
-          {user.permissions.attendanceTeam &&
-            ` ${tr('You take attendance for the {team} kadr.', { team: teamName(user.permissions.attendanceTeam) })}`}
+          {user.permissions.attendanceTeams?.length > 1
+            ? ` ${tr('You take attendance for the {teams} kadrs.', { teams: user.permissions.attendanceTeams.map(teamName).join(tr(' and ')) })}`
+            : user.permissions.attendanceTeam && ` ${tr('You take attendance for the {team} kadr.', { team: teamName(user.permissions.attendanceTeam) })}`}
         </p>
       </section>
 

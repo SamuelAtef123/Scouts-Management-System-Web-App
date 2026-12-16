@@ -253,6 +253,9 @@ export const AR = {
   // ---------- Profile ----------
   'You can manage events and tasks of every kadr and of the whole group.': 'يمكنك إدارة أحداث ومهام كل كدر والمجموعة كلها.',
   'You can manage events and tasks of the {team} kadr.': 'يمكنك إدارة أحداث ومهام كدر {team}.',
+  New: 'جديد',
+  'You take attendance for the {teams} kadrs.': 'أنت مسؤول عن تسجيل حضور كدري {teams}.',
+  'Members who joined the kadr after this attendance was saved are marked "New". They are added to it only if you mark them.': 'الأعضاء الذين انضموا إلى الكدر بعد حفظ هذا الحضور عليهم علامة «جديد»، ولا يُضافون إليه إلا إذا سجّلت حضورهم.',
   'You take attendance for the {team} kadr.': 'أنت مسؤول عن تسجيل حضور كدر {team}.',
   'Save number': 'حفظ الرقم',
   'Mobile number saved': 'تم حفظ رقم الموبايل',

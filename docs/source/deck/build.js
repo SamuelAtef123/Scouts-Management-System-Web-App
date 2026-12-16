@@ -177,7 +177,7 @@ async function icon(name, color = 'FFFFFF') {
     [hd('Role (count)'), hd('Edit events and tasks'), hd('Preparation Meetings'), hd('Attendance'), hd('Members page')],
     [b('Group Leader (1)'), 'Every event', yes('Any kadr'), no('View only'), 'View all'],
     [b('Group Leader Helper (2)'), 'Every event', yes('Any kadr'), no('View only'), 'View all'],
-    [b('Database / Attendance, privileged (2)'), 'Own events (creates for any kadr)', no('No'), yes('Takes and corrects every kadr’s'), 'View, add, edit all'],
+    [b('Database / Attendance, privileged (2)'), 'Own events (creates for any kadr)', no('No'), yes('Every kadr’s (Morsha7een: Michael)'), 'View, add, edit all'],
     [b('Database / Attendance, others (3)'), 'Own events (creates for Gawala and their kadr)', no('No'), yes('Takes it for one fixed kadr'), 'View, add, edit their kadr'],
     [b('Kadr Leader (5)'), 'Own kadr (Gawala’s: + Morsha7een)', yes('Own kadr'), no('View only'), 'View own kadr, give badges'],
     [b('Kadr Leader Helper (about 47)'), 'Own events', no('No'), no('Own % only'), no('No')],

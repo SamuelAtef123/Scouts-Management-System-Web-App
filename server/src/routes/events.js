@@ -413,6 +413,14 @@ async function attendanceSheet(event, user) {
       rows = event.attendance
         .filter((a) => a.team === team && a.user) // a.user is null if the account was deleted
         .map((a) => ({ user: a.user.toJSON(), team, status: a.status }));
+      // Whoever corrects it also sees members who joined the kadr since it was saved, unmarked:
+      // they are added to the sheet only if marked.
+      if (mine.includes(team) && sectionState(event, true) === 'open') {
+        const listed = new Set(rows.map((r) => String(r.user._id)));
+        for (const u of await currentMembers(team, event)) {
+          if (!listed.has(String(u._id))) rows.push({ user: u, team, status: null, added: true });
+        }
+      }
     } else {
       rows = (await currentMembers(team, event)).map((u) => ({ user: u, team, status: null }));
     }
@@ -489,6 +497,12 @@ router.put(
           if (a.team !== team) continue;
           const status = statusByUser.get(a.user.toString());
           if (status) a.status = status;
+        }
+        // Members who joined the kadr after it was saved: added only when marked (never absent by default).
+        const listed = new Set(event.attendance.filter((a) => a.team === team).map((a) => a.user.toString()));
+        for (const u of await currentMembers(team, event)) {
+          const status = statusByUser.get(u._id.toString());
+          if (status && !listed.has(u._id.toString())) event.attendance.push({ user: u._id, team, status });
         }
         log.takenAt = new Date();
         log.takenBy = req.user._id;

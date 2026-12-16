@@ -36,7 +36,8 @@ export default function AttendanceSheet({ event, onClose, onSaved }) {
 
   const counts = useMemo(() => {
     const c = { present: 0, absent: 0, excused: 0, unmarked: 0 };
-    for (const r of myRows) c[marks[r.user._id] || 'unmarked'] += 1;
+    // New members on a saved sheet who are not marked are simply left off it, so they are not counted.
+    for (const r of myRows) if (marks[r.user._id] || !r.added) c[marks[r.user._id] || 'unmarked'] += 1;
     return c;
   }, [myRows, marks]);
 
@@ -44,7 +45,7 @@ export default function AttendanceSheet({ event, onClose, onSaved }) {
   const markRest = (status) =>
     setMarks((m) => {
       const next = { ...m };
-      for (const r of myRows) if (!next[r.user._id]) next[r.user._id] = status;
+      for (const r of myRows) if (!next[r.user._id] && !r.added) next[r.user._id] = status;
       return next;
     });
 
@@ -132,6 +133,9 @@ export default function AttendanceSheet({ event, onClose, onSaved }) {
               <span className="field-hint">{tr('Anyone not marked is saved as absent.')}</span>
             </div>
           )}
+          {myRows.some((r) => r.added) && (
+            <p className="field-hint">{tr('Members who joined the kadr after this attendance was saved are marked "New". They are added to it only if you mark them.')}</p>
+          )}
           {mySections.some((s) => !s.taken) && (
             <p className="field-hint">{tr('The list comes from current kadr membership and is fixed when you first save.')}</p>
           )}
@@ -164,7 +168,14 @@ export default function AttendanceSheet({ event, onClose, onSaved }) {
                 return (
                   <div key={r.user._id} className={`attend-row ${status ? `is-${status}` : ''}`}>
                     <Avatar person={r.user} team={r.team} size={34} />
-                    <span className="attend-name">{r.user.name}</span>
+                    {r.added ? (
+                      <span className="attend-name has-new">
+                        <span className="attend-name-text">{r.user.name}</span>
+                        <span className="attend-new">{tr('New')}</span>
+                      </span>
+                    ) : (
+                      <span className="attend-name">{r.user.name}</span>
+                    )}
                     <div className="attend-marks" role="group" aria-label={tr('Attendance of {name}', { name: r.user.name })}>
                       {ATTENDANCE_STATUSES.map((s) => (
                         <button

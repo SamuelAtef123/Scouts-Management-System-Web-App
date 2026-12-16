@@ -231,7 +231,7 @@ function MemberDetails({ member, onClose, onEdit, onBadgesChanged }) {
         {member.attendanceTeam && (
           <div>
             <dt>{tr('Takes attendance for')}</dt>
-            <dd>{teamName(member.attendanceTeam)}</dd>
+            <dd>{(member.attendanceTeams?.length ? member.attendanceTeams : [member.attendanceTeam]).map(teamName).join(tr(' and '))}</dd>
           </div>
         )}
         <div>
@@ -425,7 +425,7 @@ export default function Members() {
                 </strong>
                 <span>
                   {roleLabel(u)}
-                  {u.attendanceTeam && ` · ${tr('attendance: {team}', { team: teamName(u.attendanceTeam) })}`} · <bdi dir="ltr">@{u.username}</bdi>
+                  {u.attendanceTeam && ` · ${tr('attendance: {team}', { team: (u.attendanceTeams?.length ? u.attendanceTeams : [u.attendanceTeam]).map(teamName).join(tr(' and ')) })}`} · <bdi dir="ltr">@{u.username}</bdi>
                   {!u.isActive && ` · ${tr('Inactive')}`}
                 </span>
               </span>

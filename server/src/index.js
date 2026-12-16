@@ -25,7 +25,7 @@ import { GROUP_TEAMS, TEAMS } from './constants.js';
 import { User } from './models/User.js';
 import { Task } from './models/Task.js';
 import { fixFileName } from './utils/fileName.js';
-import { ATTENDANCE_ASSIGNMENTS } from './attendanceAssignments.js';
+import { ATTENDANCE_ASSIGNMENTS, SEPARATE_ATTENDANCE } from './attendanceAssignments.js';
 
 const app = express();
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -117,7 +117,7 @@ async function checkAttendanceAssignments() {
   if (bad.length) throw new Error(`attendanceAssignments.js: unknown team(s) ${bad.join(', ')}`);
   const dupes = teams.filter((t, i) => teams.indexOf(t) !== i);
   if (dupes.length) throw new Error(`attendanceAssignments.js: ${dupes.join(', ')} assigned to more than one member`);
-  // Morsha7een's attendance is taken by the 2 privileged members, so it has no assigned member.
+  // Morsha7een's attendance is taken by the member in SEPARATE_ATTENDANCE (Michael), so it has no assigned member.
   const missingTeams = GROUP_TEAMS.filter((t) => !teams.includes(t));
   if (missingTeams.length) console.warn(`Warning: nobody takes attendance for ${missingTeams.join(', ')} (see attendanceAssignments.js)`);
 
@@ -127,6 +127,12 @@ async function checkAttendanceAssignments() {
     if (!u) console.warn(`Warning: attendanceAssignments.js names "${username}" (${team}), but no such account exists`);
     else if (u.role !== 'database_team') console.warn(`Warning: "${username}" (${team}) is not in the Database/Attendance team, so cannot take attendance`);
     else if (!u.isActive) console.warn(`Warning: "${username}" (${team}) is deactivated, so ${team} attendance cannot be taken`);
+  }
+  // The member who takes a separate kadr's attendance must be privileged, to see its events.
+  for (const [team, username] of Object.entries(SEPARATE_ATTENDANCE)) {
+    if (!(await User.exists({ username, role: 'database_team', isPrivileged: true, isActive: true }))) {
+      console.warn(`Warning: "${username}" takes ${team} attendance but is not an active privileged Database member`);
+    }
   }
 }
 

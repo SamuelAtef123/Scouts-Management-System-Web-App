@@ -2567,3 +2567,27 @@ img {
   padding-left: 76px;
   letter-spacing: 0.02em;
 }
+
+/* A member who joined the kadr after its attendance was saved */
+.attend-name.has-new {
+  display: flex;
+  align-items: center;
+}
+
+.attend-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.attend-new {
+  flex: none;
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #e8f0fe;
+  color: #1d4ed8;
+  vertical-align: middle;
+}

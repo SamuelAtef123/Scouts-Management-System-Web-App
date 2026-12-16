@@ -1,6 +1,6 @@
 import { config } from '../config.js';
 import { User } from '../models/User.js';
-import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
+import { ATTENDANCE_ASSIGNMENTS, SEPARATE_ATTENDANCE } from '../attendanceAssignments.js';
 import { ATTENDANCE_EVENT_TYPES, LED_BY, SEPARATE_TEAMS } from '../constants.js';
 import { explain, sendEmail, sendToMany } from './mailer.js';
 import { sendPush } from './push.js';
@@ -71,8 +71,8 @@ async function eventRecipients(event, creatorId) {
   const base = { isActive: true, _id: { $ne: creatorId } };
   // Whole-group events: everyone except Morsha7een, who do not see them.
   if (!event.team) return User.find({ ...base, team: { $nin: SEPARATE_TEAMS } }).select('name email emailVerified');
-  // Morsha7een's attendance is taken by the 2 privileged Database members: they hear about its events.
-  const extra = SEPARATE_TEAMS.includes(event.team) ? [{ role: 'database_team', isPrivileged: true }] : [];
+  // Morsha7een's attendance is taken by Michael (SEPARATE_ATTENDANCE): he hears about its events.
+  const extra = SEPARATE_ATTENDANCE[event.team] ? [{ role: 'database_team', username: SEPARATE_ATTENDANCE[event.team] }] : [];
   // A kadr led by another kadr's Kadr Leader (Morsha7een: the Gawala Kadr Leader) tells that leader too.
   if (LED_BY[event.team]) extra.push({ role: 'team_leader', team: LED_BY[event.team] });
   const recorders = ATTENDANCE_EVENT_TYPES.includes(event.type)
