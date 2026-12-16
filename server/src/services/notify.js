@@ -69,7 +69,9 @@ const note = (s, dir) => `💬 <i>${dir === 'rtl' ? `«${iso(s)}»` : `“${iso(
  *  Never the person who created it. */
 async function eventRecipients(event, creatorId) {
   const base = { isActive: true, _id: { $ne: creatorId } };
-  // Whole-group events: everyone except Morsha7een, who do not see them.
+  // Whole-group Others events: everyone except Morsha7een, who do not see them.
+  // Gawala Sessions: everyone, Morsha7een included.
+  if (!event.team && event.type === 'gawala_session') return User.find(base).select('name email emailVerified');
   if (!event.team) return User.find({ ...base, team: { $nin: SEPARATE_TEAMS } }).select('name email emailVerified');
   // Morsha7een's attendance is taken by Michael (SEPARATE_ATTENDANCE): he hears about its events.
   const extra = SEPARATE_ATTENDANCE[event.team] ? [{ role: 'database_team', username: SEPARATE_ATTENDANCE[event.team] }] : [];

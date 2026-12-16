@@ -51,7 +51,7 @@ export default function Events() {
           <p className="muted">{user.permissions.viewAllTeams
               ? tr('All kadrs of the group')
               : isSeparateTeam(user.team)
-                ? tr('{team} kadr', { team: teamName(user.team) })
+                ? tr('{team} kadr, and Gawala Sessions', { team: teamName(user.team) })
                 : myTeams.length > 1
                   ? tr('{teams} kadrs, and whole-group events', { teams: myTeams.map(teamName).join(tr(' and ')) })
                   : tr('{team} kadr, and whole-group events', { team: teamName(myTeams[0]) })}</p>

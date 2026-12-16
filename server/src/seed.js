@@ -17,7 +17,7 @@ import { config } from './config.js';
 import { User } from './models/User.js';
 import { Event } from './models/Event.js';
 import { Task } from './models/Task.js';
-import { GROUP_TEAMS, LED_BY, MEMBER_ROLE_TEAMS, ROLES, ROLE_LIMITS, TEAMS } from './constants.js';
+import { GAWALA_SESSION_TEAMS, LED_BY, MEMBER_ROLE_TEAMS, ROLES, ROLE_LIMITS, TEAMS } from './constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from './attendanceAssignments.js';
 
 // The 2 privileged Database / Attendance members (they manage every kadr and every member).
@@ -207,7 +207,7 @@ async function seedDemo(leader) {
       const dbByTeam = Object.fromEntries(
         Object.entries(ATTENDANCE_ASSIGNMENTS).filter(([username]) => users[username]).map(([username, team]) => [team, users[username]])
       );
-      for (const team of p.team ? [p.team] : GROUP_TEAMS) {
+      for (const team of p.team ? [p.team] : GAWALA_SESSION_TEAMS) {
         const sheet = await User.find({ isActive: true, team }).sort({ name: 1 });
         sheet.forEach((u, i) => event.attendance.push({ user: u._id, team, status: statuses[i % statuses.length] }));
         // Morsha7een have no assigned member: the privileged ones take it.

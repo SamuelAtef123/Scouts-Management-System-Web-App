@@ -1,12 +1,14 @@
 // The kadrs (teams) of the scouts group.
 export const TEAMS = ['Ashbal', 'Zahrat', 'Kashafeen', 'Morshedat', 'Gawala', 'Morsha7een'];
-// Morsha7een (candidates) stand apart: their events are only their own Kadr Sessions, Preparation Meetings
-// and Others events, seen by their members, the Group Leader and Helpers and the 2 privileged Database
-// members. They are not part of Gawala Sessions or whole-group events.
+// Morsha7een (candidates) stand apart: their own events are Kadr Sessions, Preparation Meetings and Others
+// events, seen by their members, the Group Leader and Helpers and the 2 privileged Database members.
+// They take part in Gawala Sessions, but not in whole-group Others events.
 export const SEPARATE_TEAMS = ['Morsha7een'];
 export const SEPARATE_TEAM_EVENT_TYPES = ['team_session', 'preparation_meeting', 'other'];
-// The kadrs of the whole group: Gawala Sessions and whole-group events are for these.
+// The kadrs of the whole group: whole-group Others events are for these.
 export const GROUP_TEAMS = TEAMS.filter((t) => !SEPARATE_TEAMS.includes(t));
+// The kadrs on a Gawala Session's sheet: every kadr, Morsha7een included.
+export const GAWALA_SESSION_TEAMS = TEAMS;
 // Kadrs without a Kadr Leader of their own, led by another kadr's Kadr Leader: Morsha7een's Kadr
 // Leader is the Gawala Kadr Leader.
 export const LED_BY = { Morsha7een: 'Gawala' };

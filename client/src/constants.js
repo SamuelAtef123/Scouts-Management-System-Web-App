@@ -29,7 +29,7 @@ export const ROLES = [
 export const LED_BY = { Morsha7een: 'Gawala' };
 /** Kadrs that also have plain members (the Kadr Member role): only Morsha7een. */
 export const MEMBER_ROLE_TEAMS = ['Morsha7een'];
-/** True for a kadr that stands apart (Morsha7een): no Gawala Sessions or whole-group events. */
+/** True for a kadr that stands apart (Morsha7een): in Gawala Sessions, but no other whole-group events. */
 export const isSeparateTeam = (id) => Boolean(TEAMS.find((t) => t.id === id)?.separate);
 
 const labelMap = (list) => new Proxy({}, { get: (_, id) => list.find((x) => x.id === id)?.label });

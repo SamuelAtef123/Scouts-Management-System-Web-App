@@ -1,4 +1,4 @@
-import { ATTENDANCE_EVENT_TYPES, GROUP_TEAMS, LED_BY, ROLES, SEPARATE_TEAMS, TEAMS } from '../constants.js';
+import { ATTENDANCE_EVENT_TYPES, GAWALA_SESSION_TEAMS, LED_BY, ROLES, SEPARATE_TEAMS, TEAMS } from '../constants.js';
 import { ATTENDANCE_ASSIGNMENTS, SEPARATE_ATTENDANCE } from '../attendanceAssignments.js';
 
 /*
@@ -62,8 +62,12 @@ export function visibleTeams(user, allTeams) {
 /** Morsha7een members only see their own kadr: no Gawala Sessions or whole-group events. */
 export const seesGroupEvents = (user) => !SEPARATE_TEAMS.includes(user?.team);
 
+/** MongoDB filter for the whole-group events this user sees: all of them, or (Morsha7een) Gawala Sessions only. */
+export const groupEventsFilter = (user) => (seesGroupEvents(user) ? { team: null } : { team: null, type: 'gawala_session' });
+
 export function canSeeEvent(user, event) {
-  if (event.team === null || event.team === undefined) return seesGroupEvents(user);
+  // Everyone, Morsha7een included, takes part in Gawala Sessions; Morsha7een see no other whole-group events.
+  if (event.team === null || event.team === undefined) return event.type === 'gawala_session' || seesGroupEvents(user);
   return canViewAllTeams(user) || user?.team === event.team || attendanceTeamOf(user) === event.team || leads(user, event.team);
 }
 
@@ -96,8 +100,10 @@ export function assignedKadrs(username) {
 export function recordableTeams(user, event, allTeams) {
   if (!ATTENDANCE_EVENT_TYPES.includes(event.type)) return [];
   // The 2 privileged Database members can take and correct every kadr's attendance (but Morsha7een's, below).
-  // A Gawala Session lists the kadrs of the whole group (not Morsha7een).
-  const groupTeams = allTeams.filter((t) => GROUP_TEAMS.includes(t));
+  // A Gawala Session lists every kadr; its Morsha7een part is taken only by Michael (SEPARATE_ATTENDANCE).
+  const groupTeams = allTeams
+    .filter((t) => GAWALA_SESSION_TEAMS.includes(t))
+    .filter((t) => !SEPARATE_ATTENDANCE[t] || SEPARATE_ATTENDANCE[t] === user?.username);
   // Morsha7een's attendance is taken only by the one member named in SEPARATE_ATTENDANCE (Michael).
   if (event.type !== 'gawala_session' && SEPARATE_ATTENDANCE[event.team]) {
     const mine = user?.role === ROLES.DATABASE_TEAM && user.isActive && user.username === SEPARATE_ATTENDANCE[event.team];
