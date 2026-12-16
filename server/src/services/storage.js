@@ -99,10 +99,15 @@ function eventFolderName(event) {
 }
 
 /** Makes sure the event has a Drive folder and returns its id (saves it on the event). */
+/**
+ * The kadr folder an event's files go in: its kadr, or for whole-group events (Gawala Sessions and
+ * whole-group Others) the Gawala folder, shared with the Gawala kadr's own events.
+ */
+const kadrFolderName = (event) => event.team || 'Gawala';
+
 async function ensureEventFolder(drive, event) {
   if (event.driveFolderId) return event.driveFolderId;
-  // Whole-group events (no kadr) get their own folder.
-  const teamFolder = await findOrCreateFolder(drive, event.team || 'Whole group', config.drive.rootFolderId);
+  const teamFolder = await findOrCreateFolder(drive, kadrFolderName(event), config.drive.rootFolderId);
   const eventFolder = await findOrCreateFolder(drive, eventFolderName(event), teamFolder);
   event.driveFolderId = eventFolder;
   await event.save();
@@ -264,7 +269,7 @@ export async function storeNoteFile({ file, event, uploader }) {
   if (drive) {
     try {
       if (!event.notesFolderId) {
-        const teamFolder = await findOrCreateFolder(drive, event.team || 'Whole group', await getNotesRoot(drive));
+        const teamFolder = await findOrCreateFolder(drive, kadrFolderName(event), await getNotesRoot(drive));
         event.notesFolderId = await findOrCreateFolder(drive, eventFolderName(event), teamFolder);
       }
       const { data } = await drive.files.create({

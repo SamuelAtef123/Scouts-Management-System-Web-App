@@ -10,7 +10,7 @@ The app is designed for phones first and also works on a computer.
 
 - **Events**: create, edit and delete events (never starting in the past), and see upcoming and past events (grouped by month, with a kadr filter).
 - **Tasks**: add tasks to an event, assign each one to a leader, and set a due date. The person assigned can move the task through *To do → In progress → Done*.
-- **Materials**: the person assigned uploads the task's material (a PDF, Word document or image). A leader reviews it first; once approved it goes to Google Drive, sorted into `Kadr / Date Event title` folders (whole-group events under `Whole group`).
+- **Materials**: the person assigned uploads the task's material (a PDF, Word document or image). A leader reviews it first; once approved it goes to Google Drive, sorted into `Kadr / Date Event title` folders (Gawala Sessions and whole-group events under `Gawala`, with the Gawala kadr's own events).
 - **Event types**: Kadr Session, Preparation Meeting, Gawala Session and Others. A Gawala Session belongs to the whole group, so everyone sees it; every other type belongs to one kadr.
 - **Attendance**: each event except "Others" has an attendance sheet. Mark each member Present, Absent or Excused; anyone left unmarked is saved as absent. Each member's attendance rate is shown on their Profile.
 - **Language**: English or Arabic, chosen on the sign-in screen or the Profile page and remembered on each phone. Arabic switches the whole app (texts, dates, server messages) to a right-to-left layout with Arabic fonts. Translations live in `client/src/i18n-ar.js`.
