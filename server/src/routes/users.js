@@ -6,9 +6,10 @@ import { attendanceRates, attendanceStats } from './stats.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
 import { TEAM_LEVEL_ROLES, assigneeFilter, canAddTasks, canSeeEvent, canViewMembers, hasGlobalAccess, memberTeams } from '../utils/access.js';
 import { Event } from '../models/Event.js';
-import { LED_BY, MEMBER_ROLE_TEAMS, ROLES, ROLE_LIMITS, ROLE_VALUES, TEAMS } from '../constants.js';
+import { LED_BY, MEMBER_ROLE_TEAMS, ROLES, ROLE_LIMITS, ROLE_VALUES, TEAMS, NO_ATTENDANCE_ROLES } from '../constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
 import { normalizePhone } from '../utils/phone.js';
+import { dropFromAttendance } from '../services/attendance.js';
 import { normalizeEmail } from '../utils/email.js';
 import { config } from '../config.js';
 
@@ -210,7 +211,10 @@ router.put(
       // A password reset by someone else is temporary: they choose their own on next sign-in.
       if (!user._id.equals(req.user._id)) user.mustChangePassword = true;
     }
+    const becameGroupLeader = user.isModified('role') && NO_ATTENDANCE_ROLES.includes(user.role);
     await user.save();
+    // The Group Leader and Helpers have no attendance: take them off the sheets already taken.
+    if (becameGroupLeader) await dropFromAttendance([user._id]);
     res.json({ user });
   })
 );

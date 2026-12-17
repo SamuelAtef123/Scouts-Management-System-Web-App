@@ -10,7 +10,7 @@ import { inBackground, notifyEventCreated } from '../services/notify.js';
 import { User } from '../models/User.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
 import { assignedRecorders, attendanceWindow, canAddTasks, hasTasks, canBeAssigned, canCreateEvent, canManageEvent, canViewAttendance, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
-import { ATTENDANCE_EVENT_TYPES, ATTENDANCE_STATUSES, EVENT_TYPES, GROUP_EVENT_TYPES, GAWALA_SESSION_TEAMS, SEPARATE_TEAMS, SEPARATE_TEAM_EVENT_TYPES, TEAMS } from '../constants.js';
+import { ATTENDANCE_EVENT_TYPES, ATTENDANCE_STATUSES, EVENT_TYPES, GROUP_EVENT_TYPES, GAWALA_SESSION_TEAMS, SEPARATE_TEAMS, SEPARATE_TEAM_EVENT_TYPES, TEAMS, NO_ATTENDANCE_ROLES } from '../constants.js';
 
 const router = Router();
 
@@ -393,9 +393,11 @@ const teamOrder = (team) => TEAMS.indexOf(team);
  * they stay only in the Gawala part, where they belong, so nobody is listed twice.
  */
 function currentMembers(team, event) {
+  // The Group Leader and Helpers are never on a sheet.
+  const base = { isActive: true, role: { $nin: NO_ATTENDANCE_ROLES } };
   const filter = event.type === 'gawala_session'
-    ? { isActive: true, team }
-    : { isActive: true, $or: [{ team }, { role: 'database_team', username: { $in: assignedRecorders(team) } }] };
+    ? { ...base, team }
+    : { ...base, $or: [{ team }, { role: 'database_team', username: { $in: assignedRecorders(team) } }] };
   return User.find(filter).select('name username team role').sort({ name: 1 }).lean();
 }
 

@@ -5,7 +5,7 @@ import PhoneInput from '../components/PhoneInput.jsx';
 import { displayPhone, localPhone } from '../format.js';
 import { api, tokenStore } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { roleLabel, teamName } from '../constants.js';
+import { roleLabel, teamName, hasNoAttendance } from '../constants.js';
 import { useApi } from '../hooks.js';
 import { Avatar, ErrorBox, Field, Spinner, TeamChip, VerseCard, useToast } from '../components/ui.jsx';
 import AttendanceByType from '../components/AttendanceByType.jsx';
@@ -223,7 +223,8 @@ export default function Profile() {
 
       <MyBadgesCard />
 
-      <AttendanceCard />
+      {/* The Group Leader and Helpers have no attendance. */}
+      {!hasNoAttendance(user) && <AttendanceCard />}
 
       <PhoneCard />
 

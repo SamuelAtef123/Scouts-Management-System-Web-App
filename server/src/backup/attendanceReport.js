@@ -1,7 +1,7 @@
 import ExcelJS from 'exceljs';
 import { Event } from '../models/Event.js';
 import { User } from '../models/User.js';
-import { TEAMS } from '../constants.js';
+import { TEAMS, NO_ATTENDANCE_ROLES } from '../constants.js';
 import { ATTENDANCE_ASSIGNMENTS } from '../attendanceAssignments.js';
 
 /*
@@ -54,7 +54,8 @@ export async function buildAttendanceWorkbook(now = new Date(), { from } = {}) {
     .select('title type team startDate attendance attendanceTeams')
     .sort({ startDate: 1 })
     .lean();
-  const users = await User.find({}).select('name username role team isActive').lean();
+  // The Group Leader and Helpers have no attendance: they are not in the file.
+  const users = await User.find({ role: { $nin: NO_ATTENDANCE_ROLES } }).select('name username role team isActive').lean();
   const byId = new Map(users.map((u) => [String(u._id), u]));
 
   const wb = new ExcelJS.Workbook();

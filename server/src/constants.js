@@ -29,6 +29,9 @@ export const ROLES = {
 
 export const ROLE_VALUES = Object.values(ROLES);
 
+// Not on attendance sheets and no attendance percentages: the Group Leader and the Group Leader Helpers.
+export const NO_ATTENDANCE_ROLES = [ROLES.SCOUT_LEADER, ROLES.SCOUT_LEADER_HELPER];
+
 // How many ACTIVE accounts each role can have (Kadr Leaders: one per kadr). Helpers and Kadr Members: no limit.
 export const ROLE_LIMITS = {
   scout_leader: 1,

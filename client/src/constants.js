@@ -36,6 +36,9 @@ const labelMap = (list) => new Proxy({}, { get: (_, id) => list.find((x) => x.id
 
 export const ROLE_LABEL = labelMap(ROLES);
 
+/** The Group Leader and Group Leader Helpers: not on attendance sheets, no attendance percentages. */
+export const hasNoAttendance = (person) => ['scout_leader', 'scout_leader_helper'].includes(person?.role);
+
 /** A person's role, naming their kadr for kadr leaders (Ashbal Kadr Leader / قائد كدر أشبال). */
 export function roleLabel(person) {
   if (!person) return '';

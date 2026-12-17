@@ -21,6 +21,7 @@ import { LOCAL_UPLOAD_DIR, isDriveEnabled } from './services/storage.js';
 import { startAutoBackup } from './backup/auto.js';
 import { checkEmailSetup } from './services/mailer.js';
 import { checkPushSetup } from './services/push.js';
+import { dropFromAttendance } from './services/attendance.js';
 import { GROUP_TEAMS, TEAMS } from './constants.js';
 import { User } from './models/User.js';
 import { Task } from './models/Task.js';
@@ -205,6 +206,9 @@ async function start() {
     { arrayFilters: [{ 'm.reviewStatus': { $exists: false } }] }
   );
   await checkAttendanceAssignments();
+  // The Group Leader and Helpers have no attendance: remove them from sheets taken before that rule.
+  const dropped = await dropFromAttendance();
+  if (dropped) console.log(`Removed the Group Leader and Helpers from ${dropped} attendance sheet(s)`);
   await repairMaterialNames();
   app.listen(config.port, config.host, () => {
     console.log(`Server running on http://localhost:${config.port}`);

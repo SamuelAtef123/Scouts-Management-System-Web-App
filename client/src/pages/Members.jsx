@@ -3,7 +3,7 @@ import { ClipboardCheck, FileSpreadsheet, Pencil, Plus, Search, Shield, Users } 
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { useApi } from '../hooks.js';
-import { LED_BY, MEMBER_ROLE_TEAMS, ROLES, roleLabel, TEAMS, teamName } from '../constants.js';
+import { LED_BY, MEMBER_ROLE_TEAMS, ROLES, roleLabel, TEAMS, teamName, hasNoAttendance } from '../constants.js';
 import { t as tr, isArabic } from '../i18n.jsx';
 import { displayPhone, localPhone } from '../format.js';
 import PhoneInput from '../components/PhoneInput.jsx';
@@ -253,6 +253,9 @@ function MemberDetails({ member, onClose, onEdit, onBadgesChanged }) {
 
       <MemberBadges member={member} data={badges.data} setData={setBadges} />
 
+      {/* The Group Leader and Helpers have no attendance. */}
+      {!hasNoAttendance(member) && (
+      <>
       <h3 className="detail-section">
         <ClipboardCheck size={17} /> {tr('Attendance')}
       </h3>
@@ -279,6 +282,8 @@ function MemberDetails({ member, onClose, onEdit, onBadgesChanged }) {
           </div>
           <AttendanceByType byType={a.byType} />
         </>
+      )}
+      </>
       )}
     </Modal>
   );
@@ -432,7 +437,7 @@ export default function Members() {
               <span className="member-side">
                 {/* A Database member's kadr is shown as the one they take attendance for. */}
                 {(u.attendanceTeam || u.team) && <TeamChip team={u.attendanceTeam || u.team} size="sm" />}
-                <RateBadge rate={rates.data?.rates[u._id]?.rate} />
+                {!hasNoAttendance(u) && <RateBadge rate={rates.data?.rates[u._id]?.rate} />}
               </span>
             </button>
           ))}

@@ -74,6 +74,7 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
 | Others | No attendance |
 
 - Roles only decide permissions. Kadr membership decides who is on an attendance sheet, so every member belongs to a kadr. The Group Leader, Helpers and the Database team belong to the Gawala kadr; on its first start, the server moves anyone without a kadr into Gawala.
+- **The Group Leader and the 2 Group Leader Helpers have no attendance:** they are never listed on an attendance sheet, have no attendance percentage (on their Profile, on the Members page or in the attendance Excel file), and the server removes them from sheets taken earlier (on start, and when someone is given one of those roles).
 - Before a kadr's section is first saved, it lists the kadr's current members (and its Database / Attendance member). On that first save the list is fixed, so later kadr changes don't alter past sheets, with one exception: while the sheet can still be corrected, whoever corrects it also sees members who joined the kadr since, marked **New**. They are added to the sheet only if marked (never as absent by default). After attendance is taken, the event's type and kadr can't be changed.
 - Who records attendance: **only the 5 Database / Attendance team members, each for one assigned kadr**. Nobody else can record it, including the Group Leader.
 - Who sees an event's attendance (the sheet and the counts): everyone except **Kadr Leader Helpers**. They only see their own attendance %, on their Profile.

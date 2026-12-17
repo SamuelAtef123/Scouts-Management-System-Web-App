@@ -175,8 +175,8 @@ async function icon(name, color = 'FFFFFF') {
   const b = (t) => ({ text: t, options: { bold: true } });
   const rows = [
     [hd('Role (count)'), hd('Edit events and tasks'), hd('Preparation Meetings'), hd('Attendance'), hd('Members page')],
-    [b('Group Leader (1)'), 'Every event', yes('Any kadr'), no('View only'), 'View all'],
-    [b('Group Leader Helper (2)'), 'Every event', yes('Any kadr'), no('View only'), 'View all'],
+    [b('Group Leader (1)'), 'Every event', yes('Any kadr'), no('View only; not on sheets'), 'View all'],
+    [b('Group Leader Helper (2)'), 'Every event', yes('Any kadr'), no('View only; not on sheets'), 'View all'],
     [b('Database / Attendance, privileged (2)'), 'Own events (creates for any kadr)', yes('Assigned kadr'), yes('Every kadr’s (Morsha7een: Michael)'), 'View, add, edit all'],
     [b('Database / Attendance, others (3)'), 'Own events (creates for Gawala and their kadr)', yes('Assigned kadr'), yes('Takes it for one fixed kadr'), 'View, add, edit their kadr'],
     [b('Kadr Leader (5)'), 'Own kadr (Gawala’s: + Morsha7een)', yes('Own kadr'), no('View only'), 'View own kadr, give badges'],
