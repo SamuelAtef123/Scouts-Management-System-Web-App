@@ -75,7 +75,7 @@ app.use('/api/push', requireAuth, pushRoutes);
 app.use('/api/reports', requireAuth, reportRoutes);
 
 // Local file storage fallback (only used when Google Drive is not configured).
-// Files are stored under random names with a verified extension (PDF, Word, text or image), and are
+// Files are stored under random names with a verified extension (PDF, Word, PowerPoint, text or image), and are
 // additionally sandboxed so that nothing served from here can run scripts on the app's address.
 app.use(
   '/uploads',

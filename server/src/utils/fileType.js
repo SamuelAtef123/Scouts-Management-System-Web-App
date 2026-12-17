@@ -20,9 +20,16 @@ export function detectFileType(buf) {
     const brand = ascii(buf, 8, 12);
     if (['heic', 'heix', 'hevc', 'heim', 'heis', 'mif1', 'msf1'].includes(brand)) return { mime: 'image/heic', ext: 'heic' };
   }
-  // Old Word documents (.doc): OLE compound file.
-  if (startsWith(buf, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) return { mime: 'application/msword', ext: 'doc' };
-  // .docx is a ZIP that contains word/ entries.
+  // Old Office files (.doc, .ppt): an OLE compound file. An old PowerPoint has a "PowerPoint Document"
+  // stream (its name is stored in UTF-16); anything else is treated as an old Word document, as before.
+  if (startsWith(buf, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) {
+    if (buf.includes(Buffer.from('PowerPoint Document', 'utf16le'))) return { mime: 'application/vnd.ms-powerpoint', ext: 'ppt' };
+    return { mime: 'application/msword', ext: 'doc' };
+  }
+  // .pptx and .docx are ZIP files: a presentation has ppt/presentation.xml, a document word/ entries.
+  if (startsWith(buf, [0x50, 0x4b, 0x03, 0x04]) && buf.includes(Buffer.from('ppt/presentation.xml'))) {
+    return { mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', ext: 'pptx' };
+  }
   if (startsWith(buf, [0x50, 0x4b, 0x03, 0x04]) && buf.includes(Buffer.from('word/'))) {
     return { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ext: 'docx' };
   }
