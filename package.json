@@ -1,0 +1,21 @@
+{
+  "name": "scouts-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Events and tasks management for the St. Mary Church Garden City Scouts leaders (MERN)",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n server,client -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "seed": "npm run seed --prefix server",
+    "seed:demo": "npm run seed:demo --prefix server",
+    "backup": "npm run backup --prefix server --",
+    "restore": "npm run restore --prefix server --",
+    "attendance-report": "npm run attendance-report --prefix server --",
+    "update": "git fetch --depth 1 origin deploy && git reset --hard FETCH_HEAD && NODE_OPTIONS=--max-old-space-size=100 npm ci --prefix server --omit=dev --no-audit --no-fund --maxsockets=1"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
