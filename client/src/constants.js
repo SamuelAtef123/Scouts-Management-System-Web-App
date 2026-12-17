@@ -57,7 +57,7 @@ export const VERSE = {
   ref: 'إنجيل متى 5: 16',
 };
 
-export const ACCEPTED_FILES = '.pdf,.doc,.docx,image/*';
+export const ACCEPTED_FILES = '.pdf,.doc,.docx,.txt,text/plain,image/*';
 
 // Event types. `group: true` = belongs to the whole group (members of ALL teams on the attendance sheet).
 // Preparation Meetings are created only by the Group Leader, Helpers, a Kadr Leader for their own kadr, and a

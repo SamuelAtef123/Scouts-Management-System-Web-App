@@ -41,11 +41,12 @@ export const REVIEW_STATUSES = ['pending', 'approved', 'changes'];
 
 export const TASK_STATUSES = ['todo', 'in_progress', 'done'];
 
-// Material types a user can upload for a task (PDF, Word, images).
+// Material types a user can upload for a task (PDF, Word, text files, images).
 export const ALLOWED_MATERIAL_TYPES = {
   'application/pdf': 'PDF',
   'application/msword': 'Word',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'Word',
+  'text/plain': 'Text',
   'image/jpeg': 'Image',
   'image/png': 'Image',
   'image/webp': 'Image',

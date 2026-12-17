@@ -9,7 +9,8 @@ const ascii = (buf, start, end) => buf.subarray(start, end).toString('latin1');
 
 /** @returns {{ mime: string, ext: string } | null} */
 export function detectFileType(buf) {
-  if (!buf || buf.length < 12) return null;
+  if (!buf || buf.length === 0) return null;
+  if (buf.length < 12) return isPlainText(buf) ? TEXT : null;
   if (startsWith(buf, [0x25, 0x50, 0x44, 0x46, 0x2d])) return { mime: 'application/pdf', ext: 'pdf' }; // %PDF-
   if (startsWith(buf, [0xff, 0xd8, 0xff])) return { mime: 'image/jpeg', ext: 'jpg' };
   if (startsWith(buf, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return { mime: 'image/png', ext: 'png' };
@@ -25,5 +26,22 @@ export function detectFileType(buf) {
   if (startsWith(buf, [0x50, 0x4b, 0x03, 0x04]) && buf.includes(Buffer.from('word/'))) {
     return { mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ext: 'docx' };
   }
+  // Plain text has no magic number: it is accepted when the whole file is readable UTF-8 text.
+  // It is always stored as .txt and served as text/plain, so it is never opened as a web page.
+  if (isPlainText(buf)) return TEXT;
   return null;
+}
+
+const TEXT = { mime: 'text/plain', ext: 'txt' };
+const utf8 = new TextDecoder('utf-8', { fatal: true });
+
+/** Valid UTF-8 with no binary control characters (tabs, new lines and form feeds are fine). */
+function isPlainText(buf) {
+  let text;
+  try {
+    text = utf8.decode(buf);
+  } catch {
+    return false;
+  }
+  return !/[\u0000-\u0008\u000b\u000e-\u001f\u007f]/.test(text);
 }

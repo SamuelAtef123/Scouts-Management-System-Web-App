@@ -5,7 +5,7 @@ import { badRequest } from './httpError.js';
 import { fixFileName } from './fileName.js';
 import { detectFileType } from './fileType.js';
 
-/* Uploads of task materials and Preparation Meeting notes files: PDF, Word documents and images. */
+/* Uploads of task materials and Preparation Meeting notes files: PDF, Word documents, text files and images. */
 
 export const upload = multer({
   storage: multer.memoryStorage(),
@@ -13,14 +13,17 @@ export const upload = multer({
   fileFilter: (_req, file, cb) => {
     file.originalname = fixFileName(file.originalname); // keep Arabic names readable
     if (ALLOWED_MATERIAL_TYPES[file.mimetype]) return cb(null, true);
-    cb(badRequest('Only PDF, Word documents and images can be uploaded'));
+    cb(badRequest('Only PDF, Word documents, text files and images can be uploaded'));
   },
 });
 
 /** Trusts the file's real content, not the type the browser claims (also for meeting notes files). */
 export function checkRealType(file) {
   const real = detectFileType(file.buffer);
-  if (!real || !ALLOWED_MATERIAL_TYPES[real.mime]) throw badRequest('Only PDF, Word documents and images can be uploaded');
+  if (!real || !ALLOWED_MATERIAL_TYPES[real.mime]) throw badRequest('Only PDF, Word documents, text files and images can be uploaded');
   file.mimetype = real.mime;
   file.extension = real.ext;
 }
+
+/** Text files are UTF-8 (checked on upload); saying so lets browsers show Arabic text correctly. */
+export const withCharset = (mime) => (mime === 'text/plain' ? 'text/plain; charset=utf-8' : mime);

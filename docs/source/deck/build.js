@@ -149,7 +149,7 @@ async function icon(name, color = 'FFFFFF') {
     ['LuCalendarDays', 'Events', 'Upcoming and past, filter by kadr', HEX.navy],
     ['LuShapes', 'Event types', 'Four types, each with its own rules', HEX.gold],
     ['LuListChecks', 'Tasks', 'Assign, set due dates, track progress', HEX.green],
-    ['LuUpload', 'Materials', 'PDF, Word or photo, reviewed, then saved to Google Drive', HEX.red],
+    ['LuUpload', 'Materials', 'PDF, Word, text or photo, reviewed, then saved to Drive', HEX.red],
     ['LuClipboardCheck', 'Attendance', 'Present, Absent or Excused per member', HEX.green],
     ['LuUsers', 'Members', 'Attendance %, scout badges, account management', HEX.teal],
     ['LuMail', 'Emails and alerts', 'Events, tasks, file reviews, badges: by email and on the phone', HEX.gold],
@@ -223,7 +223,7 @@ async function icon(name, color = 'FFFFFF') {
   steps(s, [
     'Open My tasks, or Home, to see what is assigned to you.',
     'Tap To do, In progress or Done to update a task as you work.',
-    'When the material is ready, tap Upload material and pick a PDF, Word file or photo.',
+    'When the material is ready, tap Upload material and pick a PDF, Word file, text file or photo.',
     "It waits for a leader's review, then goes to the group's Google Drive, in the kadr and event folder.",
     'Sent back? Read the note and upload a new version. Only the uploader can remove a file.',
   ], 0.6, 1.55, 8.4, HEX.green, 0.95);

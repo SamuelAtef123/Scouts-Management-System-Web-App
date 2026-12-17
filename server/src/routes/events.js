@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { Event } from '../models/Event.js';
 import { Task } from '../models/Task.js';
 import { taskForClient } from './tasks.js';
-import { checkRealType, upload } from '../utils/upload.js';
+import { checkRealType, upload, withCharset } from '../utils/upload.js';
 import { readNoteFile, removeNoteFile, storeNoteFile } from '../services/storage.js';
 import { removeMaterial } from '../services/storage.js';
 import { inBackground, notifyEventCreated } from '../services/notify.js';
@@ -368,7 +368,7 @@ router.get(
     const file = mongoose.isValidObjectId(req.params.fileId) ? event.noteFiles.id(req.params.fileId) : null;
     if (!file) throw notFound('File not found');
     const stream = await readNoteFile(file);
-    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('Content-Type', withCharset(file.mimeType));
     res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(file.fileName)}`);
     res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
     res.setHeader('X-Content-Type-Options', 'nosniff');

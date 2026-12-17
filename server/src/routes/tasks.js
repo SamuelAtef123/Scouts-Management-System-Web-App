@@ -9,7 +9,7 @@ import { canBeAssigned, canManageEvent, canManageTask, canReviewMaterials, revie
 import { approveMaterial, readMaterial, storeMaterial, removeMaterial } from '../services/storage.js';
 import { inBackground, notifyFileReviewed, notifyTaskAssigned } from '../services/notify.js';
 import { TASK_STATUSES } from '../constants.js';
-import { checkRealType, upload } from '../utils/upload.js';
+import { checkRealType, upload, withCharset } from '../utils/upload.js';
 
 const router = Router();
 
@@ -309,7 +309,7 @@ router.get(
     if (!allowed) throw notFound('File not found');
 
     const stream = await readMaterial(material);
-    res.setHeader('Content-Type', material.mimeType);
+    res.setHeader('Content-Type', withCharset(material.mimeType));
     res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(material.fileName)}`);
     res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
     res.setHeader('X-Content-Type-Options', 'nosniff');

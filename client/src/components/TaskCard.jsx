@@ -193,7 +193,7 @@ export default function TaskCard({ task, onChange, onEdit, onDelete, showEvent, 
                 <button className="upload-btn" onClick={() => fileInput.current.click()}>
                   <Upload size={18} />
                   {tr('Upload material')}
-                  <small>{tr('PDF, Word or image')}</small>
+                  <small>{tr('PDF, Word, text or image')}</small>
                 </button>
               ) : (
                 <div className="upload-progress">

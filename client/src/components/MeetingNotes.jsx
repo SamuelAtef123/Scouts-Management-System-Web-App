@@ -136,7 +136,7 @@ export default function MeetingNotes({ event, onChange }) {
             <button type="button" className="upload-btn" onClick={() => fileInput.current.click()}>
               <Paperclip size={18} />
               {tr('Attach a file')}
-              <small>{tr('PDF, Word or image')}</small>
+              <small>{tr('PDF, Word, text or image')}</small>
             </button>
           ) : (
             <div className="upload-progress">
