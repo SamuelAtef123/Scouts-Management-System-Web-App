@@ -177,8 +177,8 @@ export default function EventDetail() {
         <MeetingNotes event={event} onChange={(notes) => setData((d) => ({ ...d, event: { ...d.event, notes } }))} />
       )}
 
-      {/* Preparation Meetings have no tasks; a Gawala Session's tasks are only for the Gawala kadr. */}
-      {!type.noTasks && event.canSeeTasks !== false && (
+      {/* Preparation Meetings have no tasks (except the Gawala kadr's); a Gawala Session's tasks are only for the Gawala kadr. */}
+      {event.hasTasks !== false && event.canSeeTasks !== false && (
         <>
         <div className="section-head">
           <h2>{tr('Tasks')}</h2>

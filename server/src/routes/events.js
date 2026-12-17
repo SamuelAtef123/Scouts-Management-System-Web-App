@@ -9,7 +9,7 @@ import { removeMaterial } from '../services/storage.js';
 import { inBackground, notifyEventCreated } from '../services/notify.js';
 import { User } from '../models/User.js';
 import { asyncHandler, badRequest, forbidden, notFound } from '../utils/httpError.js';
-import { assignedRecorders, attendanceWindow, canAddTasks, canBeAssigned, canCreateEvent, canManageEvent, canViewAttendance, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
+import { assignedRecorders, attendanceWindow, canAddTasks, hasTasks, canBeAssigned, canCreateEvent, canManageEvent, canViewAttendance, canRecordAttendance, canSeeEvent, canSeeTasks, canViewAllTeams, openTeams, recordableTeams, sectionState, visibleTeams } from '../utils/access.js';
 import { ATTENDANCE_EVENT_TYPES, ATTENDANCE_STATUSES, EVENT_TYPES, GROUP_EVENT_TYPES, GAWALA_SESSION_TEAMS, SEPARATE_TEAMS, SEPARATE_TEAM_EVENT_TYPES, TEAMS } from '../constants.js';
 
 const router = Router();
@@ -86,7 +86,7 @@ export async function loadEvent(id, user, { manage = false } = {}) {
   if (!event) throw notFound('Event not found');
   if (!canSeeEvent(user, event)) throw notFound('Event not found');
   if (manage === 'tasks' && !canAddTasks(user, event)) {
-    if (event.type === 'preparation_meeting') throw badRequest('Preparation Meetings do not have tasks');
+    if (!hasTasks(event.type, event.team)) throw badRequest('Preparation Meetings do not have tasks');
     throw forbidden("Only the person who created this event, its kadr's Kadr Leader, the Group Leader and Group Leader Helpers can change its tasks");
   }
   if (manage === true && !canManageEvent(user, event)) throw forbidden(NOT_YOURS);
@@ -121,6 +121,7 @@ function eventForClient(event, user) {
   const e = typeof event.toObject === 'function' ? event.toObject() : { ...event };
   // Preparation Meetings: their notes and attached files (never the stored file ids).
   e.notes = e.type === 'preparation_meeting' ? notesForClient(e, user) : null;
+  e.hasTasks = hasTasks(e.type, e.team); // Preparation Meetings have tasks only in the Gawala kadr
   delete e.noteFiles;
   delete e.notesFolderId;
   e.attendanceSummary = attendanceSummary(e);
@@ -203,7 +204,7 @@ router.get(
         // For whoever records this event's attendance: when it can be taken and corrected.
         attendanceWindow: recordableTeams(req.user, event, TEAMS).length ? attendanceWindow(event) : null,
         canManage: manage,
-        // Add tasks: the same people, and any Gawala member for Gawala events (never Preparation Meetings).
+        // Add tasks: the same people, and any Gawala member for Gawala events (Preparation Meetings: Gawala's only).
         canManageTasks: canAddTasks(req.user, event),
         // A Gawala Session's tasks are only shown to the Gawala kadr.
         canSeeTasks: seeTasks,
@@ -243,7 +244,8 @@ router.put(
     if (event.type === 'preparation_meeting' && type !== 'preparation_meeting' && event.noteFiles.length) {
       throw badRequest('This Preparation Meeting has notes files. Remove them first, or keep its type.');
     }
-    if (type === 'preparation_meeting' && event.type !== 'preparation_meeting' && (await Task.exists({ event: event._id }))) {
+    // Only the Gawala kadr's Preparation Meetings have tasks.
+    if (!hasTasks(type, fields.team) && hasTasks(event.type, event.team) && (await Task.exists({ event: event._id }))) {
       throw badRequest('Preparation Meetings do not have tasks. Delete this event\'s tasks first, or keep its type.');
     }
 
