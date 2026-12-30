@@ -15,7 +15,7 @@ The app is designed for phones first and also works on a computer.
 - **Attendance**: each event except "Others" has an attendance sheet. Mark each member Present, Absent or Excused; anyone left unmarked is saved as absent. Each member's attendance rate is shown on their Profile.
 - **Language**: English or Arabic, chosen on the sign-in screen or the Profile page and remembered on each phone. Arabic switches the whole app (texts, dates, server messages) to a right-to-left layout with Arabic fonts. Translations live in `client/src/i18n-ar.js`.
 - **Home**: a personal summary showing open, done and overdue tasks, your next tasks and upcoming events.
-- **Members**: every member's details and attendance percentage. The Group Leader and Helpers view everyone; all 5 Database / Attendance members can add accounts (email and password optional: an empty password means `scouts123`, or `DEFAULT_MEMBER_PASSWORD`), edit them, reset passwords and deactivate members (the 3 non-privileged ones only for their assigned kadr).
+- **Members**: every member's details and attendance percentage. The Group Leader and Helpers view everyone; all 5 Database / Attendance members can add accounts , edit them, reset passwords and deactivate members (the 3 non-privileged ones only for their assigned kadr).
 - **Profile**: your mobile number and email (both editable), your badges, your attendance, and changing your password. Members are shown by their initials on their kadr's colour (there are no profile photos). On first sign-in, anyone without a mobile number or email must add them before using the app, and anyone whose password was set by someone else (a new account, including the default `scouts123`, or a reset by a Database member) must choose their own.
 - **Emails** (sent from the group's Gmail, in a colourful card with emoji: English on top, Arabic below, and one button to open the app): a new event for your kadr (whole-group events: everyone; the Group Leader, the Group Leader Helpers and the Database member who takes that kadr's attendance get every kadr's events too), a task assigned to you, and your uploaded file approved or sent back (with the note). The person who did the action is not emailed; everyone else concerned always gets them.
 - **Sign-in**: with the **mobile number** (any way it is typed: 01…, +20…, with spaces), the username, or a confirmed email, plus the password. Each mobile number belongs to one account only, so two members with the same name are never confused; where their names appear together (the task "Assign to" list) their usernames are added.
@@ -78,7 +78,7 @@ The app keeps to these numbers of **active** accounts: 1 Group Leader, 2 Group L
 - Before a kadr's section is first saved, it lists the kadr's current members (and its Database / Attendance member). On that first save the list is fixed, so later kadr changes don't alter past sheets, with one exception: while the sheet can still be corrected, whoever corrects it also sees members who joined the kadr since, marked **New**. They are added to the sheet only if marked (never as absent by default). After attendance is taken, the event's type and kadr can't be changed.
 - Who records attendance: **only the 5 Database / Attendance team members, each for one assigned kadr**. Nobody else can record it, including the Group Leader.
 - Who sees an event's attendance (the sheet and the counts): everyone except **Kadr Leader Helpers**. They only see their own attendance %, on their Profile.
-  - The 2 privileged Database members (`michael.gamil`, `ramez.samy`) can also take and correct **every** kadr's attendance, on any event, except Morsha7een's.
+  - The 2 privileged Database members can also take and correct **every** kadr's attendance, on any event, except Morsha7een's.
   - **Morsha7een** has no member of its own: only `michael.gamil` takes and corrects its attendance (`SEPARATE_ATTENDANCE` in `server/src/attendanceAssignments.js`).
   - **Time limits** (for everyone, counted from the event's end, or its start when it has no end): attendance can be taken from the event's day until **7 days** after it, and a sheet already taken can be corrected until **14 days** after it. After that it is view only. The Attendance card shows the recorder the last day.
   - The assignments are **fixed in the code** in `server/src/attendanceAssignments.js` (username → kadr), not set from the app. To change them, edit that file and redeploy. The real usernames are already set: `michael.gamil` (Gawala), `lavy.hani` (Ashbal), `sandra.rafaat` (Zahrat), `ramez.samy` (Kashafeen) and `marina.maged` (Morshedat); `michael.gamil` and `ramez.samy` are the 2 privileged members.
@@ -140,7 +140,7 @@ You need Node.js 20 or later and MongoDB. MongoDB can run on your machine, or yo
    - `SEED_ADMIN_NAME`, `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD` (at least 8 characters): the Group Leader (use the real full name: Home greets them by first name).
    - `SEED_HELPER1_NAME`, `SEED_HELPER1_USERNAME` (and the same with `HELPER2`, optional `…_EMAIL`): the 2 Group Leader Helpers. Left empty, they are created as `helper1` and `helper2`, to be renamed from the Members page.
    - The whole Database / Attendance team is created from the 5 usernames in `server/src/attendanceAssignments.js`, with `michael.gamil` and `ramez.samy` privileged. Their names are made from the username (`michael.gamil` → Michael Gamil); `SEED_DB_NAMES=michael.gamil=Michael Gamil Fawzy,lavy.hani=Lavy Hani` gives the real ones, and `SEED_DB_EMAILS=michael.gamil=michael@gmail.com,lavy.hani=lavy@gmail.com` their emails (optional: without one, they are asked for it on first sign-in).
-   - Helpers and Database members start with `SEED_MEMBERS_PASSWORD` (default: `DEFAULT_MEMBER_PASSWORD`, `scouts123`) and choose their own password, email and mobile the first time they sign in. Existing accounts are never changed.
+   - Helpers and Database members start with `SEED_MEMBERS_PASSWORD` and choose their own password, email and mobile the first time they sign in. Existing accounts are never changed.
 
 3. Create those first accounts. `seed:demo` instead adds sample members, events and tasks for trying the app (with built-in passwords; refused when `NODE_ENV=production`):
 
@@ -152,7 +152,6 @@ You need Node.js 20 or later and MongoDB. MongoDB can run on your machine, or yo
    npm run seed:demo
    ```
 
-   Every demo member has the password `scouts123` (for example, user `ashbal.leader`).
 
 4. Start the API and the React app together:
 
